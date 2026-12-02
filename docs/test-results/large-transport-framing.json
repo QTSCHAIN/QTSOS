@@ -1,0 +1,16 @@
+{
+  "besuVersion": "26.2.0",
+  "p2pJarSha256": "cfa9310200aa459be55ae6b80b9fc49ccd0ba690d1995531e32787c7b1f32098",
+  "class": "org.hyperledger.besu.ethereum.p2p.rlpx.framing.Framer",
+  "evidence": "Pinned distribution javap -c -p; uncompressed outbound getSize() < 16777215; inbound Snappy uncompressedLength checked before decompress.",
+  "physicalFrameSizeFieldBits": 24,
+  "qtsosDefaultP2pPayloadBudgetBytes": 16711679,
+  "previous24MiBFixtureScope": "offline execution only; exceeds unmodified Besu framing policy",
+  "besuDefaultEthMessageBytes": 10485760,
+  "observedFailure": "NewBlockMessage.create rejected 12584091 bytes when the default maximum was 10485760.",
+  "alignedEthMessageBytes": 16711679,
+  "resourceFlags": [
+    "--Xeth-max-message-size",
+    "--Xeth-max-transactions-message-size"
+  ]
+}

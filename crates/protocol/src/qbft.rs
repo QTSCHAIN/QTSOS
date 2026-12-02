@@ -1,0 +1,329 @@
+use crate::{
+    auth::AuthenticationPolicy,
+    block::{fixed, Block, Header},
+    invalid, keccak256, safe_rlp as r,
+    spec::{ChainSpec, BFT_MIX},
+    Address, Error, Result, B256, U256,
+};
+use k256::ecdsa::Signature;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Vote {
+    pub recipient: Address,
+    pub add: bool,
+}
+#[derive(Clone, Debug)]
+pub struct ExtraData {
+    pub vanity: Vec<u8>,
+    pub validators: Vec<Address>,
+    pub vote: Option<Vote>,
+    pub round: u64,
+    pub seals: Vec<Vec<u8>>,
+}
+impl ExtraData {
+    pub fn decode(raw: &[u8]) -> Result<Self> {
+        if raw.len() > 1024 * 1024 {
+            return Err(invalid("extraData exceeds local 1 MiB limit"));
+        }
+        let root = r::decode(raw)?;
+        let v = root.list()?;
+        if v.len() != 5 {
+            return Err(invalid("QBFT extraData requires 5 fields"));
+        }
+        let validators = v[1].list()?;
+        if validators.len() > 1024 {
+            return Err(invalid("validator limit exceeded"));
+        }
+        let validators = validators
+            .iter()
+            .map(|x| fixed::<20>(x).map(Address::from))
+            .collect::<Result<Vec<_>>>()?;
+        let votes = v[2].list()?;
+        let vote = match votes.len() {
+            0 => None,
+            2 => {
+                let vote_type = votes[1].bytes()?;
+                let add = match vote_type {
+                    [0xff] => true,
+                    [] | [0] => false,
+                    _ => return Err(invalid("invalid QBFT vote type")),
+                };
+                Some(Vote {
+                    recipient: fixed::<20>(&votes[0])?.into(),
+                    add,
+                })
+            }
+            _ => return Err(invalid("invalid QBFT vote structure")),
+        };
+        let round = v[3].u64()?;
+        if round > i32::MAX as u64 {
+            return Err(invalid("QBFT round exceeds signed int range"));
+        }
+        let seals = v[4].list()?;
+        if seals.len() > 1024 {
+            return Err(invalid("seal limit exceeded"));
+        }
+        let seals = seals
+            .iter()
+            .map(|s| {
+                let b = s.bytes()?;
+                if b.len() != 65 {
+                    return Err(invalid("commit seal must be 65 bytes"));
+                }
+                Ok(b.to_vec())
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Self {
+            vanity: v[0].bytes()?.to_vec(),
+            validators,
+            vote,
+            round,
+            seals,
+        })
+    }
+    pub fn encode(&self) -> Vec<u8> {
+        let vals = r::list(
+            &self
+                .validators
+                .iter()
+                .map(|v| r::bytes(v.as_slice()))
+                .collect::<Vec<_>>(),
+        );
+        let vote = match &self.vote {
+            Some(v) => r::list(&[
+                r::bytes(v.recipient.as_slice()),
+                r::bytes(if v.add { &[0xff] } else { &[] }),
+            ]),
+            None => r::list(&[]),
+        };
+        let seals = r::list(&self.seals.iter().map(|v| r::bytes(v)).collect::<Vec<_>>());
+        r::list(&[
+            r::bytes(&self.vanity),
+            vals,
+            vote,
+            r::number(self.round),
+            seals,
+        ])
+    }
+}
+
+pub fn recover_address(digest: B256, seal: &[u8]) -> Result<Address> {
+    if seal.len() != 65 || seal[64] > 1 {
+        return Err(invalid("invalid secp256k1 seal or recovery id"));
+    }
+    let mut signature =
+        Signature::from_slice(&seal[..64]).map_err(|_| invalid("invalid secp256k1 scalar"))?;
+    let mut id = seal[64];
+    // Besu recovery accepts high-S. k256 recovery normalizes it with the recovery bit flipped.
+    if let Some(normalized) = signature.normalize_s() {
+        signature = normalized;
+        id ^= 1;
+    }
+    let recid = secp256k1::ecdsa::RecoveryId::try_from(i32::from(id))
+        .map_err(|_| invalid("invalid recovery id"))?;
+    let signature =
+        secp256k1::ecdsa::RecoverableSignature::from_compact(&signature.to_bytes(), recid)
+            .map_err(|_| invalid("invalid secp256k1 scalar"))?;
+    let key = secp256k1::SECP256K1
+        .recover_ecdsa(&secp256k1::Message::from_digest(digest.0), &signature)
+        .map_err(|_| invalid("commit signature recovery failed"))?;
+    let point = key.serialize_uncompressed();
+    let hash = keccak256(&point[1..]);
+    Ok(Address::from_slice(&hash.as_slice()[12..]))
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ValidatorSnapshot {
+    pub validators: BTreeSet<Address>,
+    pub add_votes: BTreeMap<Address, BTreeSet<Address>>,
+    pub drop_votes: BTreeMap<Address, BTreeSet<Address>>,
+}
+impl ValidatorSnapshot {
+    pub fn genesis(header: &Header) -> Result<Self> {
+        let extra = ExtraData::decode(&header.extra_data)?;
+        if extra.validators.is_empty() || extra.validators.windows(2).any(|p| p[0] >= p[1]) {
+            return Err(invalid(
+                "genesis validators must be nonempty, sorted and unique",
+            ));
+        }
+        Ok(Self {
+            validators: extra.validators.into_iter().collect(),
+            add_votes: BTreeMap::new(),
+            drop_votes: BTreeMap::new(),
+        })
+    }
+    fn apply(&mut self, header: &Header, extra: &ExtraData, epoch: u64) {
+        if header.number.is_multiple_of(epoch) {
+            self.add_votes.clear();
+            self.drop_votes.clear();
+            return;
+        }
+        if let Some(vote) = &extra.vote {
+            let (target, opposite) = if vote.add {
+                (&mut self.add_votes, &mut self.drop_votes)
+            } else {
+                (&mut self.drop_votes, &mut self.add_votes)
+            };
+            if let Some(voters) = opposite.get_mut(&vote.recipient) {
+                voters.remove(&header.beneficiary);
+            }
+            let votes = target.entry(vote.recipient).or_default();
+            votes.insert(header.beneficiary);
+            if votes.len() > self.validators.len() / 2 {
+                if vote.add {
+                    self.validators.insert(vote.recipient);
+                } else {
+                    self.validators.remove(&vote.recipient);
+                }
+                self.add_votes.remove(&vote.recipient);
+                self.drop_votes.remove(&vote.recipient);
+                if !vote.add {
+                    for voters in self
+                        .add_votes
+                        .values_mut()
+                        .chain(self.drop_votes.values_mut())
+                    {
+                        voters.remove(&vote.recipient);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct ValidationReport {
+    pub number: u64,
+    pub hash: B256,
+    pub validator_count: usize,
+    pub required_commits: usize,
+    pub commit_signers: Vec<Address>,
+    pub scope: &'static str,
+}
+
+/// Seam for a future protocol engine. One scheduled engine validates each height; never OR engines.
+pub trait ConsensusVerifier {
+    fn engine_id(&self) -> &'static str;
+    fn verify_next(&mut self, parent: &Header, block: &Block) -> Result<ValidationReport>;
+}
+
+#[derive(Clone)]
+pub struct QbftVerifier {
+    pub spec: ChainSpec,
+    pub snapshot: ValidatorSnapshot,
+    pub authentication: AuthenticationPolicy,
+}
+impl QbftVerifier {
+    pub fn new(spec: ChainSpec) -> Result<Self> {
+        let snapshot = ValidatorSnapshot::genesis(&spec.genesis)?;
+        Ok(Self {
+            spec,
+            snapshot,
+            authentication: AuthenticationPolicy::Legacy,
+        })
+    }
+    pub fn verify_header(&mut self, parent: &Header, header: &Header) -> Result<ValidationReport> {
+        let extra = self.verify_header_fields(parent, header)?;
+        let expected: Vec<_> = self.snapshot.validators.iter().copied().collect();
+        let digest = header.commit_digest()?;
+        let mut signers = BTreeSet::new();
+        for seal in &extra.seals {
+            let signer = recover_address(digest, seal)?;
+            if !self.snapshot.validators.contains(&signer) {
+                return Err(invalid("commit signer is not an active validator"));
+            }
+            if !signers.insert(signer) {
+                return Err(invalid("duplicate commit signer"));
+            }
+        }
+        let required = (2 * expected.len()).div_ceil(3);
+        if signers.len() < required {
+            return Err(invalid(format!(
+                "insufficient commit seals: {} < {required}",
+                signers.len()
+            )));
+        }
+        let report = ValidationReport {
+            number: header.number,
+            hash: header.hash()?,
+            validator_count: expected.len(),
+            required_commits: required,
+            commit_signers: signers.into_iter().collect(),
+            scope: "qbft_header_and_certificate",
+        };
+        self.snapshot.apply(header, &extra, self.spec.epoch_length);
+        Ok(report)
+    }
+    /// Header/body validation for an uncommitted proposal; never changes the validator snapshot.
+    pub fn verify_proposal(&self, parent: &Header, block: &Block) -> Result<()> {
+        let extra = self.verify_header_fields(parent, &block.header)?;
+        if !extra.seals.is_empty() {
+            return Err(invalid("uncommitted proposal contains commit seals"));
+        }
+        block.verify_body()
+    }
+    fn verify_header_fields(&self, parent: &Header, header: &Header) -> Result<ExtraData> {
+        self.authentication.ensure_supported(header.number)?;
+        if parent.number.checked_add(1) != Some(header.number)
+            || header.parent_hash != parent.hash()?
+        {
+            return Err(invalid("block number or parent hash discontinuity"));
+        }
+        if header.timestamp
+            < parent
+                .timestamp
+                .checked_add(self.spec.block_period)
+                .ok_or_else(|| invalid("timestamp overflow"))?
+        {
+            return Err(invalid("block timestamp is before minimum QBFT period"));
+        }
+        if header.difficulty != U256::from(1) || header.mix_hash != BFT_MIX {
+            return Err(invalid("invalid QBFT difficulty or mixHash"));
+        }
+        if header.gas_limit < 5000
+            || header.gas_limit > i64::MAX as u64
+            || header.gas_used > header.gas_limit
+            || header.gas_limit.abs_diff(parent.gas_limit) >= parent.gas_limit / 1024
+        {
+            return Err(invalid("invalid gas limit, gas used or gas limit delta"));
+        }
+        let extra = ExtraData::decode(&header.extra_data)?;
+        let expected: Vec<_> = self.snapshot.validators.iter().copied().collect();
+        if extra.vanity.len() != 32 || header.nonce != [0; 8] {
+            return Err(invalid(
+                "QBFT requires 32-byte vanity and zero header nonce",
+            ));
+        }
+        if expected.is_empty() || extra.validators != expected {
+            return Err(invalid(
+                "header validators do not match parent-derived sorted validator set",
+            ));
+        }
+        if !self.snapshot.validators.contains(&header.beneficiary) {
+            return Err(invalid("block proposer is not an active validator"));
+        }
+        Ok(extra)
+    }
+}
+impl ConsensusVerifier for QbftVerifier {
+    fn engine_id(&self) -> &'static str {
+        "besu-26.2-qbft-london-v1"
+    }
+    fn verify_next(&mut self, parent: &Header, block: &Block) -> Result<ValidationReport> {
+        block.verify_body()?;
+        let mut report = self.verify_header(parent, &block.header)?;
+        report.scope = "qbft_header_certificate_and_transaction_root;execution_not_verified";
+        Ok(report)
+    }
+}
+
+pub fn select_engine(id: &str, spec: ChainSpec) -> Result<Box<dyn ConsensusVerifier>> {
+    match id {
+        "qbft" => Ok(Box::new(QbftVerifier::new(spec)?)),
+        _ => Err(Error::Unsupported(format!(
+            "consensus engine {id} is not implemented"
+        ))),
+    }
+}

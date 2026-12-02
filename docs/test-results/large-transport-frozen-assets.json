@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "profiles": [
+    {
+      "profile": "default",
+      "height": 38,
+      "hash": "0x032e0929b824b6e1d8b15456a7cf515b7ecbde145930996038b2002f03a1323f",
+      "stateRoot": "0xa2123619e6ccc98b15f83175763461c40cfafe0c0abde61feed1c41353500880",
+      "headsBefore": [
+        "0x26",
+        "0x26",
+        "0x26",
+        "0x26",
+        "0x26"
+      ],
+      "headsAfter": [
+        "0x26",
+        "0x26",
+        "0x26",
+        "0x26",
+        "0x26"
+      ],
+      "allPeersZero": true,
+      "assets": {
+        "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+          "eth_getBalance": "0xd3c215a51d63c8639d38",
+          "eth_getTransactionCount": "0x4",
+          "eth_getCode": "0x"
+        },
+        "0x9999999999999999999999999999999999999999": {
+          "eth_getBalance": "0x0",
+          "eth_getTransactionCount": "0x0",
+          "eth_getCode": "0x"
+        },
+        "0x0000000000000000000000000000000000001000": {
+          "eth_getBalance": "0x4fbd8605116cd64",
+          "eth_getTransactionCount": "0x0",
+          "eth_getCode": "0x"
+        }
+      },
+      "ownedPids": [
+        37497,
+        37498,
+        37499,
+        37500,
+        37501
+      ]
+    },
+    {
+      "profile": "aligned",
+      "height": 53,
+      "hash": "0x54f4b1889774f32901805553b764f9e245581804f0d91f70e9108125b07790a3",
+      "stateRoot": "0x1fb034c53ff60280765d05b53e549304330a4a173d0df4588aee3795021dc6bb",
+      "headsBefore": [
+        "0x35",
+        "0x35",
+        "0x35",
+        "0x35",
+        "0x35"
+      ],
+      "headsAfter": [
+        "0x35",
+        "0x35",
+        "0x35",
+        "0x35",
+        "0x35"
+      ],
+      "allPeersZero": true,
+      "assets": {
+        "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+          "eth_getBalance": "0xd3c2128ec84162e27df0",
+          "eth_getTransactionCount": "0x4",
+          "eth_getCode": "0x"
+        },
+        "0x9999999999999999999999999999999999999999": {
+          "eth_getBalance": "0x0",
+          "eth_getTransactionCount": "0x0",
+          "eth_getCode": "0x"
+        },
+        "0x0000000000000000000000000000000000001000": {
+          "eth_getBalance": "0x777de7604386c80",
+          "eth_getTransactionCount": "0x0",
+          "eth_getCode": "0x"
+        }
+      },
+      "ownedPids": [
+        37632,
+        37633,
+        37634,
+        37635,
+        37636
+      ]
+    }
+  ],
+  "ownedProcessesStopped": true
+}

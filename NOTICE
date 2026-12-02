@@ -1,0 +1,38 @@
+QTSOS
+
+This independent project implements compatibility with selected Besu 26.2.0
+storage and QBFT protocol behavior. Compatibility research and the official
+QBFT extraData test vector refer to:
+
+  Besu, https://github.com/besu-eth/besu
+  Commit e5e9ae21fb0655be1770cb69f68961a68f27d254
+  Licensed under the Apache License, Version 2.0.
+
+The test vector in tests/fixtures/besu26-official-qbft-vector.json derives
+from QbftExtraDataCodecTest.java (Copyright ConsenSys AG). Its provenance,
+source digest and limitations are recorded in that file.
+
+London execution reference data in tests/fixtures/london-execution-reference.json
+is extracted from ethereum/tests, commit faf33b471465d3c6cdc3d04fbd690895f78d33f2.
+Copyright 2014 Ethereum Foundation. Licensed under the MIT license; the full
+license is retained in tests/fixtures/licenses/ethereum-tests-MIT.txt.
+Source paths and SHA-256 digests are recorded alongside the vectors. PoW reward
+adjustments occur only in tests and do not define QTSOS QBFT monetary policy.
+
+RLPx transport implementation in vendor/reth-ecies is derived from Reth,
+https://github.com/paradigmxyz/reth, commit 6f8e7258f4733279080e4bd8345ce50538a40d6e.
+The original MIT and Apache-2.0 license texts are retained in that directory.
+PROVENANCE.json records upstream source hashes and the limited integration
+adaptations. QTSOS implements its own eth/68 session, sync driver, pool and RPC.
+The QTSOS StaticKey adapter delegates static RLPx ECDH to an independent signer
+and propagates key-provider errors; transport wire encoding and ephemeral
+handshake cryptography retain the upstream protocol. See PROVENANCE.json.
+
+Incremental MPT operations use the pinned eth_trie 0.5.0 crate from
+https://github.com/ethereum/eth-trie.rs under Apache-2.0. Nodes are staged
+by QTSOS and committed atomically with the verified block; trie roots are
+checked against independent triehash and Ethereum execution vectors.
+
+REVM, RocksDB, Alloy and other dependencies retain their respective licenses.
+QTSOS does not claim upstream endorsement, a completed security audit,
+implemented post-quantum cryptography or production validator readiness.

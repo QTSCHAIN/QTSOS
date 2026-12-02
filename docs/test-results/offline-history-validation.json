@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "scope": "local chain 188868 only; no production connections",
+  "runRoot": "/private/tmp/qtsos-history-validation-20261128-1kwtz_ga",
+  "clientSha256": "340cdea628ad560de33f6ad9ad471f60edc26a133c6ab0147ae0df0555ad7326",
+  "defaultBuildBesuImportTools": false,
+  "installedBinaries": [
+    "/Users/apple/Documents/REVM/target/debug/qtsos",
+    "/Users/apple/Documents/REVM/target/release/qtsos"
+  ],
+  "workspaceReleaseAllFeaturesPassed": 98,
+  "strictClippyPassed": true,
+  "formatPassed": true,
+  "pythonSyntaxPassed": true,
+  "invalidHistoriesRejectedByBoth": 12,
+  "profiles": [
+    {
+      "name": "original-rules",
+      "blocksIncludingGenesis": 30010,
+      "matchingReceipts": 18,
+      "sourceBytes": 62869803,
+      "sourceSha256": "58138f61c5d8946ca51650b3287488ad4214cce30af9d30f5560cd46d44f3783",
+      "maximumBlockBytes": 25166955,
+      "maximumTransactionBytes": 25165945,
+      "verifiedThrough": {
+        "number": 30009,
+        "hash": "0x416f254404e9136e5e4eae74123874cb822d2a6ebda514cc519e2d8193d41193",
+        "parent_hash": "0xd804fe552c04daf3dba3976530ebba70f20481d1f3a4f32a815131179b158fdb",
+        "state_root": "0x352768ce09541b5501a93f4c87f59f6da455e7c11be5b26628f057437843e3ba",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 90027
+      },
+      "rules": {
+        "blockPeriodSeconds": 3,
+        "contractSizeLimit": 2147483647,
+        "epochLength": 30000,
+        "genesisBaseFee": "0x3b9aca00",
+        "genesisGasLimit": 700000000,
+        "miningBeneficiary": "0x0000000000000000000000000000000000001000",
+        "profile": "london-qbft-header-v1",
+        "requestTimeoutSeconds": 10
+      }
+    },
+    {
+      "name": "contract-limit",
+      "blocksIncludingGenesis": 4,
+      "matchingReceipts": 3,
+      "sourceBytes": 200592,
+      "sourceSha256": "fa0201b7947f93f945a25663978ba75a5019b29f71e46c89541380e6147eae3b",
+      "maximumBlockBytes": 66647,
+      "maximumTransactionBytes": 65644,
+      "verifiedThrough": {
+        "number": 3,
+        "hash": "0x96679d519a78dc17e939771a07c0cdc2e79810718347fb5817e0063f42757b84",
+        "parent_hash": "0x20e495057fc9d20bc6300d66c94338f92f59eca9149e90c05354d3d90ed88e61",
+        "state_root": "0x3077f4c18bb446362315e6454c30ffc22fe4fd8622142948b6a12f20257017b0",
+        "transactions_root": "0x3fa128b9eb263e0e365dff482b4ecfb986ecef63175331d6bb1ead0faa05723b",
+        "receipts_root": "0xa8bb2622b3aedb8a6747ea0825c53e5179d3735347bc1e9773e7f9f8511eb5d5",
+        "gas_used": 700000000,
+        "timestamp": 9
+      },
+      "rules": {
+        "blockPeriodSeconds": 3,
+        "contractSizeLimit": 65536,
+        "epochLength": 30000,
+        "genesisBaseFee": "0x3b9aca00",
+        "genesisGasLimit": 700000000,
+        "miningBeneficiary": "0x0000000000000000000000000000000000001000",
+        "profile": "london-qbft-header-v1",
+        "requestTimeoutSeconds": 10
+      }
+    }
+  ],
+  "referenceReusedForFinalClientReplay": true,
+  "referenceEvidence": "Besu 26.2.0 first imported all 0..30009 blocks without validation-skip flags; final client used a fresh database and reexecuted its identical canonical export.",
+  "discoveredAndFixed": [
+    {
+      "issue": "Failed CREATE receipt contractAddress was null; Besu returns the attempted destination independently of status.",
+      "regression": "Real JSON-RPC test for legacy/type-1/type-2 failures and full Besu contract-size differential.",
+      "beforeFixReport": "/private/tmp/qtsos-history-validation-20261128-1kwtz_ga/report.json",
+      "beforeFixPilotLog": "/private/tmp/qtsos-history-validation-20261128-1kwtz_ga/pilot.log"
+    }
+  ],
+  "sourceSha256": {
+    "Cargo.lock": "38db9804b2808829bd59add6cfea6a7203fa6699274cfc6f08fe7b53afe3a0b5",
+    "Cargo.toml": "ea9f1a17cbc8609c9d2d8b0de581e8df98bf86e97332edd5bf061882b63eb2c6",
+    "crates/node/src/replay.rs": "3ed76fb97c7ac7fe4bc4d0f4acd671c6e798ab7a2f0e25d1cef61a4ebf62c7eb",
+    "crates/node/src/lib.rs": "7ea758da57e14563a914f42e297ad33bfb23ab6dd7655e7c4341b76454d6be94",
+    "crates/node/src/main.rs": "7b205e970d978b6140d18b0133b8c1c6a63fc344540ff37a3830e3d9ee79e736",
+    "crates/node/src/rpc_types.rs": "05330e43bc9d1318704aa3bbd7956a715d662a86dc3aa213fb466de621346a62",
+    "crates/node/tests/replay.rs": "bbab4b7f7bec5e313c954211cf5667d861b44fc978ef5cee18aa29bcdcae2afb",
+    "crates/node/tests/runtime.rs": "91f1d183e92d9f4a3fa4a7266efc2520fcb28a1839620a0d61636e45257bb198",
+    "crates/node/examples/history-fixture.rs": "f5330c355a3a351e3146328d6089dbeb0f0cc031420c63f2d351a7d8c607618d",
+    "tools/interop/history_replay.py": "cebf5831d01435bd3d4533d37db444ab635eaac07294ab2b046760c8302ff06f"
+  },
+  "cleanup": {
+    "ownedTestPortsClosed": [
+      18950,
+      18951,
+      18952,
+      18953,
+      19050,
+      19051,
+      31750,
+      31751,
+      31760,
+      31761,
+      31850,
+      31860
+    ],
+    "allClosed": true
+  },
+  "ownedRpcProcessesExited": true,
+  "limits": [
+    "Local fixtures do not validate production history or deployment.",
+    "P2P/QBFT/RPC transport budgets remain separate; this validation admits large blocks offline.",
+    "The original 2147483647-byte contract limit cannot be reached within 700000000 gas; tested larger feasible code, gas exhaustion, and an exact 65536-byte profile boundary."
+  ]
+}

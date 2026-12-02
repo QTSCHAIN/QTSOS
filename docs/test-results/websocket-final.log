@@ -1,0 +1,16 @@
+   Compiling qtsos-node v0.5.0 (/Users/apple/Documents/REVM/crates/node)
+    Finished `release` profile [optimized] target(s) in 1m 17s
+     Running tests/websocket.rs (target/release/deps/websocket-1f13f6ed2df5d3d1)
+
+running 8 tests
+test oversized_output_and_input_close_only_the_affected_connection ... ok
+test pending_notifications_use_standard_envelope_and_suppress_duplicate_transactions ... ok
+test cancellation_ownership_limits_origins_and_jsonrpc_errors_are_connection_scoped ... ok
+test stalled_writers_expire_without_waiting_for_heartbeat_and_leave_rpc_usable ... ok
+test heartbeat_reclaims_silent_connections_and_keeps_responsive_idle_clients ... ok
+test native_p2p_imports_and_gossip_publish_live_events_without_replaying_history ... ok
+test shutdown_interrupts_blocked_outbound_queues_and_releases_database ... ok
+test executed_qbft_blocks_publish_headers_and_filtered_logs_without_reverted_logs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+

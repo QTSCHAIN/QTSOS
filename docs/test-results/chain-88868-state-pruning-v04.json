@@ -1,0 +1,26 @@
+{
+  "chainId": 88868,
+  "beforeFilesystemBytes": 3833937920,
+  "afterFilesystemBytes": 650366976,
+  "pruneSeconds": 26.426,
+  "prune": {
+    "accounts": 4078,
+    "blocksAndReceiptsRetained": true,
+    "deletedNodes": 9439947,
+    "fullStateRootRebuilt": true,
+    "historicalStateNodesPruned": true,
+    "retainedNodes": 183468,
+    "stateRoot": "0x0f01905d3634595738c50b10b6ab30349d990fdfc6da376c06d6ae4058867e34"
+  },
+  "auditPending": false,
+  "audit": {
+    "accounts": 4078,
+    "certificates": true,
+    "fullStateRebuild": true,
+    "hash": "0x5610e55933d23e96d1094ecdd3661eeea8710359d67c393713762b89c610fe34",
+    "height": 829410,
+    "reexecutedHistory": false,
+    "stateRoot": "0x0f01905d3634595738c50b10b6ab30349d990fdfc6da376c06d6ae4058867e34",
+    "storedReceipts": true
+  }
+}

@@ -1,0 +1,227 @@
+   Compiling qtsos-node v0.5.0 (/Users/apple/Documents/REVM/crates/node)
+    Finished `release` profile [optimized] target(s) in 4m 58s
+     Running unittests src/lib.rs (target/release/deps/besu_storage-f37fd347ee90e28b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native.rs (target/release/deps/native-c4fd54bb5d61be2d)
+
+running 7 tests
+test unsupported_metadata_and_incomplete_database_do_not_initialize ... ok
+test software_version_is_reported_and_unknown_new_layouts_are_refused ... ok
+test coinbase_uses_besu_mining_beneficiary_and_keeps_header_proposer_separate ... ok
+test revm_reads_storage_and_does_not_commit ... ok
+test missing_or_corrupt_trie_is_an_error_not_an_empty_account ... ok
+test path_trie_extensions_branches_and_inline_children_use_raw_nibble_locations ... ok
+test native_full_and_partial_read_real_rocksdb_in_both_code_modes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/release/deps/qtsos_chain-06bbb078b6926ae4)
+
+running 5 tests
+test trie_state::tests::pruning_and_queries_reject_missing_current_objects_without_deleting_garbage ... ok
+test execution::reference_tests::official_london_execution_vectors_match_independent_post_states_and_receipts ... ok
+test trie_state::tests::explicit_v1_migration_preserves_history_and_checkpoint_and_rejects_bad_source ... ok
+test execution::reference_tests::official_state_transitions_commit_and_recover_in_qtsos_qbft_database ... ok
+test trie_state::tests::incremental_updates_match_full_roots_and_preserve_shared_storage_nodes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/import.rs (target/release/deps/import-b4ecef56c0561f3a)
+
+running 9 tests
+test chain_identity_and_foreign_directory_rejected_without_source_changes ... ok
+test execution_enforces_nonce_balance_base_fee_intrinsic_and_block_gas ... ok
+
+running 1 test
+test invalid_second_transaction_rolls_back_the_whole_block_and_vote ... ok
+test blockhash_uses_qtsos_canonical_history_after_restart ... ok
+test own_database_executes_all_london_transaction_types_and_reopens ... ok
+test persisted_state_corruption_is_detected_on_reopen ... ok
+test mismatched_execution_outputs_never_commit_or_advance_head ... ok
+test derived_lookup_indexes_backfill_without_changing_chain_and_detect_bad_locations ... ok
+test sync_wal_recovers_after_process_exit_without_drop ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/release/deps/qtsos_node-e58a74c1fcbe1fe4)
+
+running 6 tests
+test network::wire::tests::frame_ids_and_snappy_length_limits_are_checked_before_allocation ... ok
+test network::wire::tests::status_pins_network_genesis_and_fork_and_hello_pins_peer_identity ... ok
+test consensus::engine::tests::codec_rejects_cross_type_high_s_and_duplicate_proof_authors ... ok
+test consensus::engine::tests::invalid_proposals_are_rejected_before_any_local_signature ... ok
+test consensus::engine::tests::durable_signer_rejects_equivocation_wrong_identity_and_database_rollback ... ok
+test consensus::engine::tests::prepared_value_survives_round_change_and_future_prepares_are_not_lost ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/main.rs (target/release/deps/qtsos-cdbbcd9f995f993c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/active_qbft.rs (target/release/deps/active_qbft-085be6c86fc7d916)
+
+running 4 tests
+test vote_administration_refuses_a_public_http_listener ... ok
+test single_validator_builds_executes_and_commits_signed_transactions ... ok
+test five_validator_quorum_changes_round_for_an_offline_proposer_then_stalls_below_quorum ... ok
+test active_votes_add_and_remove_a_validator_and_persist_over_restart ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.81s
+
+     Running tests/diagnostics.rs (target/release/deps/diagnostics-8a97e9bd1fc378ea)
+
+running 5 tests
+test liveness_and_metrics_remain_available_when_slow_rpc_bodies_exhaust_admission ... ok
+test isolated_observer_is_live_but_does_not_claim_sync_or_validator_readiness ... ok
+test metrics_track_actual_admission_rejection_and_websocket_resource_release ... ok
+test preflight_checks_reference_identity_checkpoint_membership_and_signer_phase ... ok
+test doctor_cli_uses_the_reference_checkpoint_and_exits_nonzero_for_an_ineligible_phase ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/pool.rs (target/release/deps/pool-8c4701a611470a24)
+
+running 6 tests
+
+running 1 test
+test pool_enforces_capacity_chain_signature_intrinsic_and_balance_reservations ... ok
+test nonce_gaps_replacement_and_revalidation_follow_committed_state ... ok
+test durable_pool_keeps_replacements_and_discards_transactions_already_committed_at_restart ... ok
+test below_basefee_transactions_are_queued_and_expire_without_advancing_pending_nonce ... ok
+test durable_pool_sync_wal_survives_process_exit_without_drop ... ok
+test durable_pool_does_not_reset_expiry_on_restart_and_binds_genesis_identity ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/runtime.rs (target/release/deps/runtime-23acf806b8c79d85)
+
+running 8 tests
+test wrong_network_and_unsolicited_native_responses_disconnect_without_state_changes ... ok
+test older_tip_reply_never_pairs_a_new_announcement_hash_with_an_old_height ... ok
+test rpc_simulation_is_read_only_and_jsonrpc_batch_notifications_cors_work ... ok
+test mined_transaction_timestamp_matches_containing_block_in_both_rpc_paths ... ok
+test qbft_rpc_distinguishes_producing_and_pending_validators_and_refuses_signing ... ok
+test rpc_ingress_limits_slow_request_bodies_and_recovers_after_disconnect ... ok
+test native_rlpx_download_executes_then_rpc_pool_gossips_to_peer ... ok
+test committed_empty_bodies_need_no_download_but_still_enforce_execution_and_budget ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/signer.rs (target/release/deps/signer-097d0f771d00822b)
+
+running 5 tests
+test signer_initialization_separates_authority_anchor_and_admin_credentials ... ok
+test signer_fences_copied_instances_and_preserves_the_signed_value_after_handover ... ok
+test prepared_certificate_survives_signer_crash_and_handover_and_cannot_be_erased ... ok
+test signer_backup_restore_rejects_stale_backups_and_recovers_a_stale_primary_from_the_anchor ... ok
+test independent_signer_executes_blocks_handshakes_and_fences_an_old_node_during_takeover ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.61s
+
+     Running tests/sync.rs (target/release/deps/sync-9171074bf15bbd1e)
+
+running 8 tests
+test archive_locks_source_separation_and_gap_detection ... ok
+test rpc_bounds_response_checks_id_and_redacts_credentials ... ok
+test wrong_chain_or_genesis_is_rejected_before_archive_creation ... ok
+test invalid_certificate_does_not_advance_archive ... ok
+test owned_sync_stops_before_invalid_state_and_keeps_last_executed_head ... ok
+test owned_sync_rejects_wrong_identity_before_creation_and_finalized_conflicts ... ok
+test owned_cli_sync_executes_persists_resumes_and_queries_without_besu_database ... ok
+test cli_sync_resumes_and_revalidates_instead_of_trusting_tip_manifest ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/wallet.rs (target/release/deps/wallet-77bfc9ca814135d5)
+
+running 3 tests
+test signer_matches_independent_k256_for_all_three_transaction_types ... ok
+test official_ethereum_v3_pbkdf2_vector_and_authentication_failures ... ok
+test cli_creates_encrypted_keys_signs_without_broadcast_and_refuses_overwrite ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/websocket.rs (target/release/deps/websocket-7f64e0f82f1cdeec)
+
+running 8 tests
+test pending_notifications_use_standard_envelope_and_suppress_duplicate_transactions ... ok
+test oversized_output_and_input_close_only_the_affected_connection ... ok
+test cancellation_ownership_limits_origins_and_jsonrpc_errors_are_connection_scoped ... ok
+test stalled_writers_expire_without_waiting_for_heartbeat_and_leave_rpc_usable ... ok
+test heartbeat_reclaims_silent_connections_and_keeps_responsive_idle_clients ... ok
+test native_p2p_imports_and_gossip_publish_live_events_without_replaying_history ... ok
+test shutdown_interrupts_blocked_outbound_queues_and_releases_database ... ok
+test executed_qbft_blocks_publish_headers_and_filtered_logs_without_reverted_logs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running unittests src/lib.rs (target/release/deps/qtsos_protocol-0959aeb04e1c39a7)
+
+running 4 tests
+test auth::tests::mandatory_pq_never_falls_back ... ok
+test block::tests::root_of_empty_trie_is_keccak_rlp_empty_string ... ok
+test safe_rlp::tests::integer_roundtrip ... ok
+test safe_rlp::tests::rejects_noncanonical_truncated_and_deep_inputs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qbft.rs (target/release/deps/qbft-b0b3576a3fefce76)
+
+running 14 tests
+test official_besu_codec_golden ... ok
+test mandatory_pq_and_unknown_engines_fail_closed ... ok
+test provided_genesis_matches_independent_java_keccak_and_rlp_reference ... ok
+test supplied_genesis_preserves_besu_basefee_placement ... ok
+test block_and_commit_hashes_have_distinct_round_semantics ... ok
+test truncated_and_mutated_official_rlp_never_panics ... ok
+test high_s_legacy_seals_recover_the_same_identity ... ok
+test unsupported_chain_configuration_cannot_be_silently_ignored ... ok
+test outsider_and_modified_signature_are_rejected_without_mutation ... ok
+test continuity_period_gas_and_body_tampering_rejected ... ok
+test majority_add_changes_next_header_validator_set ... ok
+test five_validators_need_four_distinct_commits ... ok
+test votes_take_effect_after_the_block_and_epochs_reset_both_types ... ok
+test accelerated_recovery_matches_independent_k256_for_valid_high_s_and_malformed_inputs ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/transactions.rs (target/release/deps/transactions-4508e7aa8162d641)
+
+running 3 tests
+test unprotected_legacy_transaction_remains_valid_for_historical_compatibility ... ok
+test signatures_reject_high_s_zero_scalars_and_noncanonical_integers ... ok
+test eip155_official_signed_transaction_and_wrong_chain ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests besu_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qtsos_chain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qtsos_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests qtsos_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

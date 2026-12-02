@@ -1,0 +1,56 @@
+{
+  "repository": "https://github.com/besu-eth/besu",
+  "tag": "26.2.0",
+  "commit": "e5e9ae21fb0655be1770cb69f68961a68f27d254",
+  "use": "Protocol reference for independent Rust implementation; not a Besu runtime dependency",
+  "files": [
+    {
+      "path": "consensus/qbft/src/main/java/org/hyperledger/besu/consensus/qbft/protocol/Istanbul100SubProtocol.java",
+      "sha256": "39259ec1e4cd210b64b8ac02ae0ef4c55277332ab7184ef37b521745e4ddfb9f"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/messagedata/QbftV1.java",
+      "sha256": "f2081e2c14e715ed07f2ee4389a0ce353c253753f017556eb7455e51b6e6ab18"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/payload/QbftPayload.java",
+      "sha256": "392ca08f14d5592ac4f2d5d7634a62a090bf8f2562b1ab2aff3928e2cdcfeff9"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/payload/ProposalPayload.java",
+      "sha256": "4db6ca54c64bc496d479a5f01951ebedacb2262974c76777958bcafcc3b0e2c3"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/payload/PreparePayload.java",
+      "sha256": "99afdfa3ac4ad80a5a25678597a2ee7e0a4bb4965b3383dc69cfa03098bded19"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/payload/CommitPayload.java",
+      "sha256": "6238d95f5500a1bcbed9dd0a45c7172fdaad2c74656dd0b10d115aff4bf244e5"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/payload/RoundChangePayload.java",
+      "sha256": "37fa3f39dc0ca621afc091fb3111a9749e38c1ba7113a459d0307a09d88fd65a"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/messagewrappers/Proposal.java",
+      "sha256": "a7f527547524f3c2fbdb4488040c042826f1ce9ae43feb59bd29a56182cad178"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/messagewrappers/RoundChange.java",
+      "sha256": "036bde568fa42624ec3d1533f83a1ebbcb178286d1ff492e0413cb61ce6032ef"
+    },
+    {
+      "path": "consensus/qbft-core/src/main/java/org/hyperledger/besu/consensus/qbft/core/validation/ProposalValidator.java",
+      "sha256": "7ae3b5f74411ee3aa6a2f9ded25ceb63a65b9a4c9a8db1a2a3eafcf105832774"
+    },
+    {
+      "path": "consensus/qbft/src/main/java/org/hyperledger/besu/consensus/qbft/adaptor/QbftBlockInterfaceAdaptor.java",
+      "sha256": "4e0bf13724992e4d12d40d92b2d82550c542600b04a6e362357406cf5bfdd8d3"
+    },
+    {
+      "path": "consensus/common/src/main/java/org/hyperledger/besu/consensus/common/bft/blockcreation/BftProposerSelector.java",
+      "sha256": "62ddb89b20fc5fde9dca3947525df17b4f7fe7fdffcef644c03d3f0d4889e610"
+    }
+  ]
+}

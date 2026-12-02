@@ -1,0 +1,9 @@
+Extracted from offline-history-workspace.log; final all-features workspace run.
+     Running tests/replay.rs (target/release/deps/replay-f7991cbac291d799)
+
+running 2 tests
+test streaming_decoder_bounds_untrusted_lengths_and_rejects_malformed_framing ... ok
+test offline_cli_reexecutes_from_allocation_and_publishes_only_complete_history ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

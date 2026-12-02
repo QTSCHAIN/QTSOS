@@ -1,0 +1,16 @@
+{
+  "format": "QTSOS_BESU_DIFFERENTIAL_V1",
+  "chainId": 188868,
+  "genesisHash": "0x7bc81275f49d0319be7895d25afc5fa888b43fcd5753e3c227fbb35390a3aa43",
+  "fromBlock": 0,
+  "targetBlock": 3490,
+  "lastVerifiedBlock": 3490,
+  "lastVerifiedHash": "0xf76ffe9ef3fdd0bec2098882aa70d57b4dddc12d5f325a226b6767fdf9bdf64e",
+  "comparedTransactions": 4,
+  "complete": true,
+  "stateAddressesVerified": [
+    "0x0000000000000000000000000000000000000060"
+  ],
+  "scope": "RPC block fields and every stored transaction receipt in the recorded range",
+  "stateHeight": 3490
+}

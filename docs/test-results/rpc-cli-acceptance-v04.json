@@ -1,0 +1,856 @@
+{
+  "format": "QTSOS_EVM_RPC_CLI_ACCEPTANCE_V1",
+  "recordedAtUnix": 1795797303,
+  "client": "QTSOS",
+  "version": "0.4.0",
+  "platform": "macOS arm64",
+  "rust": "1.91.1",
+  "besuReference": "26.2.0",
+  "javaReference": "Temurin 25",
+  "testChainId": 188868,
+  "productionChainId": 88868,
+  "productionTransactionsSubmitted": 0,
+  "productionVotesSubmitted": 0,
+  "productionServersTouched": false,
+  "productionSyncResumed": false,
+  "localProductionDataRemoved": {
+    "operation": "remove_local_production_chain_data",
+    "chainId": 88868,
+    "authorizedByUser": true,
+    "removed": [
+      {
+        "path": "/Users/apple/Documents/REVM/.local/qtsos-chain",
+        "allocatedKiBBeforeRemoval": 2910544,
+        "existsAfterRemoval": false
+      },
+      {
+        "path": "/Users/apple/Documents/REVM/.local/qtsos-chain-v1-backup-20261127",
+        "allocatedKiBBeforeRemoval": 1312,
+        "existsAfterRemoval": false
+      }
+    ],
+    "productionServersTouched": false,
+    "testDataRemoved": false,
+    "freedAllocatedKiB": 2911856,
+    "freeBytesAfter": 28385280000,
+    "recordedAtUnix": 1795796287
+  },
+  "passed": 66,
+  "failed": 0,
+  "runtimeTests": {
+    "passed": 8,
+    "failed": 0,
+    "newRegressions": [
+      "mined_transaction_timestamp_matches_containing_block_in_both_rpc_paths",
+      "qbft_rpc_distinguishes_producing_and_pending_validators_and_refuses_signing"
+    ]
+  },
+  "checks": {
+    "cargoFmt": true,
+    "clippyWorkspaceAllTargetsAllFeatures": true,
+    "pythonCompile": true
+  },
+  "fixedRegression": {
+    "symptom": "Besu 26.2.0 mined transactions include blockTimestamp; QTSOS omitted it",
+    "beforeFixHttpRegression": "FAILED: Null != block timestamp",
+    "afterFixHttpRegression": "PASSED",
+    "actualBesuDifferentialAfterFix": "PASSED",
+    "pendingTimestampNotFabricated": true
+  },
+  "finalCheckpoint": {
+    "account_count": 6,
+    "chain_id": 188868,
+    "client": "QTSOS",
+    "execution_verified": true,
+    "head": {
+      "gas_used": 0,
+      "hash": "0xcbd310e0711226df094e9a939e22c387b547fea65192050502ac530d6e7dbe27",
+      "number": 396,
+      "parent_hash": "0x24ef80b183c568ac7aa573f56c2168d198a0648277f01e3b59c55e66ab1aa741",
+      "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+      "state_root": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26",
+      "timestamp": 1795796860,
+      "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+    },
+    "schema_version": 2,
+    "storage": "QTSOS_CHAIN",
+    "validator_count": 1
+  },
+  "binarySha256": "b2b43a677e00fedf811e294de553ae7fabe950469626fffcbe8c22525004123a",
+  "limits": [
+    "No wallet/address-creation or transaction-signing CLI",
+    "No active QBFT validator signing or local vote proposals",
+    "Observed validator changes were proposed by Besu test validators",
+    "Historical state and materialized pending EVM state unavailable",
+    "No post-quantum implementation",
+    "No complete production history differential or five-validator replacement acceptance"
+  ],
+  "phases": {
+    "api": {
+      "format": "QTSOS_RPC_ACCEPTANCE_V1",
+      "chainId": 188868,
+      "phase": "api",
+      "cases": [
+        {
+          "name": "eth_chainId",
+          "status": "passed",
+          "evidence": "0x2e1c4"
+        },
+        {
+          "name": "net_version",
+          "status": "passed",
+          "evidence": "188868"
+        },
+        {
+          "name": "web3_sha3",
+          "status": "passed",
+          "evidence": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+        },
+        {
+          "name": "eth_accounts",
+          "status": "passed",
+          "evidence": []
+        },
+        {
+          "name": "call_writes_are_discarded",
+          "status": "passed",
+          "evidence": {
+            "output": "0x000000000000000000000000000000000000000000000000000000000000002a",
+            "slotUnchanged": true
+          }
+        },
+        {
+          "name": "estimate_call_gas_replayed_exactly",
+          "status": "passed",
+          "evidence": {
+            "qtsosEstimate": "0x5eaf",
+            "besuEstimate": "0x6002",
+            "exactEstimatedGasSucceedsOnBoth": true
+          }
+        },
+        {
+          "name": "estimate_create_gas_and_readonly_initcode",
+          "status": "passed",
+          "evidence": {
+            "qtsosEstimate": "0xe3c0",
+            "besuEstimate": "0xe6ee",
+            "exactEstimatedGasSucceedsOnBoth": true
+          }
+        },
+        {
+          "name": "revert_data_preserved_for_call_and_estimate",
+          "status": "passed",
+          "evidence": {
+            "eth_call": {
+              "code": 3,
+              "data": "0xdeadbeef",
+              "message": "execution reverted or halted"
+            },
+            "eth_estimateGas": {
+              "code": 3,
+              "data": "0xdeadbeef",
+              "message": "execution reverted or halted"
+            }
+          }
+        },
+        {
+          "name": "legacy_transfer",
+          "status": "passed",
+          "evidence": {
+            "hash": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+            "block": "0x82",
+            "gasUsed": "0x5208",
+            "status": "0x1",
+            "contractAddress": null,
+            "logs": 0
+          }
+        },
+        {
+          "name": "contract_store_log_return",
+          "status": "passed",
+          "evidence": {
+            "hash": "0xfd07b4d2651eef9cb8aaa11ad3e186c9d758464dcee0ad32e59d6c9b7b1b31e2",
+            "block": "0x83",
+            "gasUsed": "0xac6b",
+            "status": "0x1",
+            "contractAddress": null,
+            "logs": 1
+          }
+        },
+        {
+          "name": "type2_transfer",
+          "status": "passed",
+          "evidence": {
+            "hash": "0xee7081110d562b81a75669d34eeb974246c730552b8c4d9312e25966af5eef66",
+            "block": "0x84",
+            "gasUsed": "0x5208",
+            "status": "0x1",
+            "contractAddress": null,
+            "logs": 0
+          }
+        },
+        {
+          "name": "type1_access_list",
+          "status": "passed",
+          "evidence": {
+            "hash": "0x64b815269c48f31855ea342a6ac0108a5e4f34fd696184b1c56a546c950cb92c",
+            "block": "0x85",
+            "gasUsed": "0x6747",
+            "status": "0x1",
+            "contractAddress": null,
+            "logs": 1
+          }
+        },
+        {
+          "name": "create_contract",
+          "status": "passed",
+          "evidence": {
+            "hash": "0xb3c2eaf9c761bc97c4de24ff4dc665791d913c2e6136b992877883470c070074",
+            "block": "0x86",
+            "gasUsed": "0xe3c0",
+            "status": "0x1",
+            "contractAddress": "0x3a989ab956ead3ae653a0da4d1b280829882169b",
+            "logs": 0
+          }
+        },
+        {
+          "name": "call_created_contract",
+          "status": "passed",
+          "evidence": {
+            "hash": "0x5048c62ab266e9a59a56faf9134e556486c9bd9b5997d3100238261fadd3aefa",
+            "block": "0x87",
+            "gasUsed": "0xad5e",
+            "status": "0x1",
+            "contractAddress": null,
+            "logs": 1
+          }
+        },
+        {
+          "name": "reverted_transaction",
+          "status": "passed",
+          "evidence": {
+            "hash": "0xbed674806123f6597e8349512f4aa4f1bc2e8bf4c70a865584345d3d47355f98",
+            "block": "0x88",
+            "gasUsed": "0x521a",
+            "status": "0x0",
+            "contractAddress": null,
+            "logs": 0
+          }
+        },
+        {
+          "name": "created_code_and_storage",
+          "status": "passed",
+          "evidence": {
+            "codeMatches": true,
+            "slot0": "0x000000000000000000000000000000000000000000000000000000000000002b"
+          }
+        },
+        {
+          "name": "balances_nonces_and_exact_fee_accounting",
+          "status": "passed",
+          "evidence": {
+            "senderNonce": 7,
+            "feesWei": "451564000546000",
+            "senderBalanceWei": "999999999548435999451000",
+            "receivedWei": 3000
+          }
+        },
+        {
+          "name": "block_hash_roots_and_lookup",
+          "status": "passed",
+          "evidence": {
+            "number": 374,
+            "hash": "0xdb333042a2d1f7a4dff71f8562b40a7580d01113a3bcc155b010c08a89c9868f",
+            "stateRoot": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26"
+          }
+        },
+        {
+          "name": "log_filters_match_besu",
+          "status": "passed",
+          "evidence": {
+            "matchingLogs": 3,
+            "addressTopicAndBlockHashFilters": true
+          }
+        },
+        {
+          "name": "fee_history_matches_besu",
+          "status": "passed",
+          "evidence": {
+            "baseFeePerGas": [
+              "0x1a",
+              "0x17"
+            ],
+            "gasUsedRatio": [
+              0.0007
+            ],
+            "oldestBlock": "0x84",
+            "reward": [
+              [
+                "0x3b9aca00",
+                "0x3b9aca00",
+                "0x3b9aca00"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "jsonrpc_http_protocol_and_limits",
+          "status": "passed",
+          "evidence": {
+            "parseAndRequestErrors": true,
+            "batchAndNotifications": true,
+            "corsRejected": true,
+            "oversizeBodyRejected": true
+          }
+        },
+        {
+          "name": "qbft_validator_queries",
+          "status": "passed",
+          "evidence": {
+            "initialValidators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1"
+            ],
+            "earliestLatestPendingAndHashMatchBesu": true,
+            "besu262ExtensionTagResponses": {
+              "safe": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "error": {
+                  "code": -39001,
+                  "message": "Unknown block"
+                }
+              },
+              "finalized": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "error": {
+                  "code": -39001,
+                  "message": "Unknown block"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "node_status_modules_and_fee_suggestions",
+          "status": "passed",
+          "evidence": {
+            "modules": {
+              "eth": "1.0",
+              "net": "1.0",
+              "qbft": "1.0",
+              "qtsos": "1.0",
+              "txpool": "1.0",
+              "web3": "1.0"
+            },
+            "gasPrice": "0x3b9aca07",
+            "maxPriorityFeePerGas": "0x3b9aca00",
+            "suggestionsAreLocalPolicy": true,
+            "validatorSigning": false
+          }
+        },
+        {
+          "name": "missing_block_and_transaction_lookups",
+          "status": "passed",
+          "evidence": {
+            "unknownBlockAndTransactionReturnNull": true
+          }
+        },
+        {
+          "name": "active_vote_is_not_falsely_accepted",
+          "status": "passed",
+          "evidence": {
+            "code": -32004,
+            "message": "active QBFT validator signing is not implemented; no local vote proposal was accepted"
+          }
+        },
+        {
+          "name": "old_state_explicitly_unavailable",
+          "status": "passed",
+          "evidence": {
+            "code": -32001,
+            "message": "historical state unavailable; only current finalized state is retained"
+          }
+        },
+        {
+          "name": "invalid_data_input_mismatch",
+          "status": "passed",
+          "evidence": {
+            "code": -32602,
+            "message": "invalid params"
+          }
+        },
+        {
+          "name": "invalid_fee_fields",
+          "status": "passed",
+          "evidence": {
+            "code": -32602,
+            "message": "invalid params"
+          }
+        },
+        {
+          "name": "rpc_call_gas_limit",
+          "status": "passed",
+          "evidence": {
+            "code": -32005,
+            "message": "RPC call gas limit exceeded"
+          }
+        },
+        {
+          "name": "personal_signing_explicitly_missing",
+          "status": "passed",
+          "evidence": {
+            "code": -32601,
+            "message": "method not found"
+          }
+        },
+        {
+          "name": "noncanonical_quantity_rejected",
+          "status": "passed",
+          "evidence": {
+            "code": -32602,
+            "message": "invalid params"
+          }
+        },
+        {
+          "name": "pending_state_explicitly_unavailable",
+          "status": "passed",
+          "evidence": {
+            "code": -32001,
+            "message": "pending block/state is not materialized"
+          }
+        }
+      ],
+      "productionTransactions": 0,
+      "activeQbftSigning": false,
+      "postQuantumImplemented": false,
+      "updatedAtUnix": 1795796838,
+      "passed": 32,
+      "failed": 0,
+      "versions": [
+        "QTSOS/v0.4.0/rust",
+        "besu/v26.2.0/osx-aarch_64/openjdk-java-25"
+      ],
+      "commonHeight": 374
+    },
+    "pool": {
+      "format": "QTSOS_RPC_ACCEPTANCE_V1",
+      "chainId": 188868,
+      "phase": "pool",
+      "cases": [
+        {
+          "name": "reject_wrongChain",
+          "status": "passed",
+          "evidence": {
+            "code": -32000,
+            "message": "invalid data: transaction chain ID mismatch"
+          }
+        },
+        {
+          "name": "reject_overspend",
+          "status": "passed",
+          "evidence": {
+            "code": -32000,
+            "message": "chain validation failed: pool transaction validation: Transaction(LackOfFundForMaxFee { fee: 1606938044258990275541962092341162602522202993824792835301376, balance: 999999999548435999451000 })"
+          }
+        },
+        {
+          "name": "reject_unfunded",
+          "status": "passed",
+          "evidence": {
+            "code": -32000,
+            "message": "chain validation failed: pool transaction validation: Transaction(LackOfFundForMaxFee { fee: 42000000000001, balance: 0 })"
+          }
+        },
+        {
+          "name": "reject_intrinsicGas",
+          "status": "passed",
+          "evidence": {
+            "code": -32000,
+            "message": "chain validation failed: pool transaction validation: Transaction(CallGasCostMoreThanGasLimit)"
+          }
+        },
+        {
+          "name": "reject_malformed_raw",
+          "status": "passed",
+          "evidence": {
+            "code": -32000,
+            "message": "invalid data: truncated RLP"
+          }
+        },
+        {
+          "name": "future_nonce_queued",
+          "status": "passed",
+          "evidence": [
+            "0xf74ab4e603252a4d512baa908d22292d9e1a3513bec5fa3117a5385edfbdc5a7",
+            {
+              "pending": "0x0",
+              "queued": "0x1"
+            }
+          ]
+        },
+        {
+          "name": "duplicate_idempotent",
+          "status": "passed",
+          "evidence": "0xf74ab4e603252a4d512baa908d22292d9e1a3513bec5fa3117a5385edfbdc5a7"
+        },
+        {
+          "name": "underpriced_replacement_rejected",
+          "status": "passed",
+          "evidence": {
+            "code": -32000,
+            "message": "replacement transaction underpriced: both fee caps require at least a 10% bump"
+          }
+        },
+        {
+          "name": "replacement_accepted",
+          "status": "passed",
+          "evidence": "0x169cb647e28784a681895a1da4faebeadb5b4b35c971258af4dfa92136c06809"
+        },
+        {
+          "name": "replaced_hash_removed",
+          "status": "passed",
+          "evidence": null
+        },
+        {
+          "name": "fill_nonce_gap",
+          "status": "passed",
+          "evidence": [
+            "0xdeb382fd49d7c5238ec2c8457cd554736e6d2097aa6bb41e09e88d2645f658b7",
+            "0x293830028e493a91dc42c25dec6de3448aee48497c83edb6e505bee7550c79fa",
+            {
+              "pending": "0x3",
+              "queued": "0x0"
+            }
+          ]
+        },
+        {
+          "name": "pending_nonce_includes_pool",
+          "status": "passed",
+          "evidence": "0xa"
+        },
+        {
+          "name": "pool_content",
+          "status": "passed",
+          "evidence": {
+            "nonces": [
+              "7",
+              "8",
+              "9"
+            ],
+            "pendingTransactionHasNoBlock": true
+          }
+        },
+        {
+          "name": "admission_does_not_change_chain",
+          "status": "passed",
+          "evidence": "0x18c"
+        }
+      ],
+      "productionTransactions": 0,
+      "activeQbftSigning": false,
+      "postQuantumImplemented": false,
+      "updatedAtUnix": 1795797209,
+      "passed": 14,
+      "failed": 0,
+      "frozenHead": "0x18c"
+    },
+    "votes": {
+      "format": "QTSOS_RPC_ACCEPTANCE_V1",
+      "chainId": 188868,
+      "phase": "votes",
+      "cases": [
+        {
+          "name": "observe_real_validator_addition",
+          "status": "passed",
+          "evidence": {
+            "voteAppliedAtBlock": 291,
+            "firstBlockWithNewValidators": 292,
+            "validators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c"
+            ],
+            "verifiedThrough": 294,
+            "voteOrigin": "Besu test validators only"
+          }
+        },
+        {
+          "name": "observe_real_validator_removal",
+          "status": "passed",
+          "evidence": {
+            "voteAppliedAtBlock": 296,
+            "firstBlockWithNewValidators": 297,
+            "validators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1"
+            ],
+            "verifiedThrough": 298,
+            "voteOrigin": "Besu test validators only"
+          }
+        }
+      ],
+      "productionTransactions": 0,
+      "activeQbftSigning": false,
+      "postQuantumImplemented": false,
+      "updatedAtUnix": 1795796762,
+      "passed": 2,
+      "failed": 0
+    },
+    "cli": {
+      "format": "QTSOS_CLI_ACCEPTANCE_V1",
+      "chainId": 188868,
+      "cases": [
+        {
+          "name": "capabilities_are_truthful",
+          "status": "passed",
+          "evidence": {
+            "ai_security_claim": false,
+            "client": "QTSOS",
+            "consensus": "QBFT",
+            "consensus_implementation": "QTSOS QBFT compatible engine / Besu 26.2 London",
+            "database": {
+              "atomic_block_state_receipts_validator_commit": true,
+              "fast_checkpoint_restart": true,
+              "incremental_mpt": true,
+              "on_demand_state_reads": true,
+              "sync_wal": true
+            },
+            "execution": "REVM London legacy/type-1/type-2 execute-then-commit; QBFT zero block reward; empty ommers",
+            "post_quantum_implemented": false,
+            "reserved_interfaces": [
+              "ConsensusVerifier",
+              "PostQuantumVerifier",
+              "AuthenticationPolicy"
+            ],
+            "services": {
+              "http_json_rpc": true,
+              "transaction_gossip": true,
+              "transaction_pool": true
+            },
+            "storage": {
+              "bonsai_import_tools": false,
+              "primary": "QTSOS_CHAIN v2"
+            },
+            "transports": {
+              "devp2p": true,
+              "rlpx_eth68": true,
+              "rpc_execute_sync": true,
+              "rpc_raw_block_bootstrap": true,
+              "static_enode_peers": true,
+              "udp_discovery": false
+            },
+            "validation": {
+              "block_gas_used": true,
+              "full_block_execution_state_root": true,
+              "logs_bloom": true,
+              "parent_link": true,
+              "qbft_commit_certificates": true,
+              "receipts_root": true,
+              "transaction_authorization": true,
+              "transaction_root": true,
+              "validator_votes_and_epochs": true
+            },
+            "validator_signing": false,
+            "version": "0.4.0"
+          }
+        },
+        {
+          "name": "status_matches_rpc_checkpoint",
+          "status": "passed",
+          "evidence": {
+            "client": "QTSOS",
+            "storage": "QTSOS_CHAIN",
+            "schema_version": 2,
+            "chain_id": 188868,
+            "head": {
+              "number": 396,
+              "hash": "0xcbd310e0711226df094e9a939e22c387b547fea65192050502ac530d6e7dbe27",
+              "parent_hash": "0x24ef80b183c568ac7aa573f56c2168d198a0648277f01e3b59c55e66ab1aa741",
+              "state_root": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26",
+              "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+              "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+              "gas_used": 0,
+              "timestamp": 1795796860
+            },
+            "account_count": 6,
+            "validator_count": 1,
+            "execution_verified": true
+          }
+        },
+        {
+          "name": "account_balance_and_nonce",
+          "status": "passed",
+          "evidence": {
+            "nonce": 7,
+            "balanceMatchesRpc": true
+          }
+        },
+        {
+          "name": "contract_code_and_storage",
+          "status": "passed",
+          "evidence": {
+            "codeMatchesRpc": true,
+            "slot0": "0x2b"
+          }
+        },
+        {
+          "name": "stored_block_and_consensus_receipts",
+          "status": "passed",
+          "evidence": {
+            "height": 134,
+            "hash": "0xfb887d23803fd4bc0d33dbebbf40ffb26bea1784abe7492271b1a00da48d1178",
+            "receiptCount": 1
+          }
+        },
+        {
+          "name": "offline_certificate_and_current_state_audit",
+          "status": "passed",
+          "evidence": {
+            "accounts": 6,
+            "certificates": true,
+            "fullStateRebuild": true,
+            "hash": "0xcbd310e0711226df094e9a939e22c387b547fea65192050502ac530d6e7dbe27",
+            "height": 396,
+            "reexecutedHistory": false,
+            "stateRoot": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26",
+            "storedReceipts": true
+          }
+        },
+        {
+          "name": "prune_preserves_current_assets_blocks_and_receipts",
+          "status": "passed",
+          "evidence": {
+            "accounts": 6,
+            "blocksAndReceiptsRetained": true,
+            "deletedNodes": 0,
+            "fullStateRootRebuilt": true,
+            "height": 396,
+            "historicalStateNodesPruned": true,
+            "retainedNodes": 10,
+            "stateRoot": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26"
+          }
+        },
+        {
+          "name": "init_execute_import_and_reject_duplicate",
+          "status": "passed",
+          "evidence": {
+            "validImport": {
+              "number": 1,
+              "hash": "0xa5f5c4e1cdbecde87598a90773cfc6d25f5fc6d1c1766501c93409a75e311a02",
+              "transactions": 0,
+              "gas_used": 0,
+              "state_root": "0x3826b89e1d3b19ea8187096d149f715cd55ff5f7e137befad3f293d03c8d7942",
+              "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+              "execution_verified": true,
+              "persisted": true
+            },
+            "duplicateRejected": {
+              "exitCode": 1,
+              "message": "QTSOS: invalid data: block number or parent hash discontinuity"
+            },
+            "headUnchangedAfterRejection": true
+          }
+        },
+        {
+          "name": "wrong_chain_config_rejected_without_state_change",
+          "status": "passed",
+          "evidence": {
+            "exitCode": 1,
+            "message": "QTSOS: chain validation failed: QTSOS database chain identity or execution rules mismatch"
+          }
+        },
+        {
+          "name": "unimplemented_address_command_fails_explicitly",
+          "status": "passed",
+          "evidence": {
+            "exitCode": 2,
+            "message": "error: unrecognized subcommand 'create-address'\n\nUsage: qtsos <COMMAND>\n\nFor more information, try '--help'."
+          }
+        }
+      ],
+      "knownNotImplemented": [
+        "wallet/address creation",
+        "transaction signing CLI",
+        "active QBFT signing/voting"
+      ],
+      "passed": 10,
+      "failed": 0,
+      "updatedAtUnix": 1795797277
+    },
+    "restart": {
+      "format": "QTSOS_RPC_ACCEPTANCE_V1",
+      "chainId": 188868,
+      "phase": "restart",
+      "cases": [
+        {
+          "name": "checkpoint_identical",
+          "status": "passed",
+          "evidence": {
+            "account_count": 6,
+            "chain_id": 188868,
+            "client": "QTSOS",
+            "execution_verified": true,
+            "head": {
+              "gas_used": 0,
+              "hash": "0xcbd310e0711226df094e9a939e22c387b547fea65192050502ac530d6e7dbe27",
+              "number": 396,
+              "parent_hash": "0x24ef80b183c568ac7aa573f56c2168d198a0648277f01e3b59c55e66ab1aa741",
+              "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+              "state_root": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26",
+              "timestamp": 1795796860,
+              "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+            },
+            "schema_version": 2,
+            "storage": "QTSOS_CHAIN",
+            "validator_count": 1
+          }
+        },
+        {
+          "name": "balance_persisted",
+          "status": "passed",
+          "evidence": "0xd3c21bcd323bb1276778"
+        },
+        {
+          "name": "code_and_storage_persisted",
+          "status": "passed",
+          "evidence": "0x000000000000000000000000000000000000000000000000000000000000002b"
+        },
+        {
+          "name": "historical_validator_transitions_persisted",
+          "status": "passed",
+          "evidence": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1"
+          ]
+        },
+        {
+          "name": "pool_intentionally_volatile",
+          "status": "passed",
+          "evidence": {
+            "pending": "0x0",
+            "queued": "0x0"
+          }
+        },
+        {
+          "name": "pending_nonce_resets_to_confirmed",
+          "status": "passed",
+          "evidence": "0x7"
+        },
+        {
+          "name": "no_upstream_peers",
+          "status": "passed",
+          "evidence": "0x0"
+        },
+        {
+          "name": "revm_simulation_from_persisted_code_is_readonly",
+          "status": "passed",
+          "evidence": "0x000000000000000000000000000000000000000000000000000000000000002b"
+        }
+      ],
+      "productionTransactions": 0,
+      "activeQbftSigning": false,
+      "postQuantumImplemented": false,
+      "updatedAtUnix": 1795797068,
+      "passed": 8,
+      "failed": 0
+    }
+  }
+}

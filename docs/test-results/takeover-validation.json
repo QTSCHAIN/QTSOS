@@ -1,0 +1,80 @@
+{
+  "format": "QTSOS_TAKEOVER_VALIDATION_V1",
+  "dateLocal": "2026-11-28",
+  "timezone": "Asia/Bangkok",
+  "version": "0.5.0",
+  "testChainId": 188868,
+  "networkId": 188868,
+  "productionNetworkContacted": false,
+  "productionServersTouched": false,
+  "workspaceAllFeaturesRelease": {
+    "passed": 77,
+    "failed": 0
+  },
+  "rlpxUpstreamTests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "clippyWorkspaceAllTargetsAllFeatures": true,
+  "cargoFmt": true,
+  "standaloneBuild": true,
+  "binarySha256": "e7e3298103fbd9cbfed12c37671a87421558dd59d2711b6c11450b7218daa451",
+  "harnessSha256": "cc08bbcf3110527e94e5a0b94eda2949d3fbe6262e6d1b6029e1799c7ecda3ed",
+  "localTakeoverCases": {
+    "passed": 13,
+    "failed": 0
+  },
+  "continuousWorkloadTransactions": 95,
+  "independentBesuReader": {
+    "besu26ReaderSyncedFromFiveQtsos": true,
+    "verifiedFromGenesisThrough": 131,
+    "matchingReceipts": 105,
+    "version": "besu/v26.2.0/osx-aarch_64/openjdk-java-25",
+    "block": {
+      "hash": "0x3ae2888666b5e85ca833e0b450bb32d02577643e595ab7fe944e3d5b6a2e1a2c",
+      "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+      "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+      "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+    }
+  },
+  "ownedProcessesStopped": true,
+  "remainingListeningPorts": [],
+  "attempts": [
+    {
+      "report": "/private/tmp/qtsos-takeover-20261128-01/report.json",
+      "state": "complete",
+      "passed": 13
+    },
+    {
+      "report": "/private/tmp/qtsos-takeover-20261128-02/report.json",
+      "state": "failed",
+      "reason": "Besu startup web3_clientVersion read timed out during concurrent compilation; cleaned up all children"
+    },
+    {
+      "report": "/private/tmp/qtsos-takeover-20261128-03/report.json",
+      "state": "complete",
+      "passed": 13,
+      "startupRetryAndNatDisabled": true
+    }
+  ],
+  "sourceDigests": {
+    "Cargo.toml": "fc104b378ceb70dcac318609141d65e3f04c1892dbed9e346cd0479f7399f69f",
+    "Cargo.lock": "3c3749b525faef4c8450e95f842c87002dd8dd973354fee1978f9788c45487e6",
+    "crates/node/src/pool.rs": "a0b5151437f3cc12ee9ed643e350871d3934134938b357471558ff16615b21cf",
+    "crates/node/src/pool/journal.rs": "5be1a05a8d7c4e727137248fa24f195c8cc4a80c013328b02869dc5c7135389a",
+    "crates/node/src/runtime.rs": "089919f05434daf9839af688f2b0dceebab12c9141cccd5ac202d059303c0298",
+    "crates/node/src/service.rs": "db3cbc12c2ce04e7c75a4dc44f22852d8a10b49766747602755bdc516d510a95",
+    "crates/node/tests/pool.rs": "3dc3b46c9182a5d954e3d03697b581a3ed9f1c3445db996b40f04f01be0a8598",
+    "crates/node/tests/runtime.rs": "7d8390b96c44358812c8017aaf907752aa1d863fc707cb59feaee38bc1ee0c57",
+    "tools/interop/takeover.py": "cc08bbcf3110527e94e5a0b94eda2949d3fbe6262e6d1b6029e1799c7ecda3ed"
+  },
+  "postRunVerification": {
+    "noOwnedChildProcessesRemaining": true,
+    "testPortsChecked": 30,
+    "openTestPorts": [],
+    "deliveredBinaries": {
+      "target/release/qtsos": "e7e3298103fbd9cbfed12c37671a87421558dd59d2711b6c11450b7218daa451",
+      "target/debug/qtsos": "e7e3298103fbd9cbfed12c37671a87421558dd59d2711b6c11450b7218daa451"
+    }
+  }
+}

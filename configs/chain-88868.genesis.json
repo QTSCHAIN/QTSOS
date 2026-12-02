@@ -1,0 +1,26 @@
+{
+  "config": {
+    "chainId": 88868,
+    "berlinBlock": 0,
+    "londonBlock": 0,
+    "zeroBaseFee": false,
+    "baseFeePerGas": "0x5F5E100",
+    "contractSizeLimit": 2147483647,
+    "qbft": {
+      "blockperiodseconds": 3,
+      "epochlength": 30000,
+      "requesttimeoutseconds": 10,
+      "miningbeneficiary": "0x0000000000000000000000000000000000001000"
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x0",
+  "gasLimit": "0x29b92700",
+  "difficulty": "0x1",
+  "mixHash": "0x63746963616c2062797a616e74696e65206661756c7420746f6c6572616e6365",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "alloc": {
+    "0x37116841F6dC2a91a1434662dc674B60d8028888": {"balance":"0x33b2e3c9fd0803ce8000000"}
+  },
+  "extraData": "0xf83aa00000000000000000000000000000000000000000000000000000000000000000d594fdcb123634e4eed18b65f3b3d63e6276ec567a46c080c0"
+}

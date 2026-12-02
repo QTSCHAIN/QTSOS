@@ -1,0 +1,478 @@
+{
+  "format": "QTSOS_V05_VALIDATION_V1",
+  "version": "0.5.0",
+  "dateLocal": "2026-11-28",
+  "timezone": "Asia/Bangkok",
+  "testChainId": 188868,
+  "productionSyncResumed": false,
+  "productionTransactions": 0,
+  "productionVotes": 0,
+  "productionServersTouched": false,
+  "binarySha256": "27051c9fd71677906dbb850b55e159fc93a75c018e5cc412c70238c42dfe6992",
+  "automatedTests": {
+    "workspaceAllFeaturesRelease": true,
+    "passed": 74,
+    "failed": 0,
+    "testNames": [
+      "accelerated_recovery_matches_independent_k256_for_valid_high_s_and_malformed_inputs",
+      "active_votes_add_and_remove_a_validator_and_persist_over_restart",
+      "archive_locks_source_separation_and_gap_detection",
+      "auth::tests::mandatory_pq_never_falls_back",
+      "below_basefee_transactions_are_queued_and_expire_without_advancing_pending_nonce",
+      "block::tests::root_of_empty_trie_is_keccak_rlp_empty_string",
+      "block_and_commit_hashes_have_distinct_round_semantics",
+      "blockhash_uses_qtsos_canonical_history_after_restart",
+      "chain_identity_and_foreign_directory_rejected_without_source_changes",
+      "cli_creates_encrypted_keys_signs_without_broadcast_and_refuses_overwrite",
+      "cli_sync_resumes_and_revalidates_instead_of_trusting_tip_manifest",
+      "coinbase_uses_besu_mining_beneficiary_and_keeps_header_proposer_separate",
+      "committed_empty_bodies_need_no_download_but_still_enforce_execution_and_budget",
+      "consensus::engine::tests::codec_rejects_cross_type_high_s_and_duplicate_proof_authors",
+      "consensus::engine::tests::durable_signer_rejects_equivocation_wrong_identity_and_database_rollback",
+      "consensus::engine::tests::invalid_proposals_are_rejected_before_any_local_signature",
+      "consensus::engine::tests::prepared_value_survives_round_change_and_future_prepares_are_not_lost",
+      "continuity_period_gas_and_body_tampering_rejected",
+      "derived_lookup_indexes_backfill_without_changing_chain_and_detect_bad_locations",
+      "eip155_official_signed_transaction_and_wrong_chain",
+      "execution::reference_tests::official_london_execution_vectors_match_independent_post_states_and_receipts",
+      "execution::reference_tests::official_state_transitions_commit_and_recover_in_qtsos_qbft_database",
+      "execution_enforces_nonce_balance_base_fee_intrinsic_and_block_gas",
+      "five_validator_quorum_changes_round_for_an_offline_proposer_then_stalls_below_quorum",
+      "five_validators_need_four_distinct_commits",
+      "high_s_legacy_seals_recover_the_same_identity",
+      "invalid_certificate_does_not_advance_archive",
+      "invalid_second_transaction_rolls_back_the_whole_block_and_vote",
+      "majority_add_changes_next_header_validator_set",
+      "mandatory_pq_and_unknown_engines_fail_closed",
+      "mined_transaction_timestamp_matches_containing_block_in_both_rpc_paths",
+      "mismatched_execution_outputs_never_commit_or_advance_head",
+      "missing_or_corrupt_trie_is_an_error_not_an_empty_account",
+      "native_full_and_partial_read_real_rocksdb_in_both_code_modes",
+      "native_rlpx_download_executes_then_rpc_pool_gossips_to_peer",
+      "network::wire::tests::frame_ids_and_snappy_length_limits_are_checked_before_allocation",
+      "network::wire::tests::status_pins_network_genesis_and_fork_and_hello_pins_peer_identity",
+      "nonce_gaps_replacement_and_revalidation_follow_committed_state",
+      "official_besu_codec_golden",
+      "official_ethereum_v3_pbkdf2_vector_and_authentication_failures",
+      "older_tip_reply_never_pairs_a_new_announcement_hash_with_an_old_height",
+      "outsider_and_modified_signature_are_rejected_without_mutation",
+      "own_database_executes_all_london_transaction_types_and_reopens",
+      "owned_cli_sync_executes_persists_resumes_and_queries_without_besu_database",
+      "owned_sync_rejects_wrong_identity_before_creation_and_finalized_conflicts",
+      "owned_sync_stops_before_invalid_state_and_keeps_last_executed_head",
+      "path_trie_extensions_branches_and_inline_children_use_raw_nibble_locations",
+      "persisted_state_corruption_is_detected_on_reopen",
+      "pool_enforces_capacity_chain_signature_intrinsic_and_balance_reservations",
+      "provided_genesis_matches_independent_java_keccak_and_rlp_reference",
+      "qbft_rpc_distinguishes_producing_and_pending_validators_and_refuses_signing",
+      "revm_reads_storage_and_does_not_commit",
+      "rpc_bounds_response_checks_id_and_redacts_credentials",
+      "rpc_ingress_limits_slow_request_bodies_and_recovers_after_disconnect",
+      "rpc_simulation_is_read_only_and_jsonrpc_batch_notifications_cors_work",
+      "safe_rlp::tests::integer_roundtrip",
+      "safe_rlp::tests::rejects_noncanonical_truncated_and_deep_inputs",
+      "signatures_reject_high_s_zero_scalars_and_noncanonical_integers",
+      "signer_matches_independent_k256_for_all_three_transaction_types",
+      "single_validator_builds_executes_and_commits_signed_transactions",
+      "software_version_is_reported_and_unknown_new_layouts_are_refused",
+      "supplied_genesis_preserves_besu_basefee_placement",
+      "sync_wal_recovers_after_process_exit_without_drop",
+      "trie_state::tests::explicit_v1_migration_preserves_history_and_checkpoint_and_rejects_bad_source",
+      "trie_state::tests::incremental_updates_match_full_roots_and_preserve_shared_storage_nodes",
+      "trie_state::tests::pruning_and_queries_reject_missing_current_objects_without_deleting_garbage",
+      "truncated_and_mutated_official_rlp_never_panics",
+      "unprotected_legacy_transaction_remains_valid_for_historical_compatibility",
+      "unsupported_chain_configuration_cannot_be_silently_ignored",
+      "unsupported_metadata_and_incomplete_database_do_not_initialize",
+      "vote_administration_refuses_a_public_http_listener",
+      "votes_take_effect_after_the_block_and_epochs_reset_both_types",
+      "wrong_chain_or_genesis_is_rejected_before_archive_creation",
+      "wrong_network_and_unsolicited_native_responses_disconnect_without_state_changes"
+    ]
+  },
+  "checks": {
+    "cargoFmt": true,
+    "clippyWorkspaceAllTargetsAllFeatures": true,
+    "pythonCompile": true,
+    "defaultStandaloneBuild": true
+  },
+  "independentReferences": {
+    "keystore": "https://ethereum.org/developers/docs/data-structures-and-encoding/web3-secret-storage/",
+    "transactionSignatures": "k256 comparison for legacy/EIP-2930/EIP-1559",
+    "qbftProtocol": "qbft-besu26-reference.json"
+  },
+  "securityBoundaries": [
+    "Local signing journal protects a single retained journal; no cross-machine key-copy or external anti-rollback protection",
+    "Management voting RPC opt-in and loopback-only",
+    "No post-quantum implementation",
+    "No production node replacement or independent security review",
+    "Long-running adversarial partition and power/storage-failure injection remain incomplete"
+  ],
+  "mixedNetwork": {
+    "format": "QTSOS_ACTIVE_QBFT_INTEROP_V1",
+    "chainId": 188868,
+    "topology": "2 QTSOS + 3 Besu 26.2.0 initial validators; sixth candidate QTSOS",
+    "productionTransactions": 0,
+    "productionVotes": 0,
+    "cases": [
+      {
+        "name": "real_mixed_qbft_proposals_prepares_commits",
+        "status": "passed",
+        "evidence": {
+          "matchingBlocks": 10,
+          "qtsosSigners": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70"
+          ],
+          "bothQtsosProposedAndSealed": true,
+          "block10": {
+            "hash": "0x397bd109aa780659457c419abae7767ac2d1a5edb9b1c4444a84f32155b95ca0",
+            "stateRoot": "0xc30be89128238ffdeae6d3fd97b139365449547290dc35688abc1db86ab10dd5",
+            "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+          },
+          "versions": [
+            "QTSOS/v0.5.0/rust",
+            "QTSOS/v0.5.0/rust",
+            "besu/v26.2.0/osx-aarch_64/openjdk-java-25",
+            "besu/v26.2.0/osx-aarch_64/openjdk-java-25",
+            "besu/v26.2.0/osx-aarch_64/openjdk-java-25"
+          ]
+        }
+      },
+      {
+        "name": "wallet_cli_transactions_create_call_and_revert",
+        "status": "passed",
+        "evidence": {
+          "transactions": [
+            {
+              "hash": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+              "block": "0xb",
+              "status": "0x1",
+              "gasUsed": "0x5208"
+            },
+            {
+              "hash": "0x89d4b2be29551cfeba528964a4dc646ab09587ec09ac413ca88e9351f0431fab",
+              "block": "0xc",
+              "status": "0x1",
+              "gasUsed": "0x5b68"
+            },
+            {
+              "hash": "0x57b38b16e55a20f8b31fea6d62a43c8b2e380e6b0307e3e5c5f5b005e118268c",
+              "block": "0xd",
+              "status": "0x1",
+              "gasUsed": "0x5208"
+            },
+            {
+              "hash": "0xc4c1bcf98c1e93f6ba95b327fca1dce8a80f86d2b168134b4faa6b2c7215e79a",
+              "block": "0xe",
+              "status": "0x1",
+              "gasUsed": "0xe3c0"
+            },
+            {
+              "hash": "0xd875b9e279587cf6c18ad6b6fb1c8a6c60d96d084459933525b570bd673f8765",
+              "block": "0xf",
+              "status": "0x1",
+              "gasUsed": "0xad5e"
+            },
+            {
+              "hash": "0x6299a86c7cef585a0d4f8240d259c7be737a572fa6ae22e1a4525e85f91e923b",
+              "block": "0x10",
+              "status": "0x0",
+              "gasUsed": "0x521a"
+            }
+          ],
+          "contract": "0x2bea3833344507da3019f46dd77a67b34738bc67",
+          "feesWei": "360910606978000",
+          "matchingReceiptLogsAndState": true,
+          "signedByCliAndSubmittedByCli": true
+        }
+      },
+      {
+        "name": "active_vote_cli_add_remove_discard_and_candidate_signing",
+        "status": "passed",
+        "evidence": {
+          "addedAndRemovedCandidate": "0x0cb030d11a8be48b60418857874deee61d1071e0",
+          "newValidatorContributedCommitSeals": true,
+          "finalValidatorCount": 5,
+          "verifiedThrough": 37
+        }
+      },
+      {
+        "name": "validator_restart_with_signing_journal",
+        "status": "passed",
+        "evidence": {
+          "checkpointAndSignerRecovered": true,
+          "mixedNetworkContinued": true,
+          "block": {
+            "hash": "0x73ff8585faef2449d6ab89dea094655fae4682219610d174f49b19af4d425158",
+            "stateRoot": "0x9173c86e9f94e7d0967e17d7a18b74964bb3048830439921179bc9a2b88d693f",
+            "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+          }
+        }
+      },
+      {
+        "name": "mixed_round_change_quorum_loss_and_recovery",
+        "status": "passed",
+        "evidence": {
+          "fourOfFiveContinue": true,
+          "nonzeroRoundObserved": true,
+          "threeOfFiveStall": true,
+          "recoverAfterValidatorReturns": true,
+          "frozenHeads": [
+            48,
+            48,
+            48
+          ]
+        }
+      }
+    ],
+    "workDirectory": "/private/tmp/qtsos-active-qbft-mixed-20261128/mixed-run-1795800241467541000",
+    "state": "complete",
+    "updatedAtUnix": 1795800347,
+    "passed": 5,
+    "failed": 0,
+    "ownedProcessesStopped": true
+  },
+  "capabilities": {
+    "ai_security_claim": false,
+    "client": "QTSOS",
+    "consensus": "QBFT",
+    "consensus_implementation": "QTSOS active QBFT / Besu 26.2 London / istanbul-100",
+    "database": {
+      "atomic_block_state_receipts_validator_commit": true,
+      "fast_checkpoint_restart": true,
+      "incremental_mpt": true,
+      "on_demand_state_reads": true,
+      "sync_wal": true
+    },
+    "execution": "REVM London legacy/type-1/type-2 execute-then-commit; QBFT zero block reward; empty ommers",
+    "post_quantum_implemented": false,
+    "production_validator_replacement_verified": false,
+    "reserved_interfaces": [
+      "ConsensusVerifier",
+      "PostQuantumVerifier",
+      "AuthenticationPolicy"
+    ],
+    "services": {
+      "http_json_rpc": true,
+      "offline_transaction_signing": true,
+      "qbft_vote_rpc": true,
+      "transaction_gossip": true,
+      "transaction_pool": true,
+      "wallet_cli": true
+    },
+    "storage": {
+      "bonsai_import_tools": false,
+      "primary": "QTSOS_CHAIN v2"
+    },
+    "transports": {
+      "devp2p": true,
+      "rlpx_eth68": true,
+      "rpc_execute_sync": true,
+      "rpc_raw_block_bootstrap": true,
+      "static_enode_peers": true,
+      "udp_discovery": false
+    },
+    "validation": {
+      "block_gas_used": true,
+      "full_block_execution_state_root": true,
+      "logs_bloom": true,
+      "parent_link": true,
+      "qbft_commit_certificates": true,
+      "receipts_root": true,
+      "transaction_authorization": true,
+      "transaction_root": true,
+      "validator_votes_and_epochs": true
+    },
+    "validator_mode_default": false,
+    "validator_signing": true,
+    "version": "0.5.0"
+  },
+  "existingV04DatabaseCli": {
+    "format": "QTSOS_CLI_ACCEPTANCE_V1",
+    "chainId": 188868,
+    "cases": [
+      {
+        "name": "capabilities_are_truthful",
+        "status": "passed",
+        "evidence": {
+          "ai_security_claim": false,
+          "client": "QTSOS",
+          "consensus": "QBFT",
+          "consensus_implementation": "QTSOS active QBFT / Besu 26.2 London / istanbul-100",
+          "database": {
+            "atomic_block_state_receipts_validator_commit": true,
+            "fast_checkpoint_restart": true,
+            "incremental_mpt": true,
+            "on_demand_state_reads": true,
+            "sync_wal": true
+          },
+          "execution": "REVM London legacy/type-1/type-2 execute-then-commit; QBFT zero block reward; empty ommers",
+          "post_quantum_implemented": false,
+          "production_validator_replacement_verified": false,
+          "reserved_interfaces": [
+            "ConsensusVerifier",
+            "PostQuantumVerifier",
+            "AuthenticationPolicy"
+          ],
+          "services": {
+            "http_json_rpc": true,
+            "offline_transaction_signing": true,
+            "qbft_vote_rpc": true,
+            "transaction_gossip": true,
+            "transaction_pool": true,
+            "wallet_cli": true
+          },
+          "storage": {
+            "bonsai_import_tools": false,
+            "primary": "QTSOS_CHAIN v2"
+          },
+          "transports": {
+            "devp2p": true,
+            "rlpx_eth68": true,
+            "rpc_execute_sync": true,
+            "rpc_raw_block_bootstrap": true,
+            "static_enode_peers": true,
+            "udp_discovery": false
+          },
+          "validation": {
+            "block_gas_used": true,
+            "full_block_execution_state_root": true,
+            "logs_bloom": true,
+            "parent_link": true,
+            "qbft_commit_certificates": true,
+            "receipts_root": true,
+            "transaction_authorization": true,
+            "transaction_root": true,
+            "validator_votes_and_epochs": true
+          },
+          "validator_mode_default": false,
+          "validator_signing": true,
+          "version": "0.5.0"
+        }
+      },
+      {
+        "name": "status_matches_rpc_checkpoint",
+        "status": "passed",
+        "evidence": {
+          "client": "QTSOS",
+          "storage": "QTSOS_CHAIN",
+          "schema_version": 2,
+          "chain_id": 188868,
+          "head": {
+            "number": 396,
+            "hash": "0xcbd310e0711226df094e9a939e22c387b547fea65192050502ac530d6e7dbe27",
+            "parent_hash": "0x24ef80b183c568ac7aa573f56c2168d198a0648277f01e3b59c55e66ab1aa741",
+            "state_root": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26",
+            "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "gas_used": 0,
+            "timestamp": 1795796860
+          },
+          "account_count": 6,
+          "validator_count": 1,
+          "execution_verified": true
+        }
+      },
+      {
+        "name": "account_balance_and_nonce",
+        "status": "passed",
+        "evidence": {
+          "nonce": 7,
+          "balanceMatchesRpc": true
+        }
+      },
+      {
+        "name": "contract_code_and_storage",
+        "status": "passed",
+        "evidence": {
+          "codeMatchesRpc": true,
+          "slot0": "0x2b"
+        }
+      },
+      {
+        "name": "stored_block_and_consensus_receipts",
+        "status": "passed",
+        "evidence": {
+          "height": 134,
+          "hash": "0xfb887d23803fd4bc0d33dbebbf40ffb26bea1784abe7492271b1a00da48d1178",
+          "receiptCount": 1
+        }
+      },
+      {
+        "name": "offline_certificate_and_current_state_audit",
+        "status": "passed",
+        "evidence": {
+          "accounts": 6,
+          "certificates": true,
+          "fullStateRebuild": true,
+          "hash": "0xcbd310e0711226df094e9a939e22c387b547fea65192050502ac530d6e7dbe27",
+          "height": 396,
+          "reexecutedHistory": false,
+          "stateRoot": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26",
+          "storedReceipts": true
+        }
+      },
+      {
+        "name": "prune_preserves_current_assets_blocks_and_receipts",
+        "status": "passed",
+        "evidence": {
+          "accounts": 6,
+          "blocksAndReceiptsRetained": true,
+          "deletedNodes": 0,
+          "fullStateRootRebuilt": true,
+          "height": 396,
+          "historicalStateNodesPruned": true,
+          "retainedNodes": 10,
+          "stateRoot": "0x0a75b7ea93d1119f076803856aab2430274dbedf11d3d56829bfa45cee71ac26"
+        }
+      },
+      {
+        "name": "init_execute_import_and_reject_duplicate",
+        "status": "passed",
+        "evidence": {
+          "validImport": {
+            "number": 1,
+            "hash": "0xa5f5c4e1cdbecde87598a90773cfc6d25f5fc6d1c1766501c93409a75e311a02",
+            "transactions": 0,
+            "gas_used": 0,
+            "state_root": "0x3826b89e1d3b19ea8187096d149f715cd55ff5f7e137befad3f293d03c8d7942",
+            "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "execution_verified": true,
+            "persisted": true
+          },
+          "duplicateRejected": {
+            "exitCode": 1,
+            "message": "QTSOS: chain validation failed: block base fee differs from parent-derived London base fee"
+          },
+          "headUnchangedAfterRejection": true
+        }
+      },
+      {
+        "name": "wrong_chain_config_rejected_without_state_change",
+        "status": "passed",
+        "evidence": {
+          "exitCode": 1,
+          "message": "QTSOS: chain validation failed: QTSOS database chain identity or execution rules mismatch"
+        }
+      },
+      {
+        "name": "wallet_tx_and_qbft_commands_are_exposed",
+        "status": "passed",
+        "evidence": {
+          "walletTxAndQbftExposed": true
+        }
+      }
+    ],
+    "knownNotImplemented": [
+      "post-quantum authentication",
+      "production validator replacement acceptance"
+    ],
+    "passed": 10,
+    "failed": 0,
+    "updatedAtUnix": 1795800546
+  },
+  "freeDiskGiBAfter": 25.56
+}

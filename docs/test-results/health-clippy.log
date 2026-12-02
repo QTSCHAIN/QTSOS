@@ -1,0 +1,23 @@
+    Checking secp256k1-sys v0.10.1
+    Checking libz-sys v1.1.33
+    Checking zstd-sys v2.2.0+zstd.1.6.0
+    Checking bzip2-sys v0.1.13+1.0.8
+    Checking secp256k1 v0.30.0
+    Checking secp256k1 v0.29.100
+    Checking qtsos-protocol v0.5.0 (/Users/apple/Documents/REVM/crates/protocol)
+    Checking lz4-sys v1.11.1+lz4-1.10.0
+    Checking revm-precompile v16.2.0
+    Checking librocksdb-sys v0.17.3+10.4.2
+    Checking revm v19.7.0
+    Checking rocksdb v0.24.0
+    Checking ring v0.17.14
+    Checking qtsos-chain v0.5.0 (/Users/apple/Documents/REVM/crates/chain)
+    Checking besu-storage v0.5.0 (/Users/apple/Documents/REVM/crates/besu-storage)
+    Checking qtsos-rlpx v1.3.12 (/Users/apple/Documents/REVM/vendor/reth-ecies)
+    Checking rustls-webpki v0.103.17
+    Checking rustls v0.23.46
+    Checking tokio-rustls v0.26.6
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.12.15
+    Checking qtsos-node v0.5.0 (/Users/apple/Documents/REVM/crates/node)
+    Finished `release` profile [optimized] target(s) in 8.15s

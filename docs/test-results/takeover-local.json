@@ -1,0 +1,2249 @@
+{
+  "format": "QTSOS_LOCAL_TAKEOVER_V1",
+  "chainId": 188868,
+  "topology": "5 Besu -> 5 QTSOS, same five validator identities",
+  "productionTransactions": 0,
+  "productionVotes": 0,
+  "cases": [
+    {
+      "name": "five_official_besu_validators",
+      "status": "passed",
+      "evidence": {
+        "verifiedThrough": 6,
+        "matchingReceiptsInRange": 0,
+        "blockDigestSha256": "c887ce11a8b26270415e69c713c3292ab81093caf7d3a317082513bae4f86e66",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x0",
+            "nonce": "0x0"
+          }
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "Besu",
+          "1": "Besu",
+          "2": "Besu",
+          "3": "Besu",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0x12ce92015644431eb4f9aa51cbb9b5ac63774317215157db69306c8497730a48",
+          "stateRoot": "0xc30be89128238ffdeae6d3fd97b139365449547290dc35688abc1db86ab10dd5",
+          "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+          "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+        }
+      }
+    },
+    {
+      "name": "cli_transfers_create_call_revert_on_original_chain",
+      "status": "passed",
+      "evidence": {
+        "transactions": [
+          {
+            "hash": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+            "block": "0x8",
+            "status": "0x1",
+            "gasUsed": "0x5208"
+          },
+          {
+            "hash": "0x89d4b2be29551cfeba528964a4dc646ab09587ec09ac413ca88e9351f0431fab",
+            "block": "0x9",
+            "status": "0x1",
+            "gasUsed": "0x5b68"
+          },
+          {
+            "hash": "0x57b38b16e55a20f8b31fea6d62a43c8b2e380e6b0307e3e5c5f5b005e118268c",
+            "block": "0xa",
+            "status": "0x1",
+            "gasUsed": "0x5208"
+          },
+          {
+            "hash": "0xc4c1bcf98c1e93f6ba95b327fca1dce8a80f86d2b168134b4faa6b2c7215e79a",
+            "block": "0xb",
+            "status": "0x1",
+            "gasUsed": "0xe3c0"
+          },
+          {
+            "hash": "0xd875b9e279587cf6c18ad6b6fb1c8a6c60d96d084459933525b570bd673f8765",
+            "block": "0xc",
+            "status": "0x1",
+            "gasUsed": "0xad5e"
+          },
+          {
+            "hash": "0x6299a86c7cef585a0d4f8240d259c7be737a572fa6ae22e1a4525e85f91e923b",
+            "block": "0xd",
+            "status": "0x0",
+            "gasUsed": "0x521a"
+          }
+        ],
+        "contract": "0x2bea3833344507da3019f46dd77a67b34738bc67",
+        "feesWei": "362734923493000",
+        "matchingReceiptLogsAndState": true,
+        "signedByCliAndSubmittedByCli": true
+      }
+    },
+    {
+      "name": "replace_validator_0_with_qtsos",
+      "status": "passed",
+      "evidence": {
+        "index": 0,
+        "from": "Besu",
+        "to": "QTSOS",
+        "oldPid": 12884,
+        "warmupPid": 13780,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 17,
+        "barrierBlock": {
+          "hash": "0x1300815a49d7e674d10342d6f0c5ca035f5f0bfcfe02ec378ee45224318b5992",
+          "stateRoot": "0x586b2430b71695abf5149097b1db958b443c0ded5bb415e9e9880f8e405aa56d",
+          "transactionsRoot": "0xbb874d8ca2676db64b905da99b5d7cebe5d75db2235a612b15228c5a0e38c401",
+          "receiptsRoot": "0x156f82d1c49247dcbf9abfdb84dde5fb66404e032834902d2542111e4116d7d2"
+        },
+        "validatorIdentity": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+        "contribution": {
+          "commitSigner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "proposedBlock": true
+        },
+        "checkpoint": {
+          "verifiedThrough": 27,
+          "matchingReceiptsInRange": 19,
+          "blockDigestSha256": "5a771df0690fde468b790380f0a248a8e37c22bf1537970c32ce62180b40a817",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bccfaed273c3999",
+              "nonce": "0xd"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x17af",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000008"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "Besu",
+            "2": "Besu",
+            "3": "Besu",
+            "4": "Besu"
+          },
+          "block": {
+            "hash": "0x136f2ff4dfc1ea8c08fcc1e485b763e5e87ed0516e1cacbae7c29e4e32e798bf",
+            "stateRoot": "0xf44988d5fd8a61940a43ae07b65b8dd15132b2e254956fc89586d1178859c167",
+            "transactionsRoot": "0x478d7f8c8e55cc4cc772a2cd11e60db0228deeaa1046f2c8f3925ee2c21253dd",
+            "receiptsRoot": "0xf78dfb743fbd92ade140711c8bbc542b5e307f0ab7984eff35d751969fe57efa"
+          }
+        }
+      }
+    },
+    {
+      "name": "replace_validator_1_with_qtsos",
+      "status": "passed",
+      "evidence": {
+        "index": 1,
+        "from": "Besu",
+        "to": "QTSOS",
+        "oldPid": 12885,
+        "warmupPid": 14049,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 30,
+        "barrierBlock": {
+          "hash": "0xa85b1d4b33c812b50404a6463112680e93f23b854d83ec8f10c81a2325b52f05",
+          "stateRoot": "0xbe91650283e288ba1660701e177c1570ba700ce3a537aa76239d1ea104c0d476",
+          "transactionsRoot": "0xac51131b9cfc9c6af2d155a686e463d683a27c76ca2ce87940e00f6b0c79b3db",
+          "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+        },
+        "validatorIdentity": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+        "contribution": {
+          "commitSigner": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "proposedBlock": true
+        },
+        "checkpoint": {
+          "verifiedThrough": 40,
+          "matchingReceiptsInRange": 12,
+          "blockDigestSha256": "21908486a1400acffebcde31832bfe30040eb7ddfc98689ed0669627ff82da03",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bcb3401a69e8fdc",
+              "nonce": "0x19"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x1824",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000017"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "Besu",
+            "3": "Besu",
+            "4": "Besu"
+          },
+          "block": {
+            "hash": "0xaa0ed36b3d2e9fd36cb9c4a5668d46ca89771c331208374b0bd231fc0deca099",
+            "stateRoot": "0x9c7b022ce7e87d05e7c103ca8141ef6300d4ad7a586d808e086861e5fe71e9df",
+            "transactionsRoot": "0x81181ca2fb2f96c367bb284e94ccab5c5328b51eab0d217fd607a858e61ebb22",
+            "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+          }
+        }
+      }
+    },
+    {
+      "name": "rollback_second_validator_to_besu",
+      "status": "passed",
+      "evidence": {
+        "index": 1,
+        "from": "QTSOS",
+        "to": "Besu",
+        "oldPid": 14063,
+        "warmupPid": 14157,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 47,
+        "barrierBlock": {
+          "hash": "0xb138002da6ffeb5e9b58c6c825e3cf4016bb89fcd2f02878f0ca18a9c02d9823",
+          "stateRoot": "0x51927f85d5a0ac3790240c30721c5779a5c0c5f7a5964943d5b9955e7b06531e",
+          "transactionsRoot": "0xecc368a862e5c3c8569491ccfb3f6de7e19be5ff2695baf665376fe1ef1afc42",
+          "receiptsRoot": "0xd3a6acf9a244d78b33831df95d472c4128ea85bf079a1d41e32ed0b7d2244c9e"
+        },
+        "validatorIdentity": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+        "contribution": null,
+        "checkpoint": {
+          "verifiedThrough": 59,
+          "matchingReceiptsInRange": 19,
+          "blockDigestSha256": "ad91843b497cc72cb871305f8d0a79cdeb065493e371f8cd93c95e945031f501",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc87cb40ec02f66",
+              "nonce": "0x2c"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x19c2",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000002b"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "Besu",
+            "2": "Besu",
+            "3": "Besu",
+            "4": "Besu"
+          },
+          "block": {
+            "hash": "0x91e3aa7c229c7c9ecb52959717b7b5134f68a3ebb9605b6ffcf787e60e1caa1a",
+            "stateRoot": "0x120144dc56017e03d5d2921854a6e03dc1c2b4e443c2381d941c1b906be1c25f",
+            "transactionsRoot": "0xbc1ec6178281ac1b34081b6eab45718b19bb43bd5d14cb2021dde43bc41bcd81",
+            "receiptsRoot": "0xc8e9acb5767125eb5ab1d7035e99663c8ce9d02b83e5187aedad2c0410ac82c9"
+          }
+        }
+      }
+    },
+    {
+      "name": "retake_second_validator_with_qtsos",
+      "status": "passed",
+      "evidence": {
+        "index": 1,
+        "from": "Besu",
+        "to": "QTSOS",
+        "oldPid": 14266,
+        "warmupPid": 14412,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 62,
+        "barrierBlock": {
+          "hash": "0xa3c8446bb29b1a8cef6047c9905351594c0257e155857e432536c59a9668a64a",
+          "stateRoot": "0x1e85da094909e2a252d1a3c514e9f5c6f44ebe4f57ee24a3347874c16918c4a3",
+          "transactionsRoot": "0x687abc7e8c03bded4dd6ad334a5b8dffc8545a0a654feb58904ab552c542e703",
+          "receiptsRoot": "0x056b23fbba480696b65fe5a59b8f2148a1299103c4f57df839233af2cf4ca2d2"
+        },
+        "validatorIdentity": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+        "contribution": {
+          "commitSigner": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "proposedBlock": true
+        },
+        "checkpoint": {
+          "verifiedThrough": 72,
+          "matchingReceiptsInRange": 12,
+          "blockDigestSha256": "5048a712ba1a0492337fef40b72298376f09d23e568fcaf3efdc4da2889f0c91",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc6c18f219386d5",
+              "nonce": "0x38"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x1b23",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000035"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "Besu",
+            "3": "Besu",
+            "4": "Besu"
+          },
+          "block": {
+            "hash": "0x159917dc991d149489e0023a2bd51bb88ef13c859739219b0d12f5dede476354",
+            "stateRoot": "0xb7ff0ecd6130f4f9bb6501520e2bbc447c42f7e65e0ce3a79660f9601ae3259a",
+            "transactionsRoot": "0xac6657b195c5cbe4d08d127b7312fdee66dcfde20f747b657c288e6b11472d19",
+            "receiptsRoot": "0x056b23fbba480696b65fe5a59b8f2148a1299103c4f57df839233af2cf4ca2d2"
+          }
+        }
+      }
+    },
+    {
+      "name": "replace_validator_2_with_qtsos",
+      "status": "passed",
+      "evidence": {
+        "index": 2,
+        "from": "Besu",
+        "to": "QTSOS",
+        "oldPid": 12886,
+        "warmupPid": 14505,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 75,
+        "barrierBlock": {
+          "hash": "0x16e1c561e7326ea8798e49a7be78136993dd52feb8e23f5503085f6a2990244d",
+          "stateRoot": "0x86b033d64ba50156f4f13faf53f41cfd6d215bfd15d9007b24656ec0da00c045",
+          "transactionsRoot": "0x8149723150a4adf1f03b90ece63297eea96d512c6d9e3fed065afec483f0fb66",
+          "receiptsRoot": "0x6099516ff5ea2337ced35606a31a593e8f5beffac01f45ccf5da4e19f7278c56"
+        },
+        "validatorIdentity": "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+        "contribution": {
+          "commitSigner": "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "proposedBlock": true
+        },
+        "checkpoint": {
+          "verifiedThrough": 85,
+          "matchingReceiptsInRange": 13,
+          "blockDigestSha256": "66ee67512bf8c1949543c844a71a91aed4deb0cfc2e337195366348bb283ab51",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc4e7ecdd077fe7",
+              "nonce": "0x45"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x1d19",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000044"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "QTSOS",
+            "3": "Besu",
+            "4": "Besu"
+          },
+          "block": {
+            "hash": "0xf2b43f94cc0a8c1825cb769174cba4f9cea2fbfe5e8511d07429af453350c1d5",
+            "stateRoot": "0x8ebe0e335b43eee27b385b1dea525f9da1411cd8ed40094f4f2ff9420db07058",
+            "transactionsRoot": "0xcac41a796dc711c19d2d4c94bb9552ad7119abc2d0e9dfec63d41d56ba3ffc29",
+            "receiptsRoot": "0x4497ae64c9dd9c664ca04c81e9fe2288e1a257515e585e8c4e49ede52fc208be"
+          }
+        }
+      }
+    },
+    {
+      "name": "replace_validator_3_with_qtsos",
+      "status": "passed",
+      "evidence": {
+        "index": 3,
+        "from": "Besu",
+        "to": "QTSOS",
+        "oldPid": 12887,
+        "warmupPid": 14628,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 88,
+        "barrierBlock": {
+          "hash": "0xc27f3af323115a24408df302e8a1ef8fd2c639f02393aeeee05bfbf58c3de05b",
+          "stateRoot": "0x35899369aac396b8bccb3802b46fdcd7c7e39cb27ce38e7cb0b32fe351a918bf",
+          "transactionsRoot": "0x05d322b8d6282e52f7155a268d21140cc3b6e556411ed19cb69bbd4bf4d471d7",
+          "receiptsRoot": "0xd3a6acf9a244d78b33831df95d472c4128ea85bf079a1d41e32ed0b7d2244c9e"
+        },
+        "validatorIdentity": "0xc48b812bb43401392c037381aca934f4069c0517",
+        "contribution": {
+          "commitSigner": "0xc48b812bb43401392c037381aca934f4069c0517",
+          "proposedBlock": true
+        },
+        "checkpoint": {
+          "verifiedThrough": 98,
+          "matchingReceiptsInRange": 13,
+          "blockDigestSha256": "79345275dafe7040c42d0e1e1a80fc9815ad7982e934387334c5be4c6a91f47f",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc3069673f24575",
+              "nonce": "0x52"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x1f7b",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000004e"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "QTSOS",
+            "3": "QTSOS",
+            "4": "Besu"
+          },
+          "block": {
+            "hash": "0x553cb8922e1b74f954f05254a86f0dddbb75cd6f40b5a2407858c56064f757e1",
+            "stateRoot": "0x02e859e0b7276f020bd438b6e6b4d78ffb14f5c2dc365469da117e50615f97c7",
+            "transactionsRoot": "0x273c6eab1071de574163baed37e5cba70ad8d60a55818954be9a9912e7593163",
+            "receiptsRoot": "0xd3a6acf9a244d78b33831df95d472c4128ea85bf079a1d41e32ed0b7d2244c9e"
+          }
+        }
+      }
+    },
+    {
+      "name": "replace_validator_4_with_qtsos",
+      "status": "passed",
+      "evidence": {
+        "index": 4,
+        "from": "Besu",
+        "to": "QTSOS",
+        "oldPid": 12888,
+        "warmupPid": 14722,
+        "oldExitedBeforeNewSigner": true,
+        "handoverBarrier": 101,
+        "barrierBlock": {
+          "hash": "0x0a66138a5ce28a14468a7e48f2c9bea127cd224cab2a3a3dbf930601f5cb606d",
+          "stateRoot": "0xd3a5466cdf4428d879e1a35473fb11bb6c35da8ad2b922882714005a40442a96",
+          "transactionsRoot": "0x6a177dbc18fac056f4a51a9b248b3b61da6fcbedd518bae056364fa6a288dee7",
+          "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+        },
+        "validatorIdentity": "0xd09ad14080d4b257a819a4f579b8485be88f086c",
+        "contribution": {
+          "commitSigner": "0xd09ad14080d4b257a819a4f579b8485be88f086c",
+          "proposedBlock": true
+        },
+        "checkpoint": {
+          "verifiedThrough": 111,
+          "matchingReceiptsInRange": 13,
+          "blockDigestSha256": "793486d02c9db6e2451ca03f159c0ba72b77c04bcb7a89d962d46e3a537d590d",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc12cec3cd165f1",
+              "nonce": "0x5f"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x21e7",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000005d"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "QTSOS",
+            "3": "QTSOS",
+            "4": "QTSOS"
+          },
+          "block": {
+            "hash": "0x03ca763aae4d35c0a605a4d425012288cefaf7921b8a7cd6a5c9a2374512000a",
+            "stateRoot": "0x9543470f0e1d0424cfe12a632e150ff1dfff8092c09824167d1cfa240636e909",
+            "transactionsRoot": "0x4e51320fc0d9c41a751b38995e0cd83d1e6654af66a2f132fda8280e9b21d62e",
+            "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+          }
+        }
+      }
+    },
+    {
+      "name": "five_qtsos_quorum_and_durable_pool_sigkill_recovery",
+      "status": "passed",
+      "evidence": {
+        "fourOfFiveContinue": true,
+        "threeOfFiveStall": true,
+        "sigkillRecoveredPendingAndQueued": true,
+        "replacementPreserved": true,
+        "nonceGapFilledAndMined": true,
+        "confirmedTransactionsRemoved": true,
+        "checkpoint": {
+          "verifiedThrough": 123,
+          "matchingReceiptsInRange": 3,
+          "blockDigestSha256": "702834069ce5e6471a6ea459e15597c679bbf43daf6dc49c0c3b6c2888e08e2e",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc0b2afcc8f64ce",
+              "nonce": "0x62"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x230a",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000005d"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "QTSOS",
+            "3": "QTSOS",
+            "4": "QTSOS"
+          },
+          "block": {
+            "hash": "0xb797456ad02f0a976cd939ebf4425c0a3651c42fdb1d7d3f7fd209a414184143",
+            "stateRoot": "0x2611fe78f44b595dfd19931cca0b7aeb0df0d0b017ef267ffb007d4ccc5656a0",
+            "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+          }
+        }
+      }
+    },
+    {
+      "name": "three_plus_two_static_peer_partition_and_heal",
+      "status": "passed",
+      "evidence": {
+        "mode": "restart_into_3_plus_2_static_peer_partition",
+        "headsBeforePartition": [
+          123,
+          123,
+          123,
+          123,
+          123
+        ],
+        "observedPartitionPeers": {
+          "0": [
+            "0x4d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d07662a3eada2d0fe208b6d257ceb0f064284662e857f57b66b54c198bd310ded36d0",
+            "0x531fe6068134503d2723133227c867ac8fa6c83c537e9a44c3c5bdbdcb1fe3379e92c265e71e481ba82a84675a47ac705a200fcd524e92d93b0e7386f26a5458"
+          ],
+          "1": [
+            "0x1b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f70beaf8f588b541507fed6a642c5ab42dfdf8120a7f639de5122d47a69a8e8d1",
+            "0x4d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d07662a3eada2d0fe208b6d257ceb0f064284662e857f57b66b54c198bd310ded36d0"
+          ],
+          "2": [
+            "0x1b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f70beaf8f588b541507fed6a642c5ab42dfdf8120a7f639de5122d47a69a8e8d1",
+            "0x531fe6068134503d2723133227c867ac8fa6c83c537e9a44c3c5bdbdcb1fe3379e92c265e71e481ba82a84675a47ac705a200fcd524e92d93b0e7386f26a5458"
+          ],
+          "3": [
+            "0x62c0a046dacce86ddd0343c6d3c7c79c2208ba0d9c9cf24a6d046d21d21f90f76d83f6a6ff2df8664ec7b804ab1362cc95403e4374d1819e0840bd8a8817800d"
+          ],
+          "4": [
+            "0x462779ad4aad39514614751a71085f2f10e1c7a593e4e030efb5b8721ce55b0b199c07969f5442000bea455d72ae826a86bfac9089cb18152ed756ebb2a596f5"
+          ]
+        },
+        "frozenHeads": [
+          123,
+          123,
+          123,
+          123,
+          123
+        ],
+        "noMinorityFinalization": true,
+        "pendingTransactionRecoveredAndGossipedAfterHeal": "0x4c710702af321d1dd9135e59c4d86b8b15fdb4f6c3070a0f1b34bf4690d976fb",
+        "checkpoint": {
+          "verifiedThrough": 128,
+          "matchingReceiptsInRange": 1,
+          "blockDigestSha256": "161cb176864a7271ed336c9cc4e42061b65d0175c180a6636b82f1cd2f5ac84e",
+          "accountsAndContract": {
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+              "balance": "0xd3c21bcd8305d2bcba08",
+              "nonce": "0x6"
+            },
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xc48b812bb43401392c037381aca934f4069c0517": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+              "balance": "0xd3c21bcecceda1000000",
+              "nonce": "0x0"
+            },
+            "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+              "balance": "0xd3c21bc08c7ce97ac46b",
+              "nonce": "0x63"
+            },
+            "0x0000000000000000000000000000000000000050": {
+              "balance": "0x236d",
+              "nonce": "0x0"
+            },
+            "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+            "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000005d"
+          },
+          "unchangedValidators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ],
+          "clients": {
+            "0": "QTSOS",
+            "1": "QTSOS",
+            "2": "QTSOS",
+            "3": "QTSOS",
+            "4": "QTSOS"
+          },
+          "block": {
+            "hash": "0xefcb8451b5bfbf3e6da082379718c9a235d301641718c870252d826b79c7ad25",
+            "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+            "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+            "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+          }
+        }
+      }
+    },
+    {
+      "name": "independent_besu_reader_full_history_differential",
+      "status": "passed",
+      "evidence": {
+        "besu26ReaderSyncedFromFiveQtsos": true,
+        "verifiedFromGenesisThrough": 131,
+        "matchingReceipts": 105,
+        "version": "besu/v26.2.0/osx-aarch_64/openjdk-java-25",
+        "block": {
+          "hash": "0x3ae2888666b5e85ca833e0b450bb32d02577643e595ab7fe944e3d5b6a2e1a2c",
+          "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+          "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+          "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+        }
+      }
+    },
+    {
+      "name": "all_five_qtsos_offline_certificate_and_state_audit",
+      "status": "passed",
+      "evidence": {
+        "allFiveOfflineAudits": [
+          {
+            "accounts": 10,
+            "certificates": true,
+            "fullStateRebuild": true,
+            "hash": "0xdf0b7717b3c6d5b86e5b1abc21c01f84499e94aba3f8261d929605100de8bb69",
+            "height": 137,
+            "reexecutedHistory": false,
+            "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+            "storedReceipts": true
+          },
+          {
+            "accounts": 10,
+            "certificates": true,
+            "fullStateRebuild": true,
+            "hash": "0xdf0b7717b3c6d5b86e5b1abc21c01f84499e94aba3f8261d929605100de8bb69",
+            "height": 137,
+            "reexecutedHistory": false,
+            "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+            "storedReceipts": true
+          },
+          {
+            "accounts": 10,
+            "certificates": true,
+            "fullStateRebuild": true,
+            "hash": "0xdf0b7717b3c6d5b86e5b1abc21c01f84499e94aba3f8261d929605100de8bb69",
+            "height": 137,
+            "reexecutedHistory": false,
+            "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+            "storedReceipts": true
+          },
+          {
+            "accounts": 10,
+            "certificates": true,
+            "fullStateRebuild": true,
+            "hash": "0xdf0b7717b3c6d5b86e5b1abc21c01f84499e94aba3f8261d929605100de8bb69",
+            "height": 137,
+            "reexecutedHistory": false,
+            "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+            "storedReceipts": true
+          },
+          {
+            "accounts": 10,
+            "certificates": true,
+            "fullStateRebuild": true,
+            "hash": "0xdf0b7717b3c6d5b86e5b1abc21c01f84499e94aba3f8261d929605100de8bb69",
+            "height": 137,
+            "reexecutedHistory": false,
+            "stateRoot": "0xf7740755e5104717fa6142351478999fbe20de3dd6d627fd4efa4503c7fd9176",
+            "storedReceipts": true
+          }
+        ],
+        "commonHeightBeforeStop": 137
+      }
+    }
+  ],
+  "workDirectory": "/private/tmp/qtsos-takeover-20261128-03/mixed-run-1795871952425388000",
+  "state": "complete",
+  "updatedAtUnix": 1795872120,
+  "passed": 13,
+  "failed": 0,
+  "binarySha256": "e7e3298103fbd9cbfed12c37671a87421558dd59d2711b6c11450b7218daa451",
+  "harnessSha256": "cc08bbcf3110527e94e5a0b94eda2949d3fbe6262e6d1b6029e1799c7ecda3ed",
+  "rpcBase": 18800,
+  "p2pBase": 31600,
+  "loopbackOnly": true,
+  "discoveryEnabled": false,
+  "networkId": 188868,
+  "transitions": [
+    {
+      "index": 0,
+      "from": "Besu",
+      "to": "QTSOS",
+      "oldPid": 12884,
+      "warmupPid": 13780,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 17,
+      "barrierBlock": {
+        "hash": "0x1300815a49d7e674d10342d6f0c5ca035f5f0bfcfe02ec378ee45224318b5992",
+        "stateRoot": "0x586b2430b71695abf5149097b1db958b443c0ded5bb415e9e9880f8e405aa56d",
+        "transactionsRoot": "0xbb874d8ca2676db64b905da99b5d7cebe5d75db2235a612b15228c5a0e38c401",
+        "receiptsRoot": "0x156f82d1c49247dcbf9abfdb84dde5fb66404e032834902d2542111e4116d7d2"
+      },
+      "validatorIdentity": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "contribution": {
+        "commitSigner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+        "proposedBlock": true
+      },
+      "checkpoint": {
+        "verifiedThrough": 27,
+        "matchingReceiptsInRange": 19,
+        "blockDigestSha256": "5a771df0690fde468b790380f0a248a8e37c22bf1537970c32ce62180b40a817",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bccfaed273c3999",
+            "nonce": "0xd"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x17af",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000008"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "Besu",
+          "2": "Besu",
+          "3": "Besu",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0x136f2ff4dfc1ea8c08fcc1e485b763e5e87ed0516e1cacbae7c29e4e32e798bf",
+          "stateRoot": "0xf44988d5fd8a61940a43ae07b65b8dd15132b2e254956fc89586d1178859c167",
+          "transactionsRoot": "0x478d7f8c8e55cc4cc772a2cd11e60db0228deeaa1046f2c8f3925ee2c21253dd",
+          "receiptsRoot": "0xf78dfb743fbd92ade140711c8bbc542b5e307f0ab7984eff35d751969fe57efa"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Besu",
+      "to": "QTSOS",
+      "oldPid": 12885,
+      "warmupPid": 14049,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 30,
+      "barrierBlock": {
+        "hash": "0xa85b1d4b33c812b50404a6463112680e93f23b854d83ec8f10c81a2325b52f05",
+        "stateRoot": "0xbe91650283e288ba1660701e177c1570ba700ce3a537aa76239d1ea104c0d476",
+        "transactionsRoot": "0xac51131b9cfc9c6af2d155a686e463d683a27c76ca2ce87940e00f6b0c79b3db",
+        "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+      },
+      "validatorIdentity": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+      "contribution": {
+        "commitSigner": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+        "proposedBlock": true
+      },
+      "checkpoint": {
+        "verifiedThrough": 40,
+        "matchingReceiptsInRange": 12,
+        "blockDigestSha256": "21908486a1400acffebcde31832bfe30040eb7ddfc98689ed0669627ff82da03",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bcb3401a69e8fdc",
+            "nonce": "0x19"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x1824",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000017"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "QTSOS",
+          "2": "Besu",
+          "3": "Besu",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0xaa0ed36b3d2e9fd36cb9c4a5668d46ca89771c331208374b0bd231fc0deca099",
+          "stateRoot": "0x9c7b022ce7e87d05e7c103ca8141ef6300d4ad7a586d808e086861e5fe71e9df",
+          "transactionsRoot": "0x81181ca2fb2f96c367bb284e94ccab5c5328b51eab0d217fd607a858e61ebb22",
+          "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "QTSOS",
+      "to": "Besu",
+      "oldPid": 14063,
+      "warmupPid": 14157,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 47,
+      "barrierBlock": {
+        "hash": "0xb138002da6ffeb5e9b58c6c825e3cf4016bb89fcd2f02878f0ca18a9c02d9823",
+        "stateRoot": "0x51927f85d5a0ac3790240c30721c5779a5c0c5f7a5964943d5b9955e7b06531e",
+        "transactionsRoot": "0xecc368a862e5c3c8569491ccfb3f6de7e19be5ff2695baf665376fe1ef1afc42",
+        "receiptsRoot": "0xd3a6acf9a244d78b33831df95d472c4128ea85bf079a1d41e32ed0b7d2244c9e"
+      },
+      "validatorIdentity": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+      "contribution": null,
+      "checkpoint": {
+        "verifiedThrough": 59,
+        "matchingReceiptsInRange": 19,
+        "blockDigestSha256": "ad91843b497cc72cb871305f8d0a79cdeb065493e371f8cd93c95e945031f501",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bc87cb40ec02f66",
+            "nonce": "0x2c"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x19c2",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000002b"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "Besu",
+          "2": "Besu",
+          "3": "Besu",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0x91e3aa7c229c7c9ecb52959717b7b5134f68a3ebb9605b6ffcf787e60e1caa1a",
+          "stateRoot": "0x120144dc56017e03d5d2921854a6e03dc1c2b4e443c2381d941c1b906be1c25f",
+          "transactionsRoot": "0xbc1ec6178281ac1b34081b6eab45718b19bb43bd5d14cb2021dde43bc41bcd81",
+          "receiptsRoot": "0xc8e9acb5767125eb5ab1d7035e99663c8ce9d02b83e5187aedad2c0410ac82c9"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Besu",
+      "to": "QTSOS",
+      "oldPid": 14266,
+      "warmupPid": 14412,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 62,
+      "barrierBlock": {
+        "hash": "0xa3c8446bb29b1a8cef6047c9905351594c0257e155857e432536c59a9668a64a",
+        "stateRoot": "0x1e85da094909e2a252d1a3c514e9f5c6f44ebe4f57ee24a3347874c16918c4a3",
+        "transactionsRoot": "0x687abc7e8c03bded4dd6ad334a5b8dffc8545a0a654feb58904ab552c542e703",
+        "receiptsRoot": "0x056b23fbba480696b65fe5a59b8f2148a1299103c4f57df839233af2cf4ca2d2"
+      },
+      "validatorIdentity": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+      "contribution": {
+        "commitSigner": "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+        "proposedBlock": true
+      },
+      "checkpoint": {
+        "verifiedThrough": 72,
+        "matchingReceiptsInRange": 12,
+        "blockDigestSha256": "5048a712ba1a0492337fef40b72298376f09d23e568fcaf3efdc4da2889f0c91",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bc6c18f219386d5",
+            "nonce": "0x38"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x1b23",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000035"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "QTSOS",
+          "2": "Besu",
+          "3": "Besu",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0x159917dc991d149489e0023a2bd51bb88ef13c859739219b0d12f5dede476354",
+          "stateRoot": "0xb7ff0ecd6130f4f9bb6501520e2bbc447c42f7e65e0ce3a79660f9601ae3259a",
+          "transactionsRoot": "0xac6657b195c5cbe4d08d127b7312fdee66dcfde20f747b657c288e6b11472d19",
+          "receiptsRoot": "0x056b23fbba480696b65fe5a59b8f2148a1299103c4f57df839233af2cf4ca2d2"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "Besu",
+      "to": "QTSOS",
+      "oldPid": 12886,
+      "warmupPid": 14505,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 75,
+      "barrierBlock": {
+        "hash": "0x16e1c561e7326ea8798e49a7be78136993dd52feb8e23f5503085f6a2990244d",
+        "stateRoot": "0x86b033d64ba50156f4f13faf53f41cfd6d215bfd15d9007b24656ec0da00c045",
+        "transactionsRoot": "0x8149723150a4adf1f03b90ece63297eea96d512c6d9e3fed065afec483f0fb66",
+        "receiptsRoot": "0x6099516ff5ea2337ced35606a31a593e8f5beffac01f45ccf5da4e19f7278c56"
+      },
+      "validatorIdentity": "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+      "contribution": {
+        "commitSigner": "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+        "proposedBlock": true
+      },
+      "checkpoint": {
+        "verifiedThrough": 85,
+        "matchingReceiptsInRange": 13,
+        "blockDigestSha256": "66ee67512bf8c1949543c844a71a91aed4deb0cfc2e337195366348bb283ab51",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bc4e7ecdd077fe7",
+            "nonce": "0x45"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x1d19",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x0000000000000000000000000000000000000000000000000000000000000044"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "QTSOS",
+          "2": "QTSOS",
+          "3": "Besu",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0xf2b43f94cc0a8c1825cb769174cba4f9cea2fbfe5e8511d07429af453350c1d5",
+          "stateRoot": "0x8ebe0e335b43eee27b385b1dea525f9da1411cd8ed40094f4f2ff9420db07058",
+          "transactionsRoot": "0xcac41a796dc711c19d2d4c94bb9552ad7119abc2d0e9dfec63d41d56ba3ffc29",
+          "receiptsRoot": "0x4497ae64c9dd9c664ca04c81e9fe2288e1a257515e585e8c4e49ede52fc208be"
+        }
+      }
+    },
+    {
+      "index": 3,
+      "from": "Besu",
+      "to": "QTSOS",
+      "oldPid": 12887,
+      "warmupPid": 14628,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 88,
+      "barrierBlock": {
+        "hash": "0xc27f3af323115a24408df302e8a1ef8fd2c639f02393aeeee05bfbf58c3de05b",
+        "stateRoot": "0x35899369aac396b8bccb3802b46fdcd7c7e39cb27ce38e7cb0b32fe351a918bf",
+        "transactionsRoot": "0x05d322b8d6282e52f7155a268d21140cc3b6e556411ed19cb69bbd4bf4d471d7",
+        "receiptsRoot": "0xd3a6acf9a244d78b33831df95d472c4128ea85bf079a1d41e32ed0b7d2244c9e"
+      },
+      "validatorIdentity": "0xc48b812bb43401392c037381aca934f4069c0517",
+      "contribution": {
+        "commitSigner": "0xc48b812bb43401392c037381aca934f4069c0517",
+        "proposedBlock": true
+      },
+      "checkpoint": {
+        "verifiedThrough": 98,
+        "matchingReceiptsInRange": 13,
+        "blockDigestSha256": "79345275dafe7040c42d0e1e1a80fc9815ad7982e934387334c5be4c6a91f47f",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bc3069673f24575",
+            "nonce": "0x52"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x1f7b",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000004e"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "QTSOS",
+          "2": "QTSOS",
+          "3": "QTSOS",
+          "4": "Besu"
+        },
+        "block": {
+          "hash": "0x553cb8922e1b74f954f05254a86f0dddbb75cd6f40b5a2407858c56064f757e1",
+          "stateRoot": "0x02e859e0b7276f020bd438b6e6b4d78ffb14f5c2dc365469da117e50615f97c7",
+          "transactionsRoot": "0x273c6eab1071de574163baed37e5cba70ad8d60a55818954be9a9912e7593163",
+          "receiptsRoot": "0xd3a6acf9a244d78b33831df95d472c4128ea85bf079a1d41e32ed0b7d2244c9e"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "from": "Besu",
+      "to": "QTSOS",
+      "oldPid": 12888,
+      "warmupPid": 14722,
+      "oldExitedBeforeNewSigner": true,
+      "handoverBarrier": 101,
+      "barrierBlock": {
+        "hash": "0x0a66138a5ce28a14468a7e48f2c9bea127cd224cab2a3a3dbf930601f5cb606d",
+        "stateRoot": "0xd3a5466cdf4428d879e1a35473fb11bb6c35da8ad2b922882714005a40442a96",
+        "transactionsRoot": "0x6a177dbc18fac056f4a51a9b248b3b61da6fcbedd518bae056364fa6a288dee7",
+        "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+      },
+      "validatorIdentity": "0xd09ad14080d4b257a819a4f579b8485be88f086c",
+      "contribution": {
+        "commitSigner": "0xd09ad14080d4b257a819a4f579b8485be88f086c",
+        "proposedBlock": true
+      },
+      "checkpoint": {
+        "verifiedThrough": 111,
+        "matchingReceiptsInRange": 13,
+        "blockDigestSha256": "793486d02c9db6e2451ca03f159c0ba72b77c04bcb7a89d962d46e3a537d590d",
+        "accountsAndContract": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "balance": "0xd3c21bcd8305d2bcba08",
+            "nonce": "0x6"
+          },
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xc48b812bb43401392c037381aca934f4069c0517": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c": {
+            "balance": "0xd3c21bcecceda1000000",
+            "nonce": "0x0"
+          },
+          "0x0cb030d11a8be48b60418857874deee61d1071e0": {
+            "balance": "0xd3c21bc12cec3cd165f1",
+            "nonce": "0x5f"
+          },
+          "0x0000000000000000000000000000000000000050": {
+            "balance": "0x21e7",
+            "nonce": "0x0"
+          },
+          "eth_getCode": "0x600035600055600054600052600160206000a160206000f3",
+          "eth_getStorageAt": "0x000000000000000000000000000000000000000000000000000000000000005d"
+        },
+        "unchangedValidators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ],
+        "clients": {
+          "0": "QTSOS",
+          "1": "QTSOS",
+          "2": "QTSOS",
+          "3": "QTSOS",
+          "4": "QTSOS"
+        },
+        "block": {
+          "hash": "0x03ca763aae4d35c0a605a4d425012288cefaf7921b8a7cd6a5c9a2374512000a",
+          "stateRoot": "0x9543470f0e1d0424cfe12a632e150ff1dfff8092c09824167d1cfa240636e909",
+          "transactionsRoot": "0x4e51320fc0d9c41a751b38995e0cd83d1e6654af66a2f132fda8280e9b21d62e",
+          "receiptsRoot": "0x0d4441ef7dc758c0b2d19f008e062a9e52b17ca84c023a4775d6b929a256ced5"
+        }
+      }
+    }
+  ],
+  "workload": [
+    {
+      "hash": "0xebaf80adbe70a37beeea21c994c67edc533bf3b07589ffd708af86a7bac668d4",
+      "nonce": 0,
+      "block": "0xe",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xccf16bdf8ba4863a2fd79be714a80b5e51e2957c9a54fc8b4bc29e049495d60c",
+      "nonce": 1,
+      "block": "0xf",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x87ed7219ce89d4f18fd835b94efbc737caf3ce49b1e3e4a0640032d7855ff631",
+      "nonce": 2,
+      "block": "0x10",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x71b13267bdce340581e01eb72d30e5a73100106e85cde8033bfcdedbae13b5cb",
+      "nonce": 3,
+      "block": "0x11",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x115fe9cfd541b583222d07dc82a62663532b95b15ce25b52d23cbc95ebcc37cb",
+      "nonce": 4,
+      "block": "0x13",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x1db90c265aed10c33b2bc85c46f9c71d993f34796d9c16aca3c380491e89b3d9",
+      "nonce": 5,
+      "block": "0x14",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x79a739947c2270939d0974223dfc63e99ccc98afdf6193a0fbc91773594cf487",
+      "nonce": 6,
+      "block": "0x15",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd082a4fe625d99d6ea37d8fdbb0fc7932db3da902c15c6d26fe471685871ead3",
+      "nonce": 7,
+      "block": "0x16",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x90d2d94426dcce1057788182b9b3db2bb1e38ab3deb75b353e57096d23153248",
+      "nonce": 8,
+      "block": "0x17",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x14b93cf23e027a29a213b9da83985d7bf394b9c69fe8fd8596c3920d02b063c7",
+      "nonce": 9,
+      "block": "0x18",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x8d64ce0be09ef1e6a538c10de92383e628fb8bc37d171707a518ec4ec644ce9c",
+      "nonce": 10,
+      "block": "0x19",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xebe36b0b7acdb7119447a0b14e2cd4cfb46c2d39d2e7b659483ca798fbc9fdac",
+      "nonce": 11,
+      "block": "0x1a",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xefedecb60563ea0451f929abdef803203f8e338dc41b187ea59104d3037ae742",
+      "nonce": 12,
+      "block": "0x1b",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xf73c114b9081b5a67852d39decd82308436fa619f249555748db426a27a86846",
+      "nonce": 13,
+      "block": "0x1d",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xb5f2efe2419b1b3d28f12464aafa6a885ecee5c8ab78bafe637d44f32d27be29",
+      "nonce": 14,
+      "block": "0x1e",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xe73ca8ac3907fe5c5e460b1f1782f8846148032a6602c0d8fa9614be70dc1fed",
+      "nonce": 15,
+      "block": "0x1f",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x3f7c1431b0717683d5211f3bddd97547fc2fc0d2213ab270d3067347959a8347",
+      "nonce": 16,
+      "block": "0x20",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x285510454544f2ab5440ef76d6110b1f4c7a51bf7f3ed71df611a210f57c2261",
+      "nonce": 17,
+      "block": "0x21",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x16cb3e86805c16c8d0916391ca3f5b18aa93236bae9d0dc2ee8581717325179e",
+      "nonce": 18,
+      "block": "0x22",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xf98416cf4ebdf4d93f254c4042803921e24a1f1a9dbfd21f20445abb721655f6",
+      "nonce": 19,
+      "block": "0x23",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xb5be6ed405be14d0dd8232b1f7f7c61ddf080272fa0093a530cb887fa75be65a",
+      "nonce": 20,
+      "block": "0x24",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xf890f28f70d2d5bc92047c64381896b82b68969a5b02745d071a7b07ef034a73",
+      "nonce": 21,
+      "block": "0x25",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x3272dfe8e847011caa48cac12433704182c8fc4be6f07182be9e84a61725e5b2",
+      "nonce": 22,
+      "block": "0x26",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xff0313a9c437309f0cb2ad101982a741178055cfe1f20fc6c5d15765710d3ae0",
+      "nonce": 23,
+      "block": "0x27",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xebdde34d7bd5fe6a658d829e8d95300f292a9e6458a447b427d94c16a6273140",
+      "nonce": 24,
+      "block": "0x28",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xf4fa908fca366079554bb5ed3c3b6f3aabbcccfbb57da29687f0d6b22792c82d",
+      "nonce": 25,
+      "block": "0x29",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xb46073ed2f49ebb1046bfbc7bee4c569eac23be7757396eae05d594a74c4608d",
+      "nonce": 26,
+      "block": "0x2a",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x5b59d7208c158b6dbe6a694bb58ed994a9c445e6b559e8a10f68f55588e2cd14",
+      "nonce": 27,
+      "block": "0x2b",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x520c3ab5f0e88f9774093cde57f63ef198473d4479745e03fe495ff8b3b026fc",
+      "nonce": 28,
+      "block": "0x2c",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x0dd1bc1a728d225d2754fa313efe3e1af2acebaed2b7bf5c7a5e5bc670561e47",
+      "nonce": 29,
+      "block": "0x2d",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x36d0969dd2e98415406794d7cdc96270ae97031e160d6a457ae9464e8adc4f6a",
+      "nonce": 30,
+      "block": "0x2e",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x6e2bc60336957c9869324acb07191cb78a26342a7ed69657bb9ac819076a39b7",
+      "nonce": 31,
+      "block": "0x2f",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xada6dbf2e72c967db1ad669d829e60d4b511ccbd34c2f8bbb5a1ac0c5e9ea368",
+      "nonce": 32,
+      "block": "0x30",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x93dfd5f82fe543c1c5e8d5f1980c47e7836f30ee4beecfae2c3d2c7c85a5cc7c",
+      "nonce": 33,
+      "block": "0x31",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x10b513ae1f26177ba940e0c8f582682be3ab06efb186d962ae8e9655445de1a0",
+      "nonce": 34,
+      "block": "0x32",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xa96aa855b3b885448b916a5661bc7cc743df6bc2fde0ed070d50db1190aac49f",
+      "nonce": 35,
+      "block": "0x33",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x6de622f1fb3360872d0a3bc19bb1c3b6a4e747235aa23469d8777d265701d2ff",
+      "nonce": 36,
+      "block": "0x34",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xc8dc4ceb820c1e694269e927e4041877c8312510d60c57257dc43afaa22111ad",
+      "nonce": 37,
+      "block": "0x35",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x71e9a654e3c8c5097a53b132be438bdcf05fafcb17d350c4115e7d5d8c70bcc7",
+      "nonce": 38,
+      "block": "0x36",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x82ea8852e58145ab704a255815e4754041df4fa2822d3a60506c81a3110af0b4",
+      "nonce": 39,
+      "block": "0x37",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x825efd16f4aab573643799bc7e0a5e6000fcb12eb1b9e4d62586c35d9d5c77e1",
+      "nonce": 40,
+      "block": "0x38",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x50d2cfaf061ef22a7b5ea989e2f2f089c030c95f25003700f368a2f705d70334",
+      "nonce": 41,
+      "block": "0x39",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd600e64463e7842422041424efc64164528ec2cc93163c9e9cb1115175f2840a",
+      "nonce": 42,
+      "block": "0x3a",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xb8ac939d978580f15bcea7c9b4ffd739d131a7846560451497238cde553a4256",
+      "nonce": 43,
+      "block": "0x3b",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x4e12a8b47e63d06f296d9861f0c3721a97571dd4a452e536da7555870ac58293",
+      "nonce": 44,
+      "block": "0x3d",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xb1df08b1f548727aed00d31f3df250c97c64c39664d3a7e925b444a3dc822b02",
+      "nonce": 45,
+      "block": "0x3e",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x86f4a031780bacd0968470ffbfbb8ccafdafb577ae06c272c6e156d2ef13a953",
+      "nonce": 46,
+      "block": "0x3f",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd46b36f86c3bd39819c79e4cb6a57f20804d78e9821a360a8087f82a8ddbf1aa",
+      "nonce": 47,
+      "block": "0x40",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xbb7039ac10fbce727da4bc624c70a777597a3bb1d6378b2ddca4d95faba0d2a8",
+      "nonce": 48,
+      "block": "0x41",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x27fefa2cfaeee31229a3f8ebb1b6ba660c11f3fcc10a50fad0ceea829996fba3",
+      "nonce": 49,
+      "block": "0x42",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xcf0f6854859331b825045c9d0dac34918c8eaf03283bdb65c9914b2ad0ce6b3d",
+      "nonce": 50,
+      "block": "0x43",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x2302cce9631d56ef413dba5e8896be37eed055317362a0f20f55b5cd50252973",
+      "nonce": 51,
+      "block": "0x44",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x6624aa84e0bd12120a8c9e34b58bf74a959730b0027915f97b3d2500d1a7593a",
+      "nonce": 52,
+      "block": "0x45",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x034ec5dffd53a0667824ec41bdc787ed143ac867412d77ea47ee3c606b7367f1",
+      "nonce": 53,
+      "block": "0x46",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x986f238d4428d8b68c93be111055c447197b4214b2c87dbaec9eb8c7a339e91a",
+      "nonce": 54,
+      "block": "0x47",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x103773d8a1555792e14ea891e15dcdb48eee2b759075a3125d458c4b742f6081",
+      "nonce": 55,
+      "block": "0x48",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xa84b2547b389de866d9fad902c19b786803ef0df6e4f207ad24aeebcfa5ead31",
+      "nonce": 56,
+      "block": "0x49",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x896c70fe9fd0bbe71cf60b06f8656b422787fa0dd0f74546f03e4aec005b81d7",
+      "nonce": 57,
+      "block": "0x4a",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x130ffb279e67733773322ae750772c6d6836fc7430dc9352371662ea3a67684a",
+      "nonce": 58,
+      "block": "0x4b",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x457ce251f9dd73a39312c0f8fa19f3abaeaf1c481ea5cd7181f9dad7e85a835c",
+      "nonce": 59,
+      "block": "0x4c",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x5e3eaa91599b271be1397d37ea09584fabae3c62d0e7e69ec15c31aef8b378a9",
+      "nonce": 60,
+      "block": "0x4d",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x7c5952ff09552bf0447a13b6c3de02e57017daca677814887065badfdc1a2f48",
+      "nonce": 61,
+      "block": "0x4e",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xa90cdcb79b00b9b040e2588b4a61c7a8f65393758eae0b08e22c679a2bc08831",
+      "nonce": 62,
+      "block": "0x4f",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xeb2ee206d83cbfffc6f63f9afd75c9bd11976b022d4ae1f38e6a84ac7861fb75",
+      "nonce": 63,
+      "block": "0x50",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd80be3066f4ec98b850e3089766c642375abfd0baa1a62819d5890c0f9230274",
+      "nonce": 64,
+      "block": "0x51",
+      "status": "0x0"
+    },
+    {
+      "hash": "0xd248aeeb8d88a0c9ed2975867578c721aa25d714ced8ef90271e24fe970002dd",
+      "nonce": 65,
+      "block": "0x52",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd8d2cfbdc449c2f2d5ba2b9a429b6895fdc2e402abac157093f2773579869bc5",
+      "nonce": 66,
+      "block": "0x53",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x6e33edbf653745ad1452f2153f6624419eb2cbb3baf6c58a0037dec280e9bf54",
+      "nonce": 67,
+      "block": "0x54",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd56e8bfd6dcf1eb78bb1188160c46dd5e22496d2758e0ce8dd6682d43cfe0fce",
+      "nonce": 68,
+      "block": "0x55",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x3083fb79b670982314529c721593a7088ca68c125a036153fed3834c35458396",
+      "nonce": 69,
+      "block": "0x56",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x2768ceecfd6d2f6b5d9bc994b076fe38ab2234e4535cb63ee4489a3870ee3119",
+      "nonce": 70,
+      "block": "0x57",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x9c08e9dfc28ba7d9dbaabebfece699e18354a5afaafb27c3aa7c285bcd5b61ce",
+      "nonce": 71,
+      "block": "0x58",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xd044765f5f1dea3264b35cdb95328f9efd3476f0e42f4d72a7b6832b5c7ce036",
+      "nonce": 72,
+      "block": "0x59",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x9dfe164a577de274230e6ae26558cfa039f4bc552249e4d438b9e78f526c8737",
+      "nonce": 73,
+      "block": "0x5a",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x6e7d90d03f9059a0c9a4c2edc97c64a04675ad31bb823b7778686aff48c5cdf3",
+      "nonce": 74,
+      "block": "0x5b",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x4d71ff640b4f04ec8d0382f2d3fd6b32f7b3a7397024f259e0e4f5a6df71a905",
+      "nonce": 75,
+      "block": "0x5c",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x52c3456f4491b70bdb42ab372559c03211d45ea57554c916085be6bbd423d145",
+      "nonce": 76,
+      "block": "0x5d",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x93de33e8304a30cab89dbacb8f9e7e22c75612508e704fb36b7134c065d26628",
+      "nonce": 77,
+      "block": "0x5e",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x11fa36001f2e2bcb2332d71cda2de97b69aa09e37ae64ed79cffe2506335afbf",
+      "nonce": 78,
+      "block": "0x5f",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x83436f327d149426425541995733db49f6b60bc5943c53f09b50db84ff5b83ff",
+      "nonce": 79,
+      "block": "0x60",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x7f59068bfbe90c8600072c4a48fa91f725f53d074a33bc7abbf828f325fb95fe",
+      "nonce": 80,
+      "block": "0x61",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x211d4f7134e55af47218d6846d7845877416ea3c13a1f9aa4aa38b84549ff4fd",
+      "nonce": 81,
+      "block": "0x62",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x50c9d6ccb4648d515b1ca6e962120a5fc7dbab972499f55afefebd38712e80e3",
+      "nonce": 82,
+      "block": "0x63",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x0cd4c322bced8c4aa1735d099e908dcca62918a523beee0d43457a83024da151",
+      "nonce": 83,
+      "block": "0x64",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x1d16f2bc4b18b7d3fbfc66057c7fa4171660488348a406fa5386b5cf6b258993",
+      "nonce": 84,
+      "block": "0x65",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x639dea5ff897dc706c63bb57d1c8d1dcaa6ed7159e820f74710a4de545322d95",
+      "nonce": 85,
+      "block": "0x66",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x3be9991d217981974681ad44f96840074cf68f2cdee337fc06bb0820052793b4",
+      "nonce": 86,
+      "block": "0x67",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xcda7123dd7990bb0667d24e8ce9386b2bd0de05dec7b84def437865867536336",
+      "nonce": 87,
+      "block": "0x68",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xf1b4a6e2413473d4e9d1d28315041495ebcfe714aa40bd6a1d20acd98d3c22c0",
+      "nonce": 88,
+      "block": "0x69",
+      "status": "0x1"
+    },
+    {
+      "hash": "0xaeb02fa0122b51e31d4b0a6433b5c68813dd036566c30921b628cd3f0b45c252",
+      "nonce": 89,
+      "block": "0x6a",
+      "status": "0x0"
+    },
+    {
+      "hash": "0x801dc585f1bd02660447b4c362d6764f1da011c14456f474e0520e390f34fbb6",
+      "nonce": 90,
+      "block": "0x6b",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x41601e15301d2c8aab9c4e33d006f390ae50e390ebcf76aa7423a43e18185f70",
+      "nonce": 91,
+      "block": "0x6c",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x18b3cb9d1eba3b382589ee7247296a81434063f1f51fd12388b8a74e499c5b48",
+      "nonce": 92,
+      "block": "0x6d",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x723046849eba26d502bf089baf0324cd05c9d5cb62bc4e04683e431555aa339e",
+      "nonce": 93,
+      "block": "0x6e",
+      "status": "0x1"
+    },
+    {
+      "hash": "0x25a5ba5a839a51bee38715ffc8a4f4f2f49d3b682e401f979ab9f4cfdcee81f7",
+      "nonce": 94,
+      "block": "0x6f",
+      "status": "0x0"
+    }
+  ],
+  "genesisHash": "0x697cc4287941982f51fe8000dcff1e5d588fab85ba8fc1b1c1e01814a28d5d4c",
+  "processExits": [
+    {
+      "slot": 0,
+      "pid": 12884,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 10,
+      "pid": 13780,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 1,
+      "pid": 12885,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 11,
+      "pid": 14049,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 1,
+      "pid": 14063,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 11,
+      "pid": 14157,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 1,
+      "pid": 14266,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 11,
+      "pid": 14412,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 2,
+      "pid": 12886,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 12,
+      "pid": 14505,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 3,
+      "pid": 12887,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 13,
+      "pid": 14628,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 4,
+      "pid": 12888,
+      "returnCode": 143,
+      "crashInjected": false
+    },
+    {
+      "slot": 14,
+      "pid": 14722,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 4,
+      "pid": 14753,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 3,
+      "pid": 14649,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 0,
+      "pid": 13853,
+      "returnCode": -9,
+      "crashInjected": true
+    },
+    {
+      "slot": 0,
+      "pid": 14920,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 1,
+      "pid": 14433,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 2,
+      "pid": 14535,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 3,
+      "pid": 14930,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 4,
+      "pid": 14941,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 0,
+      "pid": 14960,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 1,
+      "pid": 14961,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 2,
+      "pid": 14962,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 3,
+      "pid": 14963,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 4,
+      "pid": 14964,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 0,
+      "pid": 15020,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 1,
+      "pid": 15021,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 2,
+      "pid": 15023,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 3,
+      "pid": 15024,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 4,
+      "pid": 15026,
+      "returnCode": 0,
+      "crashInjected": false
+    },
+    {
+      "slot": 5,
+      "pid": 15064,
+      "returnCode": 143,
+      "crashInjected": false
+    }
+  ],
+  "ownedProcessesStopped": true,
+  "remainingListeningPorts": []
+}

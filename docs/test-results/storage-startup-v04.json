@@ -1,0 +1,36 @@
+{
+  "scope": "One local sample on identical height/state, both debug builds; concurrent live sync was running. Not a TPS benchmark.",
+  "samples": [
+    {
+      "client": "v0.3-debug",
+      "seconds": 22.8051,
+      "head": {
+        "number": 5463,
+        "hash": "0xf8e83ece6b4c2bf31a9f3503699803a072ebe68409ee1428bafc3ce418d3a28c",
+        "parent_hash": "0x7997b53caef61e975a472bb02e779af07dd80105430ad99d68d1c7b4a1a23a9f",
+        "state_root": "0xcb77cca61814ede77208bc5b049495bbceabee0d7f18ca082abd7010e33c893c",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 1775795940
+      },
+      "accounts": 9
+    },
+    {
+      "client": "v0.4-debug",
+      "seconds": 1.1577,
+      "head": {
+        "number": 5463,
+        "hash": "0xf8e83ece6b4c2bf31a9f3503699803a072ebe68409ee1428bafc3ce418d3a28c",
+        "parent_hash": "0x7997b53caef61e975a472bb02e779af07dd80105430ad99d68d1c7b4a1a23a9f",
+        "state_root": "0xcb77cca61814ede77208bc5b049495bbceabee0d7f18ca082abd7010e33c893c",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 1775795940
+      },
+      "accounts": 9
+    }
+  ],
+  "restart_model_change": "v0.3 rechecks every historical certificate; v0.4 trusts its local atomic validator checkpoint and validates trie nodes lazily. Full history/state audit is a separate command."
+}

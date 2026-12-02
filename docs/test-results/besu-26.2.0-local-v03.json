@@ -1,0 +1,50 @@
+{
+  "testChainId": 188868,
+  "nativeP2P": true,
+  "versions": [
+    "besu/v26.2.0/osx-aarch_64/openjdk-java-25",
+    "QTSOS/v0.3.0/rust",
+    "besu/v26.2.0/osx-aarch_64/openjdk-java-25"
+  ],
+  "heads": [
+    1110,
+    1110,
+    1109
+  ],
+  "commonHeight": 1109,
+  "commonBlock": {
+    "hash": "0xe1a4a0166ae3ac7e003e87c1a18b4236f737109a4ac459961bfcf8070e4066b6",
+    "stateRoot": "0x86ddf77c048fe20ea67bf4e42b822ccdbbc44a5fe5f71538174c132d45856ee2",
+    "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+    "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+    "gasUsed": "0x0"
+  },
+  "receipts": [
+    {
+      "hash": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+      "block": "0x7d",
+      "gasUsed": "0x5208",
+      "logs": 0
+    },
+    {
+      "hash": "0xfd07b4d2651eef9cb8aaa11ad3e186c9d758464dcee0ad32e59d6c9b7b1b31e2",
+      "block": "0x7d",
+      "gasUsed": "0xac6b",
+      "logs": 1
+    },
+    {
+      "hash": "0xee7081110d562b81a75669d34eeb974246c730552b8c4d9312e25966af5eef66",
+      "block": "0x44b",
+      "gasUsed": "0x5208",
+      "logs": 0
+    },
+    {
+      "hash": "0x64b815269c48f31855ea342a6ac0108a5e4f34fd696184b1c56a546c950cb92c",
+      "block": "0x44b",
+      "gasUsed": "0x6747",
+      "logs": 1
+    }
+  ],
+  "matchingLogs": 2,
+  "reverseBesuSync": true
+}

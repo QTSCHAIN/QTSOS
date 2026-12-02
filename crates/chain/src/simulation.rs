@@ -1,0 +1,147 @@
+use crate::{invalid, trie_state::StateView, Chain, Result};
+use qtsos_protocol::{transaction::SignedTransaction, Address, U256};
+use revm::{
+    primitives::{AccessListItem, SpecId, TxEnv, TxKind},
+    Evm,
+};
+
+pub struct CallRequest {
+    pub from: Address,
+    pub to: Option<Address>,
+    pub value: U256,
+    pub input: Vec<u8>,
+    pub gas: u64,
+    pub gas_price: Option<U256>,
+    pub priority_fee: Option<U256>,
+    pub access_list: Vec<(Address, Vec<qtsos_protocol::B256>)>,
+}
+#[derive(Debug)]
+pub struct CallResult {
+    pub success: bool,
+    pub gas_used: u64,
+    pub output: Vec<u8>,
+    pub out_of_gas: bool,
+}
+
+impl Chain {
+    pub fn validate_pool_transaction(&self, tx: &SignedTransaction) -> Result<()> {
+        if tx.nonce == u64::MAX
+            || tx.nonce < self.account_info(tx.signer)?.map(|a| a.nonce).unwrap_or(0)
+        {
+            return Err(invalid(
+                "transaction nonce is stale or cannot be incremented",
+            ));
+        }
+        if tx.gas_limit > self.head.gas_limit {
+            return Err(invalid("transaction gas exceeds block gas limit"));
+        }
+        let request = TxEnv {
+            caller: tx.signer,
+            gas_limit: tx.gas_limit,
+            gas_price: tx.gas_price,
+            gas_priority_fee: tx.priority_fee,
+            transact_to: tx.to.map(TxKind::Call).unwrap_or(TxKind::Create),
+            value: tx.value,
+            data: tx.input.clone().into(),
+            nonce: None,
+            chain_id: tx.chain_id,
+            access_list: tx
+                .access_list
+                .iter()
+                .map(|(address, keys)| AccessListItem {
+                    address: *address,
+                    storage_keys: keys.clone(),
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let mut evm = Evm::builder()
+            .with_db(StateView::new(&self.store, self.head.state_root))
+            .with_spec_id(SpecId::LONDON)
+            .modify_cfg_env(|cfg| {
+                cfg.chain_id = self.chain_id();
+                cfg.limit_contract_code_size = Some(self.verifier.spec.contract_size_limit);
+            })
+            .modify_block_env(|env| {
+                env.number = U256::from(self.head.number);
+                env.gas_limit = U256::from(self.head.gas_limit);
+                // Below-basefee transactions may be parked in the local pool, never imported this way.
+                env.basefee = U256::ZERO;
+                env.prevrandao = None;
+            })
+            .with_tx_env(request)
+            .build();
+        evm.preverify_transaction()
+            .map_err(|e| invalid(format!("pool transaction validation: {e:?}")))
+    }
+
+    pub fn call(&self, request: &CallRequest) -> Result<CallResult> {
+        if request.gas == 0 || request.gas > self.head.gas_limit {
+            return Err(invalid("call gas outside block limit"));
+        }
+        let tx = TxEnv {
+            caller: request.from,
+            gas_limit: request.gas,
+            gas_price: request.gas_price.unwrap_or(self.head.base_fee),
+            gas_priority_fee: request.priority_fee,
+            transact_to: request.to.map(TxKind::Call).unwrap_or(TxKind::Create),
+            value: request.value,
+            data: request.input.clone().into(),
+            nonce: None,
+            chain_id: Some(self.chain_id()),
+            access_list: request
+                .access_list
+                .iter()
+                .map(|(address, keys)| AccessListItem {
+                    address: *address,
+                    storage_keys: keys.clone(),
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let result = Evm::builder()
+            .with_db(StateView::new(&self.store, self.head.state_root))
+            .with_spec_id(SpecId::LONDON)
+            .modify_cfg_env(|cfg| {
+                cfg.chain_id = self.chain_id();
+                cfg.limit_contract_code_size = Some(self.verifier.spec.contract_size_limit);
+                cfg.disable_balance_check = true;
+                cfg.disable_eip3607 = true;
+                cfg.disable_base_fee = true;
+            })
+            .modify_block_env(|env| {
+                env.number = U256::from(self.head.number);
+                env.timestamp = U256::from(self.head.timestamp);
+                env.gas_limit = U256::from(self.head.gas_limit);
+                env.basefee = self.head.base_fee;
+                env.coinbase = self
+                    .verifier
+                    .spec
+                    .mining_beneficiary
+                    .unwrap_or(self.head.beneficiary);
+                env.difficulty = self.head.difficulty;
+                env.prevrandao = None;
+            })
+            .with_tx_env(tx)
+            .build()
+            .transact()
+            .map_err(|e| invalid(format!("call validation: {e:?}")))?
+            .result;
+        let out_of_gas = matches!(
+            &result,
+            revm::primitives::ExecutionResult::Halt {
+                reason: revm::primitives::HaltReason::OutOfGas(_),
+                ..
+            }
+        );
+        Ok(CallResult {
+            success: result.is_success(),
+            gas_used: result.gas_used(),
+            output: result
+                .output()
+                .map(|bytes| bytes.to_vec())
+                .unwrap_or_default(),
+            out_of_gas,
+        })
+    }
+}

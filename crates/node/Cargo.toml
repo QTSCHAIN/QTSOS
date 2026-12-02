@@ -1,0 +1,50 @@
+[package]
+name = "qtsos-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "qtsos"
+path = "src/main.rs"
+
+[features]
+default = []
+besu-import = ["dep:besu-storage"]
+
+[dependencies]
+qtsos-protocol = { path = "../protocol" }
+qtsos-chain = { path = "../chain" }
+besu-storage = { path = "../besu-storage", optional = true }
+alloy-primitives.workspace = true
+clap.workspace = true
+hex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
+tempfile.workspace = true
+qtsos-rlpx = { path = "../../vendor/reth-ecies" }
+tokio.workspace = true
+futures.workspace = true
+axum.workspace = true
+snap.workspace = true
+crc32fast.workspace = true
+secp256k1.workspace = true
+rand.workspace = true
+aes.workspace = true
+ctr.workspace = true
+pbkdf2.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+subtle.workspace = true
+rocksdb.workspace = true
+
+[dev-dependencies]
+k256.workspace = true
+tokio-tungstenite = "=0.26.2"
+
+[lints]
+workspace = true

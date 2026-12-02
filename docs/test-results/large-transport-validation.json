@@ -1,0 +1,493 @@
+{
+  "format": "QTSOS_LARGE_TRANSPORT_VALIDATION_V1",
+  "passed": true,
+  "date": "2026-11-29",
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "binarySha256": "fd3039ce7337ca049a9dc0ec3182b29df2c1fcb8dd9995d479e9504c08919025",
+  "version": "0.5.0",
+  "runRoot": "/private/tmp/qtsos-large-final-20261129-ycko7u1q",
+  "defaultBuild": true,
+  "tests": {
+    "workspaceAllFeaturesRelease": 103,
+    "standaloneRlpx": 6,
+    "largePublicInterfaceTestsIncludedInWorkspace": 5,
+    "strictClippy": true,
+    "rustfmtWorkspaceAndVendor": true,
+    "pythonSyntax": true
+  },
+  "profiles": [
+    {
+      "name": "default",
+      "transactionPayloadMiB": 4,
+      "qtsosProposalTargetBytes": 9437184,
+      "besuEthMessageBytes": 10485760,
+      "largeBlocks": [
+        {
+          "requestedProducer": "QTSOS",
+          "actualProducer": "QTSOS",
+          "height": 6,
+          "parentWhenQuorumPaused": "0x7f6864f8173e4e25561ca119e8c1f3e4782115174e25135defceff7f8ad71d40",
+          "bytes": 8389781,
+          "gasUsed": 133867196,
+          "hash": "0xd8d21faabaaa69582321cb658d4fb0707ff2f872d2baedd0fcff23e4a2dce509",
+          "transactions": [
+            "0x0b0efb7a20fb228cb6d9d42ab68ff25e28886d59137e9b1da016637089105ce9",
+            "0x631ba031f0f305f6c1b57861e31c7b30aede9bbe1cc3bd1fedf761a1a7529d5d"
+          ],
+          "proof": {
+            "commitSigners": [
+              "0xc48b812bb43401392c037381aca934f4069c0517",
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70"
+            ],
+            "hash": "0xd8d21faabaaa69582321cb658d4fb0707ff2f872d2baedd0fcff23e4a2dce509",
+            "number": "0x6",
+            "round": 0,
+            "validators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0xc48b812bb43401392c037381aca934f4069c0517",
+              "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+            ]
+          },
+          "ingressClient": "QTSOS",
+          "attempt": 1
+        },
+        {
+          "requestedProducer": "Besu",
+          "actualProducer": "Besu",
+          "height": 13,
+          "parentWhenQuorumPaused": "0xbcaea0e8f99b47587e8c4a65b080ba3dd8a86fa0f8b1ef6e3a878b853af4afce",
+          "bytes": 8389782,
+          "gasUsed": 133865600,
+          "hash": "0xb5c48c1eef580541f614b618157cbc7ec5b94d4ca0d96f70d4b2e4afcf42aa4a",
+          "transactions": [
+            "0x4d4a604cdb723e30b2b24377a5f88cd9cf2d5b9325653052d1129376c3b6e029",
+            "0xb9f2399e22f205168d6d430bf63e596bac72f0f9e276d88d45b65172081b0695"
+          ],
+          "proof": {
+            "commitSigners": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0xc48b812bb43401392c037381aca934f4069c0517"
+            ],
+            "hash": "0xb5c48c1eef580541f614b618157cbc7ec5b94d4ca0d96f70d4b2e4afcf42aa4a",
+            "number": "0xd",
+            "round": 1,
+            "validators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0xc48b812bb43401392c037381aca934f4069c0517",
+              "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+            ]
+          },
+          "ingressClient": "Besu",
+          "attempt": 1
+        }
+      ],
+      "differential": {
+        "verifiedFrom": 0,
+        "verifiedThrough": 14,
+        "matchingReceipts": 4,
+        "allSevenNodeDigest": "b2092df044e6f937de23b32a760b35d9f3451d89e9b224b267389c2090651d13",
+        "qtsosReaderOnlyBesuPeer": true,
+        "besuReaderOnlyQtsosPeer": true,
+        "matchingFinalAssetStateAt": 38
+      }
+    },
+    {
+      "name": "aligned",
+      "transactionPayloadMiB": 6,
+      "qtsosProposalTargetBytes": 14680064,
+      "besuEthMessageBytes": 16711679,
+      "largeBlocks": [
+        {
+          "requestedProducer": "QTSOS",
+          "actualProducer": "QTSOS",
+          "height": 6,
+          "parentWhenQuorumPaused": "0x2bcb5c677c60006ce49f824c81ded6d901d5dc4a3355a087d72f395ccfe2047e",
+          "bytes": 12584086,
+          "gasUsed": 200780136,
+          "hash": "0xa0b5c81f4c076f675d0d7664605eb2cc0720b59bd8baf481965db5599632e11d",
+          "transactions": [
+            "0x7e6562c72e0fd50cfbe47e62ed5f82d94fd0fdc6f823fa10e916e42528901aaf",
+            "0x9c5194dac98b9a4a41578c2d036c1908c709f47e5629e0b3ccf3064beecceea9"
+          ],
+          "proof": {
+            "commitSigners": [
+              "0xc48b812bb43401392c037381aca934f4069c0517",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70"
+            ],
+            "hash": "0xa0b5c81f4c076f675d0d7664605eb2cc0720b59bd8baf481965db5599632e11d",
+            "number": "0x6",
+            "round": 0,
+            "validators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0xc48b812bb43401392c037381aca934f4069c0517",
+              "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+            ]
+          },
+          "ingressClient": "QTSOS",
+          "attempt": 1
+        },
+        {
+          "requestedProducer": "Besu",
+          "actualProducer": "Besu",
+          "height": 13,
+          "parentWhenQuorumPaused": "0x3623202b8f511f157796829ba5177c77cf58d5ff349fc634eab3532e5e6ffa7a",
+          "bytes": 12584086,
+          "gasUsed": 200780292,
+          "hash": "0x2edb5c9b861956f5b2c2d408129dc46639ba1fb37afd18b8b7dca5e53f4c32ad",
+          "transactions": [
+            "0xcd4210afccc66045a997b57b88339a809e771d7f7dc509b279652e83fb7f6072",
+            "0x0beda8b93ae0bcd298a49f057a2260a41a27f4907c27082cdb10d8e39dbb05c8"
+          ],
+          "proof": {
+            "commitSigners": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0xc48b812bb43401392c037381aca934f4069c0517"
+            ],
+            "hash": "0x2edb5c9b861956f5b2c2d408129dc46639ba1fb37afd18b8b7dca5e53f4c32ad",
+            "number": "0xd",
+            "round": 1,
+            "validators": [
+              "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+              "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+              "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+              "0xc48b812bb43401392c037381aca934f4069c0517",
+              "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+            ]
+          },
+          "ingressClient": "Besu",
+          "attempt": 1
+        }
+      ],
+      "differential": {
+        "verifiedFrom": 0,
+        "verifiedThrough": 14,
+        "matchingReceipts": 4,
+        "allSevenNodeDigest": "333d05a6a89631d1b9921f51ed9c95b23afa1a628717ac3c1d16732fa861d9a0",
+        "qtsosReaderOnlyBesuPeer": true,
+        "besuReaderOnlyQtsosPeer": true,
+        "matchingFinalAssetStateAt": 53
+      }
+    }
+  ],
+  "frozenAssets": {
+    "passed": true,
+    "profiles": [
+      {
+        "profile": "default",
+        "height": 38,
+        "hash": "0x032e0929b824b6e1d8b15456a7cf515b7ecbde145930996038b2002f03a1323f",
+        "stateRoot": "0xa2123619e6ccc98b15f83175763461c40cfafe0c0abde61feed1c41353500880",
+        "headsBefore": [
+          "0x26",
+          "0x26",
+          "0x26",
+          "0x26",
+          "0x26"
+        ],
+        "headsAfter": [
+          "0x26",
+          "0x26",
+          "0x26",
+          "0x26",
+          "0x26"
+        ],
+        "allPeersZero": true,
+        "assets": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "eth_getBalance": "0xd3c215a51d63c8639d38",
+            "eth_getTransactionCount": "0x4",
+            "eth_getCode": "0x"
+          },
+          "0x9999999999999999999999999999999999999999": {
+            "eth_getBalance": "0x0",
+            "eth_getTransactionCount": "0x0",
+            "eth_getCode": "0x"
+          },
+          "0x0000000000000000000000000000000000001000": {
+            "eth_getBalance": "0x4fbd8605116cd64",
+            "eth_getTransactionCount": "0x0",
+            "eth_getCode": "0x"
+          }
+        },
+        "ownedPids": [
+          37497,
+          37498,
+          37499,
+          37500,
+          37501
+        ]
+      },
+      {
+        "profile": "aligned",
+        "height": 53,
+        "hash": "0x54f4b1889774f32901805553b764f9e245581804f0d91f70e9108125b07790a3",
+        "stateRoot": "0x1fb034c53ff60280765d05b53e549304330a4a173d0df4588aee3795021dc6bb",
+        "headsBefore": [
+          "0x35",
+          "0x35",
+          "0x35",
+          "0x35",
+          "0x35"
+        ],
+        "headsAfter": [
+          "0x35",
+          "0x35",
+          "0x35",
+          "0x35",
+          "0x35"
+        ],
+        "allPeersZero": true,
+        "assets": {
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1": {
+            "eth_getBalance": "0xd3c2128ec84162e27df0",
+            "eth_getTransactionCount": "0x4",
+            "eth_getCode": "0x"
+          },
+          "0x9999999999999999999999999999999999999999": {
+            "eth_getBalance": "0x0",
+            "eth_getTransactionCount": "0x0",
+            "eth_getCode": "0x"
+          },
+          "0x0000000000000000000000000000000000001000": {
+            "eth_getBalance": "0x777de7604386c80",
+            "eth_getTransactionCount": "0x0",
+            "eth_getCode": "0x"
+          }
+        },
+        "ownedPids": [
+          37632,
+          37633,
+          37634,
+          37635,
+          37636
+        ]
+      }
+    ],
+    "ownedProcessesStopped": true
+  },
+  "peerRouting": {
+    "profile": "aligned",
+    "qtsosReaderPeers": [
+      {
+        "best_hash": "0xff5008428731c7387b61811155b45b5fbe79d13a4e75bf47d35efe066520cfd9",
+        "best_number": 48,
+        "client": "besu/v26.2.0/osx-aarch_64/openjdk-java-25",
+        "id": "0x4d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d07662a3eada2d0fe208b6d257ceb0f064284662e857f57b66b54c198bd310ded36d0",
+        "incoming": false
+      }
+    ],
+    "besuReaderPeers": [
+      {
+        "version": "0x5",
+        "name": "QTSOS/v0.5.0",
+        "caps": [
+          "eth/68",
+          "istanbul/100"
+        ],
+        "network": {
+          "localAddress": "127.0.0.1:59962",
+          "remoteAddress": "127.0.0.1:32300",
+          "inbound": false
+        },
+        "port": "0x7e2c",
+        "id": "0x1b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f70beaf8f588b541507fed6a642c5ab42dfdf8120a7f639de5122d47a69a8e8d1",
+        "protocols": {
+          "eth": {
+            "difficulty": "0x24",
+            "head": "0xc6badbf60422fcdf95628a213da2ce4038cc3df89ed550c61c9baa328885c9a6",
+            "version": 68
+          }
+        },
+        "enode": "enode://1b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f70beaf8f588b541507fed6a642c5ab42dfdf8120a7f639de5122d47a69a8e8d1@127.0.0.1:32300"
+      }
+    ],
+    "verifiedExactPeerIdentities": true
+  },
+  "cleanup": {
+    "allOwnedPidsExited": true,
+    "ownedPids": [
+      32502,
+      32503,
+      32504,
+      32505,
+      32506,
+      32765,
+      32851,
+      33001,
+      33149,
+      33279,
+      33280,
+      33829,
+      33830,
+      33831,
+      33832,
+      33833,
+      34102,
+      34225,
+      34389,
+      34538,
+      34670,
+      34671,
+      37497,
+      37498,
+      37499,
+      37500,
+      37501,
+      37632,
+      37633,
+      37634,
+      37635,
+      37636
+    ],
+    "closedPorts": [
+      19300,
+      19301,
+      19302,
+      19303,
+      19304,
+      19305,
+      19306,
+      32300,
+      32301,
+      32302,
+      32303,
+      32304,
+      32305,
+      32306,
+      19400,
+      19401,
+      19402,
+      19405,
+      19406,
+      32400,
+      32401,
+      32405
+    ],
+    "frozenReadersStopped": true
+  },
+  "sources": {
+    "crates/besu-storage/tests/native.rs": "9d344a65dd2be94b3f9706a9af93492e894bfa7b83ccc692d38ac3fe7767e0e6",
+    "crates/besu-storage/src/execution.rs": "1848dc68e9dd93f4a71fd9363ed843e123a7e0a43c7cb62d915ca3f91c1ebe57",
+    "crates/besu-storage/src/lib.rs": "559b5eea73cbcd72dc146638906c0a27267329e3c754492cb2805363e9b9dc88",
+    "crates/besu-storage/src/mpt.rs": "ff61c14c7320a89b468f23a69ac6c789d817aa3e0b0ba76af04261903b1714ed",
+    "crates/chain/tests/import.rs": "d5ca421e496e67224b78f79fed732856c4832c18118c0016c72cace141774e75",
+    "crates/chain/examples/storage-sizes.rs": "e86090c72d4f1f6eb0da105af37c9176afc2114fff781736c6be177ec22d3422",
+    "crates/chain/src/proposal.rs": "bceb58e366adf6f81acb216daac1cf2276be2b18cebe74d02f071640dd391f6b",
+    "crates/chain/src/execution.rs": "76bb3e0b2138f0bfd476950d4ebbf6b27b1f9add5da853b843ab26ce9b64e6cf",
+    "crates/chain/src/lib.rs": "6b03a6fee26ee8bc02118311db985956b4b037503fb1435029192453d77f9acf",
+    "crates/chain/src/store.rs": "90aa82ce53219aaeaa6d08c4d8595036d83c63a95b5dc95d1554ee23a9f4465d",
+    "crates/chain/src/simulation.rs": "3ca83a31872e0c8c5b4ffa7d612473ae7666e225e1079f69e9997b7aa86d1272",
+    "crates/chain/src/state.rs": "343632329395bf42af6d85c8b0f7bc84b8b6e110ff80e122d6a9f4b9f19d5f8f",
+    "crates/chain/src/trie_state.rs": "e424b3339c4d567b4d18a40bed48b2f2f341cf7b5cf3e92a25c7f1b90e5ac6f9",
+    "crates/protocol/tests/qbft.rs": "27a0dce0e87c1a55e6959ab465c17687c48b099b063a61216b7b002065e407b4",
+    "crates/protocol/tests/transactions.rs": "93ea884416d021af59c40e27ae80c20267679e26057cd2ac2673f1ff705e742e",
+    "crates/protocol/src/spec.rs": "2b2c019211d68ac22d682c22543d14fa70b8cd370ad75cef4a4bc249059c3186",
+    "crates/protocol/src/qbft.rs": "863ea8d4132eae29f1c43f3589fb1df18bde843f3ccd9b6bf6905a7610bd8752",
+    "crates/protocol/src/transaction.rs": "7467c51c40592bbde2241a7cfe307f48ac75ffac2892bd1cebac3cd4344f2d73",
+    "crates/protocol/src/lib.rs": "d153c835e0fdbdcc4c7eebbe243bf6ae70c60bbeca374a9694889ed8a60d8a89",
+    "crates/protocol/src/safe_rlp.rs": "20720d7fb4e2524b43f000958a98a962546ded1ada410b38cf5baaacbb0d99d2",
+    "crates/protocol/src/auth.rs": "0c9f3d692c6125dcc5ff34c5e8ba940c16e6f35b3d40c2cfe888726b4378f166",
+    "crates/protocol/src/block.rs": "6fb1875a0961208b5d41b3cf6e2e7adcaef8fb032f7a404abba6b0243d9e8fe7",
+    "crates/node/tests/active_qbft.rs": "6124ecc0590d0a7fa3ed06fbf24d6681d4864242872ef275f18cd8c2bf71c833",
+    "crates/node/tests/runtime.rs": "91f1d183e92d9f4a3fa4a7266efc2520fcb28a1839620a0d61636e45257bb198",
+    "crates/node/tests/large_transport.rs": "8636b39f654f8fc4e2853ffbc51ef71f729482917d7e764772841e250051de2c",
+    "crates/node/tests/diagnostics.rs": "7d219a1c5e666a7ed3c3a0a2f91c7012ed667aa970481c0e3cc6683a3bf0f07c",
+    "crates/node/tests/sync.rs": "2f8c0f5d08bdd903209620d4b078095294c6469a9f2dccd1b75b09ef25bed721",
+    "crates/node/tests/wallet.rs": "7c3c331deec02a7da0db29a3f4734a65cb65db99cfe519bc6e318a6cfdc91167",
+    "crates/node/tests/websocket.rs": "e518a055f9e441f91e5c35aea0370974f1bd27389318b35662f6da41753cc913",
+    "crates/node/tests/pool.rs": "3dc3b46c9182a5d954e3d03697b581a3ed9f1c3445db996b40f04f01be0a8598",
+    "crates/node/tests/signer.rs": "8f2f1f780ec0199355b07187b474895700e26a3a2aee1a7628222a3087a2c90f",
+    "crates/node/tests/replay.rs": "bbab4b7f7bec5e313c954211cf5667d861b44fc978ef5cee18aa29bcdcae2afb",
+    "crates/node/examples/history-fixture.rs": "f5330c355a3a351e3146328d6089dbeb0f0cc031420c63f2d351a7d8c607618d",
+    "crates/node/examples/qbft-fixture.rs": "41cb7167746f7e2ee520c1fea3fdc73b7b4fa5b8363b7527e96b70da43025087",
+    "crates/node/examples/interop-fixture.rs": "4961f7085acb7c3cc0448c230135407f7af5b6d64abf7e2dcca0f1ee56231de4",
+    "crates/node/src/runtime.rs": "006cf2051e3589c5c79100ad08c5e43927cf3e72029e75ac997323b7799791a2",
+    "crates/node/src/diagnostics.rs": "ec997a541e3b0f4ed349e09c8873bf5b36263d098454f0452436c8d75e0839c0",
+    "crates/node/src/lib.rs": "8c99c0c7ffb2b055970824fda0b51a9cee254fe6e1a568328ca1651748245bb8",
+    "crates/node/src/rpc_types.rs": "05330e43bc9d1318704aa3bbd7956a715d662a86dc3aa213fb466de621346a62",
+    "crates/node/src/sync.rs": "32ce3584343747a78ebb6187e7681e178555aae05667cc4f5010baf5a0adaa62",
+    "crates/node/src/server.rs": "f37a8c68b23b787f83e2f72ed2e9bd363c57ef6366ca6997396da03f76669976",
+    "crates/node/src/service.rs": "daa1aaba518a2ed29416474aac3d3e976f4aecd2f21ccba6fbcd18b1dffdf2bd",
+    "crates/node/src/wallet.rs": "64d92b24a436c3e9d1c532bad65c4afed7fab640594c0e0e41441158121a99dd",
+    "crates/node/src/pool.rs": "a317c648807c2716c40cb77ab03f0a8d893d3b023a2df13a762825c7f201c252",
+    "crates/node/src/main.rs": "69a45317175b1ef85ad2d69315a3ffd721257492d703e8dc637343ca506419dd",
+    "crates/node/src/resources.rs": "5cd568a73499ca6a6c2a3297503c4831e5110d120e202292b1049292d474155b",
+    "crates/node/src/archive.rs": "39422bfe03165015b802e60b159bc3c47b23101193f6fdcac5dabac9eb011d19",
+    "crates/node/src/replay.rs": "3ed76fb97c7ac7fe4bc4d0f4acd671c6e798ab7a2f0e25d1cef61a4ebf62c7eb",
+    "crates/node/src/rpc.rs": "641cb0f4d31b2f81771a7ba96c4add308a800e6c7d6da01cd5d9ce170d03de86",
+    "crates/node/src/signer/transport.rs": "2db569352018d732e164abde30f81f4d909ff340a69cf6ec0010928975573fbf",
+    "crates/node/src/signer/store.rs": "716b4e83924a382411329ae54d6faa22c8bb339948ca9d40311e7e15edd95cb3",
+    "crates/node/src/signer/mod.rs": "4f047a706fcd2b8f8b696e6c3f9cd42c1b150ccd9bf251505f6fc6e33d446d2a",
+    "crates/node/src/signer/validation.rs": "4d9238a68d5afc23058f0063865bb4b03ba72a69fc2cd18aba31235a8083cf8b",
+    "crates/node/src/consensus/journal.rs": "9a958ad915dd4f9939b293fe793dd89304dd56dbdea2b21d5879bc7fe06e102e",
+    "crates/node/src/consensus/mod.rs": "356c4073f7333722b68c26fea7b021c0a1f3f3a518c47f58a0ae890aa28593d0",
+    "crates/node/src/consensus/codec.rs": "b998578a72ec190eabf25191e677af66342608c74b12dcfde957a5a64574b3eb",
+    "crates/node/src/consensus/tests.rs": "f847ee94fc6cbf7306e6d55a914c63014e72882e89beda7f9ec1e30cfabbbd8e",
+    "crates/node/src/consensus/engine.rs": "976109a019979bfb4d9cbc9067fd235b10603ecde18a7fcf542b28a6eb9ad34b",
+    "crates/node/src/network/session.rs": "8f793555d7ca45eb14d6b59d8521fdc80d49bd97260651104d90e2c5a105aaea",
+    "crates/node/src/network/mod.rs": "35b6ec98079c9a1d9909cb696247972b2b9c8d65ea5b04972f33a92315aa462f",
+    "crates/node/src/network/wire.rs": "4459e7553f6be89b419b4f4d3eb2d999cc8e478004164f66faaf44d7b69c87aa",
+    "crates/node/src/server/websocket.rs": "1f6216c80b048b130a4e45033c9d8fa6ecf5ddc3dcbe6c2d03c47ab7c0e15c09",
+    "crates/node/src/server/queries.rs": "1b895fca6f173868ecf155516391374f40c79d63cf617f5c5a9c63142ba78bec",
+    "crates/node/src/pool/journal.rs": "c14b1e4992328a05201ba3d20a35169404c06e831d3b8545e6ec81efd8bcf637",
+    "vendor/reth-ecies/src/stream.rs": "e0bd647a2770b8891c2a2a49c71ba2b6a2258d9ec26711b0e3d44903dc232beb",
+    "vendor/reth-ecies/src/util.rs": "fb40258b675ac6f9b430b357251af9a0dc87c713322bc67f3d9ecb8fc9af8534",
+    "vendor/reth-ecies/src/error.rs": "1b2ae0ce4c65a7fc08453ac9fe2777aaff88777561bb8b5ac17554a9dac61437",
+    "vendor/reth-ecies/src/lib.rs": "32d1473d592a73b13b38a87cf4555bee04aca5b696365630ab9d6855b98bfea6",
+    "vendor/reth-ecies/src/algorithm.rs": "0f0494fe9b890115c2414544a0ba70ddaecac42c754a295a0c3dd086f2912dca",
+    "vendor/reth-ecies/src/mac.rs": "55b2a6b097d4aad81e89ac64e0f1e9f9ef4e6b6c8fca9612ba113f05658a111f",
+    "vendor/reth-ecies/src/codec.rs": "c3228b20565256a0cbd9c7953bcee813922a65c5a7c59c9eccf2fe8902e19053",
+    "vendor/reth-ecies/src/static_key.rs": "bcca07f45b5937dbe0631d94d426230b3b10d748d1412059daf851606dad8a5f",
+    "Cargo.lock": "38db9804b2808829bd59add6cfea6a7203fa6699274cfc6f08fe7b53afe3a0b5",
+    "Cargo.toml": "ea9f1a17cbc8609c9d2d8b0de581e8df98bf86e97332edd5bf061882b63eb2c6",
+    "vendor/reth-ecies/PROVENANCE.json": "a625b21ea69b8fae397db8ff9c56315535f3fc7d4b9714ac5aa7a4d1e7586c37"
+  },
+  "harnessSha256": "37cb06349cbdd45b0bb914e561c138691c5332f93717907448291f76a6f63d6d",
+  "frozenVerifierSha256": "1af11156491634d8f54e9d37eb190dd1182ab071b48c2aa5c68f265d8aed1764",
+  "defaults": {
+    "maxTransactionBytes": 8388608,
+    "poolBytes": 67108864,
+    "proposalTargetBytes": 9437184,
+    "p2pMessageBytes": 16711679,
+    "gossipCacheBytes": 67108864,
+    "consensusRetainedBytes": 268435456,
+    "signingStateBytes": 268435456,
+    "p2pProcessingSlotsPerDirection": 4,
+    "readDeadlineSeconds": 30,
+    "writeDeadlineSeconds": 10,
+    "queueDeadlineSeconds": 5,
+    "ethRequestDeadlineSeconds": 60
+  },
+  "previousAttempts": [
+    {
+      "root": "/private/tmp/qtsos-large-validation-20261129-c8y8q59o",
+      "state": "failed",
+      "cause": "Besu default 10 MiB ETH budget rejected a 12584091-byte NewBlock message; reference configuration was not aligned."
+    },
+    {
+      "root": "/private/tmp/qtsos-large-validation-20261129-y2g1fi4j",
+      "state": "failed",
+      "cause": "Both large proposers passed; the single-peer Besu reader did not catch up in the initial 45-second acceptance window. Final profiles set sync-min-peers=1 and wait up to150 seconds."
+    }
+  ],
+  "boundaries": [
+    "Unmodified Besu framing cannot carry the previous 24 MiB offline sample.",
+    "The enlarged profile requires aligned ETH budgets on every participant.",
+    "HTTP response limit remains16 MiB and WebSocket output has its own bounded queue.",
+    "These runs do not validate production history or real-server deployment."
+  ]
+}

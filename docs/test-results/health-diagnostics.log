@@ -1,0 +1,33 @@
+   Compiling secp256k1-sys v0.10.1
+   Compiling ring v0.17.14
+   Compiling lz4-sys v1.11.1+lz4-1.10.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling libz-sys v1.1.33
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling secp256k1 v0.29.100
+   Compiling secp256k1 v0.30.0
+   Compiling revm-precompile v16.2.0
+   Compiling tokio-rustls v0.26.6
+   Compiling revm v19.7.0
+   Compiling librocksdb-sys v0.17.3+10.4.2
+   Compiling hyper-rustls v0.27.10
+   Compiling qtsos-protocol v0.5.0 (/Users/apple/Documents/REVM/crates/protocol)
+   Compiling reqwest v0.12.15
+   Compiling qtsos-rlpx v1.3.12 (/Users/apple/Documents/REVM/vendor/reth-ecies)
+   Compiling rocksdb v0.24.0
+   Compiling qtsos-chain v0.5.0 (/Users/apple/Documents/REVM/crates/chain)
+   Compiling qtsos-node v0.5.0 (/Users/apple/Documents/REVM/crates/node)
+    Finished `release` profile [optimized] target(s) in 4m 37s
+     Running tests/diagnostics.rs (target/release/deps/diagnostics-8f3f989c4922a073)
+
+running 5 tests
+test liveness_and_metrics_remain_available_when_slow_rpc_bodies_exhaust_admission ... ok
+test metrics_track_actual_admission_rejection_and_websocket_resource_release ... ok
+test isolated_observer_is_live_but_does_not_claim_sync_or_validator_readiness ... ok
+test preflight_checks_reference_identity_checkpoint_membership_and_signer_phase ... ok
+test doctor_cli_uses_the_reference_checkpoint_and_exits_nonzero_for_an_ineligible_phase ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+

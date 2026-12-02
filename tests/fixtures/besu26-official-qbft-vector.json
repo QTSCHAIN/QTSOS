@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/besu-eth/besu",
+    "commit": "e5e9ae21fb0655be1770cb69f68961a68f27d254",
+    "path": "consensus/qbft/src/test/java/org/hyperledger/besu/consensus/qbft/QbftExtraDataCodecTest.java",
+    "url": "https://github.com/besu-eth/besu/blob/e5e9ae21fb0655be1770cb69f68961a68f27d254/consensus/qbft/src/test/java/org/hyperledger/besu/consensus/qbft/QbftExtraDataCodecTest.java#L50-L76",
+    "license": "Apache-2.0",
+    "copyright": "Copyright ConsenSys AG.",
+    "source_sha256": "5800c1be55607abc940aa3cf79ecb0e0f8aedc09b9bae77d79d63d34b71b6067",
+    "raw_symbol": "RAW_HEX_ENCODING_STRING",
+    "expected_symbol": "getDecodedExtraDataForRawHexEncodingString",
+    "vanity_helper_path": "consensus/qbft/src/test/java/org/hyperledger/besu/consensus/qbft/QbftExtraDataCodecTestUtils.java",
+    "extraction": "Concatenated the official Java raw-hex string literals unchanged. Expected fields transcribe Java source values; vanity helper assigns byte i+1 for i in 0..31. No project Rust codec or hash function was used."
+  },
+  "raw_extra_data": "0xf8f0a00102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20ea940000000000000000000000000000000000000001940000000000000000000000000000000000000002d794000000000000000000000000000000000000000181ff83fedcbaf886b8410000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000a00b841000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000100",
+  "expected": {
+    "vanity": "0x0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+    "validators": [
+      "0x0000000000000000000000000000000000000001",
+      "0x0000000000000000000000000000000000000002"
+    ],
+    "vote": {
+      "recipient": "0x0000000000000000000000000000000000000001",
+      "authorize": true
+    },
+    "round": 16702650,
+    "seals": [
+      {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "s": "0x000000000000000000000000000000000000000000000000000000000000000a",
+        "recovery_id": 0,
+        "encoded": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000a00"
+      },
+      {
+        "r": "0x000000000000000000000000000000000000000000000000000000000000000a",
+        "s": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "recovery_id": 0,
+        "encoded": "0x000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000100"
+      }
+    ]
+  },
+  "limitations": [
+    "This is an official QBFT extraData codec golden, not a complete block or a quorum-valid certificate.",
+    "The scalar pairs are syntactic signature fixtures, not signatures proved valid for any block.",
+    "No expected onchain block hash or commit digest is claimed. The reviewed BftBlockHashingTest uses IBFT and computes expected values at runtime with Besu helpers.",
+    "Encoded seal bytes expand the r/s/recovery_id literals from the expected Java object to the SECPSignature fixed-width representation; cryptographic expectations were not generated."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "repository": "https://github.com/paradigmxyz/reth",
+  "commit": "6f8e7258f4733279080e4bd8345ce50538a40d6e",
+  "upstream_files": [
+    {
+      "path": "crates/net/ecies/src/lib.rs",
+      "sha256": "c3dbc61313b65f2a93cac21278f91c577686ac78f982cbb8428cbd5e2b893b6e"
+    },
+    {
+      "path": "crates/net/ecies/src/algorithm.rs",
+      "sha256": "398feec388d11f14b2bdcb2116a0dc46535f72f98339318b239cf9fd85a58dae"
+    },
+    {
+      "path": "crates/net/ecies/src/codec.rs",
+      "sha256": "daaa04bebd408c508176bdfdf88a96402fc04edf4aff34ffdc7b17503ea8f643"
+    },
+    {
+      "path": "crates/net/ecies/src/error.rs",
+      "sha256": "5a9f3b1262429e8de502c9eb6216cd1e45ea67072afe9a2b6548101cee5859b2"
+    },
+    {
+      "path": "crates/net/ecies/src/mac.rs",
+      "sha256": "35ad8a9dc06bee9ad4d23503c25c389af014bb398e8477ee5f3be247a8031e7a"
+    },
+    {
+      "path": "crates/net/ecies/src/stream.rs",
+      "sha256": "1dabad8293fb0057c5b67cf962fdc8d2017738c1357d9ca0768c6bc2f4523bfa"
+    },
+    {
+      "path": "crates/net/ecies/src/util.rs",
+      "sha256": "fb40258b675ac6f9b430b357251af9a0dc87c713322bc67f3d9ecb8fc9af8534"
+    }
+  ],
+  "adaptations": [
+    "Standalone manifest with pinned dependency versions",
+    "Use Alloy primitives 0.8.26 compatible byte/hash types",
+    "Replace reth-network-peers key conversion imports with local equivalent helpers",
+    "Remove upstream workspace-only lint/doc attributes and allow deprecated generic-array interfaces; transport algorithms unchanged",
+    "QTSOS StaticKey/StaticSecret adapter delegates static RLPx ECDH to an independent signer; fallible key operations propagate errors; wire encoding, KDF and ephemeral handshake math are preserved",
+    "QTSOS authenticated frame-size admission and outgoing 24-bit length guard; per-stream resource limit API; valid frame encoding and cryptographic algorithms unchanged"
+  ]
+}

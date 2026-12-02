@@ -1,0 +1,195 @@
+{
+  "format": "QTSOS_ACTIVE_QBFT_INTEROP_V1",
+  "chainId": 188868,
+  "topology": "2 QTSOS + 3 Besu validators; late QTSOS and Besu readers",
+  "productionTransactions": 0,
+  "productionVotes": 0,
+  "cases": [
+    {
+      "name": "large-QTSOS-1",
+      "status": "passed",
+      "evidence": {
+        "requestedProducer": "QTSOS",
+        "actualProducer": "QTSOS",
+        "height": 6,
+        "parentWhenQuorumPaused": "0x2bcb5c677c60006ce49f824c81ded6d901d5dc4a3355a087d72f395ccfe2047e",
+        "bytes": 12584086,
+        "gasUsed": 200780136,
+        "hash": "0xa0b5c81f4c076f675d0d7664605eb2cc0720b59bd8baf481965db5599632e11d",
+        "transactions": [
+          "0x7e6562c72e0fd50cfbe47e62ed5f82d94fd0fdc6f823fa10e916e42528901aaf",
+          "0x9c5194dac98b9a4a41578c2d036c1908c709f47e5629e0b3ccf3064beecceea9"
+        ],
+        "proof": {
+          "commitSigners": [
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70"
+          ],
+          "hash": "0xa0b5c81f4c076f675d0d7664605eb2cc0720b59bd8baf481965db5599632e11d",
+          "number": "0x6",
+          "round": 0,
+          "validators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ]
+        },
+        "ingressClient": "QTSOS",
+        "attempt": 1
+      }
+    },
+    {
+      "name": "large-Besu-1",
+      "status": "passed",
+      "evidence": {
+        "requestedProducer": "Besu",
+        "actualProducer": "Besu",
+        "height": 13,
+        "parentWhenQuorumPaused": "0x3623202b8f511f157796829ba5177c77cf58d5ff349fc634eab3532e5e6ffa7a",
+        "bytes": 12584086,
+        "gasUsed": 200780292,
+        "hash": "0x2edb5c9b861956f5b2c2d408129dc46639ba1fb37afd18b8b7dca5e53f4c32ad",
+        "transactions": [
+          "0xcd4210afccc66045a997b57b88339a809e771d7f7dc509b279652e83fb7f6072",
+          "0x0beda8b93ae0bcd298a49f057a2260a41a27f4907c27082cdb10d8e39dbb05c8"
+        ],
+        "proof": {
+          "commitSigners": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517"
+          ],
+          "hash": "0x2edb5c9b861956f5b2c2d408129dc46639ba1fb37afd18b8b7dca5e53f4c32ad",
+          "number": "0xd",
+          "round": 1,
+          "validators": [
+            "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+            "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+            "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+            "0xc48b812bb43401392c037381aca934f4069c0517",
+            "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+          ]
+        },
+        "ingressClient": "Besu",
+        "attempt": 1
+      }
+    },
+    {
+      "name": "seven-node-native-sync-and-differential",
+      "status": "passed",
+      "evidence": {
+        "verifiedFrom": 0,
+        "verifiedThrough": 14,
+        "matchingReceipts": 4,
+        "allSevenNodeDigest": "333d05a6a89631d1b9921f51ed9c95b23afa1a628717ac3c1d16732fa861d9a0",
+        "qtsosReaderOnlyBesuPeer": true,
+        "besuReaderOnlyQtsosPeer": true,
+        "matchingFinalAssetStateAt": 53
+      }
+    }
+  ],
+  "workDirectory": "/private/tmp/qtsos-large-final-20261129-ycko7u1q/aligned-fixtures/mixed-run-1795888117921950000",
+  "state": "passed",
+  "updatedAtUnix": 1795888299,
+  "passed": 3,
+  "failed": 0,
+  "binarySha256": "fd3039ce7337ca049a9dc0ec3182b29df2c1fcb8dd9995d479e9504c08919025",
+  "harnessSha256": "37cb06349cbdd45b0bb914e561c138691c5332f93717907448291f76a6f63d6d",
+  "transactionPayloadMiB": 6,
+  "proposalTargetBytes": 14680064,
+  "besuEthMessageBudgetBytes": 16711679,
+  "besuDefaultEthMessageBudgetBytes": 10485760,
+  "genesisSha256": "dd33633a50b674722746bcbb2afe205a4266f5204d549f1fa4857893cd05f3fd",
+  "ownedPids": [
+    33829,
+    33830,
+    33831,
+    33832,
+    33833,
+    34102,
+    34225,
+    34389,
+    34538,
+    34670,
+    34671
+  ],
+  "largeBlocks": [
+    {
+      "requestedProducer": "QTSOS",
+      "actualProducer": "QTSOS",
+      "height": 6,
+      "parentWhenQuorumPaused": "0x2bcb5c677c60006ce49f824c81ded6d901d5dc4a3355a087d72f395ccfe2047e",
+      "bytes": 12584086,
+      "gasUsed": 200780136,
+      "hash": "0xa0b5c81f4c076f675d0d7664605eb2cc0720b59bd8baf481965db5599632e11d",
+      "transactions": [
+        "0x7e6562c72e0fd50cfbe47e62ed5f82d94fd0fdc6f823fa10e916e42528901aaf",
+        "0x9c5194dac98b9a4a41578c2d036c1908c709f47e5629e0b3ccf3064beecceea9"
+      ],
+      "proof": {
+        "commitSigners": [
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70"
+        ],
+        "hash": "0xa0b5c81f4c076f675d0d7664605eb2cc0720b59bd8baf481965db5599632e11d",
+        "number": "0x6",
+        "round": 0,
+        "validators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ]
+      },
+      "ingressClient": "QTSOS",
+      "attempt": 1
+    },
+    {
+      "requestedProducer": "Besu",
+      "actualProducer": "Besu",
+      "height": 13,
+      "parentWhenQuorumPaused": "0x3623202b8f511f157796829ba5177c77cf58d5ff349fc634eab3532e5e6ffa7a",
+      "bytes": 12584086,
+      "gasUsed": 200780292,
+      "hash": "0x2edb5c9b861956f5b2c2d408129dc46639ba1fb37afd18b8b7dca5e53f4c32ad",
+      "transactions": [
+        "0xcd4210afccc66045a997b57b88339a809e771d7f7dc509b279652e83fb7f6072",
+        "0x0beda8b93ae0bcd298a49f057a2260a41a27f4907c27082cdb10d8e39dbb05c8"
+      ],
+      "proof": {
+        "commitSigners": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517"
+        ],
+        "hash": "0x2edb5c9b861956f5b2c2d408129dc46639ba1fb37afd18b8b7dca5e53f4c32ad",
+        "number": "0xd",
+        "round": 1,
+        "validators": [
+          "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+          "0x3325a78425f17a7e487eb5666b2bfd93abb06c70",
+          "0x5050a4f4b3f9338c3472dcc01a87c76a144b3c9c",
+          "0xc48b812bb43401392c037381aca934f4069c0517",
+          "0xd09ad14080d4b257a819a4f579b8485be88f086c"
+        ]
+      },
+      "ingressClient": "Besu",
+      "attempt": 1
+    }
+  ],
+  "metrics": {
+    "0": "# HELP qtsos_p2p_gossip_cache_bytes Bounded P2P resource usage.\n# TYPE qtsos_p2p_gossip_cache_bytes gauge\nqtsos_p2p_gossip_cache_bytes 37853403\n# HELP qtsos_p2p_inbound_slots_available Bounded P2P resource usage.\n# TYPE qtsos_p2p_inbound_slots_available gauge\nqtsos_p2p_inbound_slots_available 4\n# HELP qtsos_p2p_outbound_slots_available Bounded P2P resource usage.\n# TYPE qtsos_p2p_outbound_slots_available gauge\nqtsos_p2p_outbound_slots_available 4\n# HELP qtsos_build_info Client build version.\n# TYPE qtsos_build_info gauge\nqtsos_build_info{client=\"QTSOS\",version=\"0.5.0\"} 1\n# HELP qtsos_rpc_slots_in_use Shared RPC permits held by HTTP admission or WebSocket work.\n# TYPE qtsos_rpc_slots_in_use gauge\nqtsos_rpc_slots_in_use 0\n# HELP qtsos_runtime_failure A fatal node service failure was observed.\n# TYPE qtsos_runtime_failure gauge\nqtsos_runtime_failure 0\n# HELP qtsos_uptime_seconds Process uptime in seconds.\n# TYPE qtsos_uptime_seconds gauge\nqtsos_uptime_seconds 180.941610542\n# HELP qtsos_live Process accepts requests and is not stopping.\n# TYPE qtsos_live gauge\nqtsos_live 1\n# HELP qtsos_health_assessment_complete Readiness snapshot obtained the chain state without waiting.\n# TYPE qtsos_health_assessment_complete gauge\nqtsos_health_assessment_complete 1\n# HELP qtsos_rpc_ready Current readiness assessment.\n# TYPE qtsos_rpc_ready gauge\nqtsos_rpc_ready 1\n# HELP qtsos_sync_ready Current readiness assessment.\n# TYPE qtsos_sync_ready gauge\nqtsos_sync_ready 1\n# HELP qtsos_validator_ready Current readiness assessment.\n# TYPE qtsos_validator_ready gauge\nqtsos_validator_ready 0\n# HELP qtsos_head_number Latest observed node state.\n# TYPE qtsos_head_number gauge\nqtsos_head_number 53\n# HELP qtsos_head_age_seconds Latest observed node state.\n# TYPE qtsos_head_age_seconds gauge\nqtsos_head_age_seconds 3\n# HELP qtsos_peers Latest observed node state.\n# TYPE qtsos_peers gauge\nqtsos_peers 3\n# HELP qtsos_connected_validators Latest observed node state.\n# TYPE qtsos_connected_validators gauge\nqtsos_connected_validators 3\n# HELP qtsos_consensus_quorum Latest observed node state.\n# TYPE qtsos_consensus_quorum gauge\nqtsos_consensus_quorum 4\n# HELP qtsos_pool_pending Current transaction pool state.\n# TYPE qtsos_pool_pending gauge\nqtsos_pool_pending 0\n# HELP qtsos_pool_queued Current transaction pool state.\n# TYPE qtsos_pool_queued gauge\nqtsos_pool_queued 0\n# HELP qtsos_pool_bytes Current transaction pool state.\n# TYPE qtsos_pool_bytes gauge\nqtsos_pool_bytes 0\n# HELP qtsos_consensus_round Consensus process state.\n# TYPE qtsos_consensus_round gauge\nqtsos_consensus_round 0\n# HELP qtsos_proposed_blocks_total Consensus process state.\n# TYPE qtsos_proposed_blocks_total counter\nqtsos_proposed_blocks_total 11\n# HELP qtsos_consensus_committed_blocks_total Consensus process state.\n# TYPE qtsos_consensus_committed_blocks_total counter\nqtsos_consensus_committed_blocks_total 52\n# HELP qtsos_round_changes_total Consensus process state.\n# TYPE qtsos_round_changes_total counter\nqtsos_round_changes_total 1\n# HELP qtsos_active_blocking_jobs Tracked node work including RPC and execution.\n# TYPE qtsos_active_blocking_jobs gauge\nqtsos_active_blocking_jobs 1\n# HELP qtsos_imported_blocks_total Process-local event count.\n# TYPE qtsos_imported_blocks_total counter\nqtsos_imported_blocks_total 53\n# HELP qtsos_admitted_transactions_total Process-local event count.\n# TYPE qtsos_admitted_transactions_total counter\nqtsos_admitted_transactions_total 4\n# HELP qtsos_http_rejected_total Process-local event count.\n# TYPE qtsos_http_rejected_total counter\nqtsos_http_rejected_total 0\n# HELP qtsos_p2p_read_timeouts_total Process-local event count.\n# TYPE qtsos_p2p_read_timeouts_total counter\nqtsos_p2p_read_timeouts_total 0\n# HELP qtsos_p2p_write_timeouts_total Process-local event count.\n# TYPE qtsos_p2p_write_timeouts_total counter\nqtsos_p2p_write_timeouts_total 0\n# HELP qtsos_p2p_queue_drops_total Process-local event count.\n# TYPE qtsos_p2p_queue_drops_total counter\nqtsos_p2p_queue_drops_total 0\n# HELP qtsos_p2p_oversize_total Process-local event count.\n# TYPE qtsos_p2p_oversize_total counter\nqtsos_p2p_oversize_total 0\n# HELP qtsos_p2p_rate_limited_total Process-local event count.\n# TYPE qtsos_p2p_rate_limited_total counter\nqtsos_p2p_rate_limited_total 1\n# HELP qtsos_ws_errors_total Process-local event count.\n# TYPE qtsos_ws_errors_total counter\nqtsos_ws_errors_total 0\n# HELP qtsos_ws_rejected_total Process-local event count.\n# TYPE qtsos_ws_rejected_total counter\nqtsos_ws_rejected_total 0\n# HELP qtsos_ws_connections Currently allocated WebSocket resources.\n# TYPE qtsos_ws_connections gauge\nqtsos_ws_connections 0\n# HELP qtsos_ws_connections_total Allocated WebSocket resources since process start.\n# TYPE qtsos_ws_connections_total counter\nqtsos_ws_connections_total 0\n# HELP qtsos_ws_subscriptions Currently allocated WebSocket resources.\n# TYPE qtsos_ws_subscriptions gauge\nqtsos_ws_subscriptions 0\n# HELP qtsos_ws_subscriptions_total Allocated WebSocket resources since process start.\n# TYPE qtsos_ws_subscriptions_total counter\nqtsos_ws_subscriptions_total 0\n# HELP qtsos_rpc_requests_total JSON-RPC requests processed.\n# TYPE qtsos_rpc_requests_total counter\nqtsos_rpc_requests_total 729\n# HELP qtsos_rpc_requests_failures_total Failed operations.\n# TYPE qtsos_rpc_requests_failures_total counter\nqtsos_rpc_requests_failures_total 0\n# HELP qtsos_rpc_requests_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_rpc_requests_duration_seconds histogram\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.001\"} 678\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.01\"} 698\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.1\"} 724\nqtsos_rpc_requests_duration_seconds_bucket{le=\"1\"} 729\nqtsos_rpc_requests_duration_seconds_bucket{le=\"5\"} 729\nqtsos_rpc_requests_duration_seconds_bucket{le=\"+Inf\"} 729\nqtsos_rpc_requests_duration_seconds_sum 2.391605181\nqtsos_rpc_requests_duration_seconds_count 729\n# HELP qtsos_block_import_attempts_total Block validation, execution and commit attempts, including duplicates.\n# TYPE qtsos_block_import_attempts_total counter\nqtsos_block_import_attempts_total 208\n# HELP qtsos_block_import_attempts_failures_total Failed operations.\n# TYPE qtsos_block_import_attempts_failures_total counter\nqtsos_block_import_attempts_failures_total 0\n# HELP qtsos_block_import_attempts_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_block_import_attempts_duration_seconds histogram\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.001\"} 200\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.01\"} 202\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.1\"} 206\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"1\"} 208\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"5\"} 208\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"+Inf\"} 208\nqtsos_block_import_attempts_duration_seconds_sum 0.65960467\nqtsos_block_import_attempts_duration_seconds_count 208\n# HELP qtsos_transaction_submissions_total Transaction admission attempts, including duplicates.\n# TYPE qtsos_transaction_submissions_total counter\nqtsos_transaction_submissions_total 5\n# HELP qtsos_transaction_submissions_failures_total Failed operations.\n# TYPE qtsos_transaction_submissions_failures_total counter\nqtsos_transaction_submissions_failures_total 0\n# HELP qtsos_transaction_submissions_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_transaction_submissions_duration_seconds histogram\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.001\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.01\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.1\"} 5\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"1\"} 5\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"5\"} 5\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"+Inf\"} 5\nqtsos_transaction_submissions_duration_seconds_sum 0.16930925\nqtsos_transaction_submissions_duration_seconds_count 5\n",
+    "1": "# HELP qtsos_p2p_gossip_cache_bytes Bounded P2P resource usage.\n# TYPE qtsos_p2p_gossip_cache_bytes gauge\nqtsos_p2p_gossip_cache_bytes 37853298\n# HELP qtsos_p2p_inbound_slots_available Bounded P2P resource usage.\n# TYPE qtsos_p2p_inbound_slots_available gauge\nqtsos_p2p_inbound_slots_available 4\n# HELP qtsos_p2p_outbound_slots_available Bounded P2P resource usage.\n# TYPE qtsos_p2p_outbound_slots_available gauge\nqtsos_p2p_outbound_slots_available 4\n# HELP qtsos_build_info Client build version.\n# TYPE qtsos_build_info gauge\nqtsos_build_info{client=\"QTSOS\",version=\"0.5.0\"} 1\n# HELP qtsos_rpc_slots_in_use Shared RPC permits held by HTTP admission or WebSocket work.\n# TYPE qtsos_rpc_slots_in_use gauge\nqtsos_rpc_slots_in_use 0\n# HELP qtsos_runtime_failure A fatal node service failure was observed.\n# TYPE qtsos_runtime_failure gauge\nqtsos_runtime_failure 0\n# HELP qtsos_uptime_seconds Process uptime in seconds.\n# TYPE qtsos_uptime_seconds gauge\nqtsos_uptime_seconds 180.929549667\n# HELP qtsos_live Process accepts requests and is not stopping.\n# TYPE qtsos_live gauge\nqtsos_live 1\n# HELP qtsos_health_assessment_complete Readiness snapshot obtained the chain state without waiting.\n# TYPE qtsos_health_assessment_complete gauge\nqtsos_health_assessment_complete 1\n# HELP qtsos_rpc_ready Current readiness assessment.\n# TYPE qtsos_rpc_ready gauge\nqtsos_rpc_ready 1\n# HELP qtsos_sync_ready Current readiness assessment.\n# TYPE qtsos_sync_ready gauge\nqtsos_sync_ready 1\n# HELP qtsos_validator_ready Current readiness assessment.\n# TYPE qtsos_validator_ready gauge\nqtsos_validator_ready 0\n# HELP qtsos_head_number Latest observed node state.\n# TYPE qtsos_head_number gauge\nqtsos_head_number 53\n# HELP qtsos_head_age_seconds Latest observed node state.\n# TYPE qtsos_head_age_seconds gauge\nqtsos_head_age_seconds 3\n# HELP qtsos_peers Latest observed node state.\n# TYPE qtsos_peers gauge\nqtsos_peers 2\n# HELP qtsos_connected_validators Latest observed node state.\n# TYPE qtsos_connected_validators gauge\nqtsos_connected_validators 3\n# HELP qtsos_consensus_quorum Latest observed node state.\n# TYPE qtsos_consensus_quorum gauge\nqtsos_consensus_quorum 4\n# HELP qtsos_pool_pending Current transaction pool state.\n# TYPE qtsos_pool_pending gauge\nqtsos_pool_pending 0\n# HELP qtsos_pool_queued Current transaction pool state.\n# TYPE qtsos_pool_queued gauge\nqtsos_pool_queued 0\n# HELP qtsos_pool_bytes Current transaction pool state.\n# TYPE qtsos_pool_bytes gauge\nqtsos_pool_bytes 0\n# HELP qtsos_consensus_round Consensus process state.\n# TYPE qtsos_consensus_round gauge\nqtsos_consensus_round 0\n# HELP qtsos_proposed_blocks_total Consensus process state.\n# TYPE qtsos_proposed_blocks_total counter\nqtsos_proposed_blocks_total 11\n# HELP qtsos_consensus_committed_blocks_total Consensus process state.\n# TYPE qtsos_consensus_committed_blocks_total counter\nqtsos_consensus_committed_blocks_total 52\n# HELP qtsos_round_changes_total Consensus process state.\n# TYPE qtsos_round_changes_total counter\nqtsos_round_changes_total 1\n# HELP qtsos_active_blocking_jobs Tracked node work including RPC and execution.\n# TYPE qtsos_active_blocking_jobs gauge\nqtsos_active_blocking_jobs 1\n# HELP qtsos_imported_blocks_total Process-local event count.\n# TYPE qtsos_imported_blocks_total counter\nqtsos_imported_blocks_total 53\n# HELP qtsos_admitted_transactions_total Process-local event count.\n# TYPE qtsos_admitted_transactions_total counter\nqtsos_admitted_transactions_total 4\n# HELP qtsos_http_rejected_total Process-local event count.\n# TYPE qtsos_http_rejected_total counter\nqtsos_http_rejected_total 0\n# HELP qtsos_p2p_read_timeouts_total Process-local event count.\n# TYPE qtsos_p2p_read_timeouts_total counter\nqtsos_p2p_read_timeouts_total 0\n# HELP qtsos_p2p_write_timeouts_total Process-local event count.\n# TYPE qtsos_p2p_write_timeouts_total counter\nqtsos_p2p_write_timeouts_total 0\n# HELP qtsos_p2p_queue_drops_total Process-local event count.\n# TYPE qtsos_p2p_queue_drops_total counter\nqtsos_p2p_queue_drops_total 0\n# HELP qtsos_p2p_oversize_total Process-local event count.\n# TYPE qtsos_p2p_oversize_total counter\nqtsos_p2p_oversize_total 0\n# HELP qtsos_p2p_rate_limited_total Process-local event count.\n# TYPE qtsos_p2p_rate_limited_total counter\nqtsos_p2p_rate_limited_total 0\n# HELP qtsos_ws_errors_total Process-local event count.\n# TYPE qtsos_ws_errors_total counter\nqtsos_ws_errors_total 0\n# HELP qtsos_ws_rejected_total Process-local event count.\n# TYPE qtsos_ws_rejected_total counter\nqtsos_ws_rejected_total 0\n# HELP qtsos_ws_connections Currently allocated WebSocket resources.\n# TYPE qtsos_ws_connections gauge\nqtsos_ws_connections 0\n# HELP qtsos_ws_connections_total Allocated WebSocket resources since process start.\n# TYPE qtsos_ws_connections_total counter\nqtsos_ws_connections_total 0\n# HELP qtsos_ws_subscriptions Currently allocated WebSocket resources.\n# TYPE qtsos_ws_subscriptions gauge\nqtsos_ws_subscriptions 0\n# HELP qtsos_ws_subscriptions_total Allocated WebSocket resources since process start.\n# TYPE qtsos_ws_subscriptions_total counter\nqtsos_ws_subscriptions_total 0\n# HELP qtsos_rpc_requests_total JSON-RPC requests processed.\n# TYPE qtsos_rpc_requests_total counter\nqtsos_rpc_requests_total 478\n# HELP qtsos_rpc_requests_failures_total Failed operations.\n# TYPE qtsos_rpc_requests_failures_total counter\nqtsos_rpc_requests_failures_total 0\n# HELP qtsos_rpc_requests_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_rpc_requests_duration_seconds histogram\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.001\"} 464\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.01\"} 469\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.1\"} 478\nqtsos_rpc_requests_duration_seconds_bucket{le=\"1\"} 478\nqtsos_rpc_requests_duration_seconds_bucket{le=\"5\"} 478\nqtsos_rpc_requests_duration_seconds_bucket{le=\"+Inf\"} 478\nqtsos_rpc_requests_duration_seconds_sum 0.414508255\nqtsos_rpc_requests_duration_seconds_count 478\n# HELP qtsos_block_import_attempts_total Block validation, execution and commit attempts, including duplicates.\n# TYPE qtsos_block_import_attempts_total counter\nqtsos_block_import_attempts_total 207\n# HELP qtsos_block_import_attempts_failures_total Failed operations.\n# TYPE qtsos_block_import_attempts_failures_total counter\nqtsos_block_import_attempts_failures_total 0\n# HELP qtsos_block_import_attempts_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_block_import_attempts_duration_seconds histogram\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.001\"} 200\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.01\"} 201\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.1\"} 204\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"1\"} 207\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"5\"} 207\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"+Inf\"} 207\nqtsos_block_import_attempts_duration_seconds_sum 0.647235884\nqtsos_block_import_attempts_duration_seconds_count 207\n# HELP qtsos_transaction_submissions_total Transaction admission attempts, including duplicates.\n# TYPE qtsos_transaction_submissions_total counter\nqtsos_transaction_submissions_total 6\n# HELP qtsos_transaction_submissions_failures_total Failed operations.\n# TYPE qtsos_transaction_submissions_failures_total counter\nqtsos_transaction_submissions_failures_total 0\n# HELP qtsos_transaction_submissions_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_transaction_submissions_duration_seconds histogram\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.001\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.01\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.1\"} 6\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"1\"} 6\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"5\"} 6\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"+Inf\"} 6\nqtsos_transaction_submissions_duration_seconds_sum 0.244517624\nqtsos_transaction_submissions_duration_seconds_count 6\n",
+    "5": "# HELP qtsos_p2p_gossip_cache_bytes Bounded P2P resource usage.\n# TYPE qtsos_p2p_gossip_cache_bytes gauge\nqtsos_p2p_gossip_cache_bytes 0\n# HELP qtsos_p2p_inbound_slots_available Bounded P2P resource usage.\n# TYPE qtsos_p2p_inbound_slots_available gauge\nqtsos_p2p_inbound_slots_available 4\n# HELP qtsos_p2p_outbound_slots_available Bounded P2P resource usage.\n# TYPE qtsos_p2p_outbound_slots_available gauge\nqtsos_p2p_outbound_slots_available 4\n# HELP qtsos_build_info Client build version.\n# TYPE qtsos_build_info gauge\nqtsos_build_info{client=\"QTSOS\",version=\"0.5.0\"} 1\n# HELP qtsos_rpc_slots_in_use Shared RPC permits held by HTTP admission or WebSocket work.\n# TYPE qtsos_rpc_slots_in_use gauge\nqtsos_rpc_slots_in_use 0\n# HELP qtsos_runtime_failure A fatal node service failure was observed.\n# TYPE qtsos_runtime_failure gauge\nqtsos_runtime_failure 0\n# HELP qtsos_uptime_seconds Process uptime in seconds.\n# TYPE qtsos_uptime_seconds gauge\nqtsos_uptime_seconds 119.375930542\n# HELP qtsos_live Process accepts requests and is not stopping.\n# TYPE qtsos_live gauge\nqtsos_live 1\n# HELP qtsos_health_assessment_complete Readiness snapshot obtained the chain state without waiting.\n# TYPE qtsos_health_assessment_complete gauge\nqtsos_health_assessment_complete 1\n# HELP qtsos_rpc_ready Current readiness assessment.\n# TYPE qtsos_rpc_ready gauge\nqtsos_rpc_ready 1\n# HELP qtsos_sync_ready Current readiness assessment.\n# TYPE qtsos_sync_ready gauge\nqtsos_sync_ready 1\n# HELP qtsos_validator_ready Current readiness assessment.\n# TYPE qtsos_validator_ready gauge\nqtsos_validator_ready 0\n# HELP qtsos_head_number Latest observed node state.\n# TYPE qtsos_head_number gauge\nqtsos_head_number 53\n# HELP qtsos_head_age_seconds Latest observed node state.\n# TYPE qtsos_head_age_seconds gauge\nqtsos_head_age_seconds 3\n# HELP qtsos_peers Latest observed node state.\n# TYPE qtsos_peers gauge\nqtsos_peers 1\n# HELP qtsos_connected_validators Latest observed node state.\n# TYPE qtsos_connected_validators gauge\nqtsos_connected_validators 1\n# HELP qtsos_consensus_quorum Latest observed node state.\n# TYPE qtsos_consensus_quorum gauge\nqtsos_consensus_quorum 4\n# HELP qtsos_pool_pending Current transaction pool state.\n# TYPE qtsos_pool_pending gauge\nqtsos_pool_pending 0\n# HELP qtsos_pool_queued Current transaction pool state.\n# TYPE qtsos_pool_queued gauge\nqtsos_pool_queued 0\n# HELP qtsos_pool_bytes Current transaction pool state.\n# TYPE qtsos_pool_bytes gauge\nqtsos_pool_bytes 0\n# HELP qtsos_active_blocking_jobs Tracked node work including RPC and execution.\n# TYPE qtsos_active_blocking_jobs gauge\nqtsos_active_blocking_jobs 1\n# HELP qtsos_imported_blocks_total Process-local event count.\n# TYPE qtsos_imported_blocks_total counter\nqtsos_imported_blocks_total 53\n# HELP qtsos_admitted_transactions_total Process-local event count.\n# TYPE qtsos_admitted_transactions_total counter\nqtsos_admitted_transactions_total 0\n# HELP qtsos_http_rejected_total Process-local event count.\n# TYPE qtsos_http_rejected_total counter\nqtsos_http_rejected_total 0\n# HELP qtsos_p2p_read_timeouts_total Process-local event count.\n# TYPE qtsos_p2p_read_timeouts_total counter\nqtsos_p2p_read_timeouts_total 0\n# HELP qtsos_p2p_write_timeouts_total Process-local event count.\n# TYPE qtsos_p2p_write_timeouts_total counter\nqtsos_p2p_write_timeouts_total 0\n# HELP qtsos_p2p_queue_drops_total Process-local event count.\n# TYPE qtsos_p2p_queue_drops_total counter\nqtsos_p2p_queue_drops_total 0\n# HELP qtsos_p2p_oversize_total Process-local event count.\n# TYPE qtsos_p2p_oversize_total counter\nqtsos_p2p_oversize_total 0\n# HELP qtsos_p2p_rate_limited_total Process-local event count.\n# TYPE qtsos_p2p_rate_limited_total counter\nqtsos_p2p_rate_limited_total 0\n# HELP qtsos_ws_errors_total Process-local event count.\n# TYPE qtsos_ws_errors_total counter\nqtsos_ws_errors_total 0\n# HELP qtsos_ws_rejected_total Process-local event count.\n# TYPE qtsos_ws_rejected_total counter\nqtsos_ws_rejected_total 0\n# HELP qtsos_ws_connections Currently allocated WebSocket resources.\n# TYPE qtsos_ws_connections gauge\nqtsos_ws_connections 0\n# HELP qtsos_ws_connections_total Allocated WebSocket resources since process start.\n# TYPE qtsos_ws_connections_total counter\nqtsos_ws_connections_total 0\n# HELP qtsos_ws_subscriptions Currently allocated WebSocket resources.\n# TYPE qtsos_ws_subscriptions gauge\nqtsos_ws_subscriptions 0\n# HELP qtsos_ws_subscriptions_total Allocated WebSocket resources since process start.\n# TYPE qtsos_ws_subscriptions_total counter\nqtsos_ws_subscriptions_total 0\n# HELP qtsos_rpc_requests_total JSON-RPC requests processed.\n# TYPE qtsos_rpc_requests_total counter\nqtsos_rpc_requests_total 395\n# HELP qtsos_rpc_requests_failures_total Failed operations.\n# TYPE qtsos_rpc_requests_failures_total counter\nqtsos_rpc_requests_failures_total 0\n# HELP qtsos_rpc_requests_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_rpc_requests_duration_seconds histogram\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.001\"} 389\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.01\"} 389\nqtsos_rpc_requests_duration_seconds_bucket{le=\"0.1\"} 395\nqtsos_rpc_requests_duration_seconds_bucket{le=\"1\"} 395\nqtsos_rpc_requests_duration_seconds_bucket{le=\"5\"} 395\nqtsos_rpc_requests_duration_seconds_bucket{le=\"+Inf\"} 395\nqtsos_rpc_requests_duration_seconds_sum 0.286502703\nqtsos_rpc_requests_duration_seconds_count 395\n# HELP qtsos_block_import_attempts_total Block validation, execution and commit attempts, including duplicates.\n# TYPE qtsos_block_import_attempts_total counter\nqtsos_block_import_attempts_total 53\n# HELP qtsos_block_import_attempts_failures_total Failed operations.\n# TYPE qtsos_block_import_attempts_failures_total counter\nqtsos_block_import_attempts_failures_total 0\n# HELP qtsos_block_import_attempts_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_block_import_attempts_duration_seconds histogram\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.001\"} 48\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.01\"} 51\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"0.1\"} 51\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"1\"} 53\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"5\"} 53\nqtsos_block_import_attempts_duration_seconds_bucket{le=\"+Inf\"} 53\nqtsos_block_import_attempts_duration_seconds_sum 0.30096842\nqtsos_block_import_attempts_duration_seconds_count 53\n# HELP qtsos_transaction_submissions_total Transaction admission attempts, including duplicates.\n# TYPE qtsos_transaction_submissions_total counter\nqtsos_transaction_submissions_total 0\n# HELP qtsos_transaction_submissions_failures_total Failed operations.\n# TYPE qtsos_transaction_submissions_failures_total counter\nqtsos_transaction_submissions_failures_total 0\n# HELP qtsos_transaction_submissions_duration_seconds Completed operation latency in seconds.\n# TYPE qtsos_transaction_submissions_duration_seconds histogram\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.001\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.01\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"0.1\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"1\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"5\"} 0\nqtsos_transaction_submissions_duration_seconds_bucket{le=\"+Inf\"} 0\nqtsos_transaction_submissions_duration_seconds_sum 0\nqtsos_transaction_submissions_duration_seconds_count 0\n"
+  },
+  "ownedProcessesStopped": true
+}

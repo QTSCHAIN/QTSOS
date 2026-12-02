@@ -1,0 +1,22 @@
+[package]
+name = "qtsos-protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+alloy-primitives.workspace = true
+hex.workspace = true
+k256.workspace = true
+secp256k1.workspace = true
+rlp.workspace = true
+ruint.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+triehash.workspace = true
+keccak-hasher.workspace = true
+
+[lints]
+workspace = true

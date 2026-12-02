@@ -1,0 +1,25 @@
+[package]
+name = "besu-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+qtsos-protocol = { path = "../protocol" }
+alloy-primitives.workspace = true
+hex.workspace = true
+revm.workspace = true
+rlp.workspace = true
+rocksdb.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+k256.workspace = true
+
+[lints]
+workspace = true
