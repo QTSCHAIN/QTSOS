@@ -18,7 +18,7 @@ cd QTSOS
 git status --short
 ```
 
-Rust 工具链和原生依赖的准备见 [README](../README.md#构建与检查)。从仓库构建客户端：
+Rust 工具链和原生依赖的准备见 [README](../README.md#requirements)。从仓库构建客户端：
 
 ```sh
 cargo build -p qtsos-node --release --locked
