@@ -42,7 +42,7 @@
 
 ## 命令示例
 
-以下路径仅作本地测试示例，genesis和公开测试keystore由`qbft-fixture`生成。初始化拒绝覆盖既有权威，输出文件也不覆盖已有文件。
+以下路径仅作本地测试示例，genesis和公开测试keystore由`shieldbft-fixture`生成。初始化拒绝覆盖既有权威，输出文件也不覆盖已有文件。
 
 ```sh
 ./target/release/qtsos signer init \

@@ -18,7 +18,7 @@ import time
 import urllib.request
 import urllib.error
 
-from active_qbft import Test
+from active_shieldbft import Test
 
 
 class Takeover(Test):

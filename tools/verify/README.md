@@ -44,11 +44,11 @@ python3 tools/verify/differential.py \
 
 ## 本轮证据
 
-- [修剪后0–3490差分](../../docs/test-results/besu-26.2.0-storage-pruned-v04.json)：真实Besu重放、修剪、重启及完整区间RPC差分。
+- [修剪后0–3490差分](../../docs/test-results/storage-pruned-v04.json)：真实Besu重放、修剪、重启及完整区间RPC差分。
 - [现网前829410块修剪/审计](../../docs/test-results/chain-88868-state-pruning-v04.json)：完整当前状态根和历史证书/收据复核通过；是前缀验证，不是全历史完成报告。
 
 
-- [测试链0–1109差分](../../docs/test-results/besu-26.2.0-storage-v04.json)：四笔legacy/type-1/type-2收据一致，另外检查合约账户状态；这是隔离链188868。
+- [测试链0–1109差分](../../docs/test-results/storage-v04.json)：四笔legacy/type-1/type-2收据一致，另外检查合约账户状态；这是隔离链188868。
 - [相同高度启动对照](../../docs/test-results/storage-startup-v04.json)：两个debug版本、同一5463块和状态，单次本机测量；记录了正常启动信任模型的变化，不是TPS或公网上线指标。
 - 现网运行进度位于本机 `.local/qtsos-history-sync.json`，尚未完成时不能称为全历史验收。
 

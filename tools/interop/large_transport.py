@@ -9,7 +9,7 @@ import random
 import subprocess
 import time
 import urllib.request
-from active_qbft import Test
+from active_shieldbft import Test
 
 
 def sha(path):

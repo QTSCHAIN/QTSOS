@@ -90,7 +90,7 @@ impl Header {
         if self.number == 0 {
             return Ok(keccak256(&self.raw));
         }
-        let mut extra = crate::qbft::ExtraData::decode(&self.extra_data)?;
+        let mut extra = crate::shieldbft::ExtraData::decode(&self.extra_data)?;
         extra.seals.clear();
         extra.round = 0;
         Ok(keccak256(self.with_extra(&extra.encode())))
@@ -99,7 +99,7 @@ impl Header {
         if self.number == 0 {
             return Ok(keccak256(&self.raw));
         }
-        let mut extra = crate::qbft::ExtraData::decode(&self.extra_data)?;
+        let mut extra = crate::shieldbft::ExtraData::decode(&self.extra_data)?;
         extra.seals.clear();
         Ok(keccak256(self.with_extra(&extra.encode())))
     }

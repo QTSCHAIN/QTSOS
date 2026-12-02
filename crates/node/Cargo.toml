@@ -11,12 +11,14 @@ path = "src/main.rs"
 
 [features]
 default = []
-besu-import = ["dep:besu-storage"]
+storage-import = ["dep:qtsos-storage-import"]
+# Legacy build flag; enables the same optional importer.
+besu-import = ["storage-import"]
 
 [dependencies]
 qtsos-protocol = { path = "../protocol" }
 qtsos-chain = { path = "../chain" }
-besu-storage = { path = "../besu-storage", optional = true }
+qtsos-storage-import = { path = "../storage-import", optional = true }
 alloy-primitives.workspace = true
 clap.workspace = true
 hex.workspace = true

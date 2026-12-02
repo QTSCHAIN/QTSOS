@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the display-name upgrade using public keys and loopback-only nodes."""
+"""Verify compatible client upgrades using public keys and loopback-only nodes."""
 import argparse
 import hashlib
 import json
@@ -127,7 +127,7 @@ class Check:
         previous, current = self.args.previous, self.args.current
         old_caps = self.cli(previous, "capabilities")
         new_caps = self.cli(current, "capabilities")
-        assert old_caps["consensus"] == "QBFT"
+        assert old_caps["consensus"] in {"QBFT", "ShieldBFT"}
         assert new_caps["consensus"] == "ShieldBFT"
         assert new_caps["storage"]["bonsai_import_tools"] is False
         assert not new_caps["post_quantum_implemented"]

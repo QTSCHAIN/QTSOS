@@ -5,7 +5,7 @@ use super::{
 use crate::{error, pool::TransactionPool, wallet, Result};
 use qtsos_chain::{replace_round, Chain};
 use qtsos_protocol::{
-    qbft::{ExtraData, Vote},
+    shieldbft::{ExtraData, Vote},
     Address, Block, Header, B256,
 };
 use secp256k1::SecretKey;

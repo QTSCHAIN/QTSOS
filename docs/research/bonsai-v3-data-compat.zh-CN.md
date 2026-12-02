@@ -33,12 +33,12 @@ e5e9ae21fb0655be1770cb69f68961a68f27d254
 
 **技术上可以实现直接读取，但不是现成 REVM/Reth 的配置能力。必须实现一个了解 Besu 原生 schema 的存储模块。** 现有公开源码足以确定首批解码与访问规则；真实数据完整性、RocksDB 打开兼容和历史覆盖范围仍要用服务器一致副本验证。
 
-建议先开发共享模块 `besu-storage`，接上 REVM 完成当前状态执行，再按需要复用 Reth 的网络、交易池和 RPC 模块。若决定采用 Reth 作为节点框架，也应复用同一个 Besu reader；不建议先把 Besu 数据硬映射到所有 Reth typed tables。
+建议先开发共享模块 `qtsos-storage-import`，接上 REVM 完成当前状态执行，再按需要复用 Reth 的网络、交易池和 RPC 模块。若决定采用 Reth 作为节点框架，也应复用同一个 Besu reader；不建议先把 Besu 数据硬映射到所有 Reth typed tables。
 
 ```text
 现有 Besu data / 一致副本
   ├─ metadata、真实 RocksDB 列族及编码
-  └─ besu-storage
+  └─ qtsos-storage-import
        ├─ ChainReader：区块、canonical 映射、交易、收据
        ├─ StateView：账户、代码、storage、Trie、可用历史
        ├─ REVM adapter：窄状态接口及隔离执行
@@ -47,7 +47,7 @@ e5e9ae21fb0655be1770cb69f68961a68f27d254
 完整客户端还需：QBFT 驱动、P2P、同步、交易池、RPC、持久化恢复
 ```
 
-这里的 `besu-storage` 应是负责格式、状态视图和一致性的深模块；调用方不应自行拼接列族和前缀。对外区分已证明不存在、数据库损坏、状态不可用、历史已裁剪和不支持格式，不能把全部缺失都转成余额零或空代码。
+这里的 `qtsos-storage-import` 应是负责格式、状态视图和一致性的深模块；调用方不应自行拼接列族和前缀。对外区分已证明不存在、数据库损坏、状态不可用、历史已裁剪和不支持格式，不能把全部缺失都转成余额零或空代码。
 
 ## 4. 必须区分的三个验收等级
 
@@ -134,7 +134,7 @@ REVM 的核心状态读取接口范围较窄：账户、代码、storage、block
 
 Reth 可以提供更多节点基础模块，但其数据库、表、历史索引、static files 与提交路径属于自己的 schema。当前核查的 Reth v2.11.0 也使用 RocksDB，但其 RocksDBProvider 是配合 MDBX 的具体辅助层，不是 Besu schema 插件；该版本默认执行已迁到 evm2，不能假设直接搭配当前 REVM 无需适配。
 
-本轮版本固定及接口逐项证据见配套研究：[Reth/REVM 集成研究](./reth-besu-storage-integration.zh-CN.md)。完整节点路线的最终投入应在 reader 与一个有限 provider 编译试验后再评估，不能仅凭泛型接口承诺默认 Reth 全部功能可直接使用。
+本轮版本固定及接口逐项证据见配套研究：[Reth/REVM 集成研究](./storage-import-integration.zh-CN.md)。完整节点路线的最终投入应在 reader 与一个有限 provider 编译试验后再评估，不能仅凭泛型接口承诺默认 Reth 全部功能可直接使用。
 
 ## 7. 只读与继续写入的工程边界
 

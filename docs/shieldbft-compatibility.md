@@ -18,6 +18,24 @@ The original `qtsos qbft ...` command and `--qbft-vote-rpc` option remain accept
 as hidden aliases. The new commands use the same established RPC methods, so they
 can also administer a previous compatible client.
 
+## Repository Layout
+
+Current source, test, fixture, tool and documentation paths use ShieldBFT or
+storage-import naming. The canonical Rust module is
+`qtsos_protocol::shieldbft`; `qtsos_protocol::qbft` remains a hidden re-export
+for existing Rust integrations.
+
+The optional importer is the `qtsos-storage-import` package in
+`crates/storage-import`. Enable it with `--features storage-import`. The previous
+`--features besu-import` flag forwards to the same feature.
+
+Historical validation files have been relocated without changing their recorded
+payloads. Upstream source URLs, hashes, copyright and license records remain
+attributed to their original sources. Runtime storage names and protocol fields
+listed below remain stable independently of repository paths.
+
+The repository path migration has its own [validation summary](test-results/path-renaming-validation.json) and [cross-version resumption report](test-results/path-renaming-local.json).
+
 ## Preserved Compatibility Contracts
 
 - **Genesis and chain identity:** the `config.qbft` key, genesis bytes and hash,

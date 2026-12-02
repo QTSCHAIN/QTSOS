@@ -6,7 +6,7 @@ use qtsos_node::{
     runtime::{RunningNode, RuntimeConfig},
     wallet,
 };
-use qtsos_protocol::{qbft::ExtraData, Address, ChainSpec};
+use qtsos_protocol::{shieldbft::ExtraData, Address, ChainSpec};
 use serde_json::{json, Value};
 use std::{
     path::Path,

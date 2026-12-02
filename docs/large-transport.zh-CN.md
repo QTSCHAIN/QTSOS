@@ -47,11 +47,11 @@ Rust公共接口测试位于 `crates/node/tests/large_transport.rs`，通过真�
 
 ```sh
 CARGO_HOME=/private/tmp/revm-client-cargo-home CXXFLAGS=-g0 CARGO_BUILD_JOBS=2 \
-  cargo build -p qtsos-node --release --locked --offline --bin qtsos --example qbft-fixture
+  cargo build -p qtsos-node --release --locked --offline --bin qtsos --example shieldbft-fixture
 
 /usr/bin/python3 tools/interop/large_transport.py \
   --binary "$PWD/target/release/qtsos" \
-  --fixture-binary "$PWD/target/release/examples/qbft-fixture" \
+  --fixture-binary "$PWD/target/release/examples/shieldbft-fixture" \
   --besu-bin /absolute/path/besu-26.2.0/bin/besu \
   --java-home /absolute/path/jdk/Contents/Home \
   --test-root /private/tmp/qtsos-large-NEW_RUN \

@@ -1,6 +1,6 @@
 # QTSOS 数据库与完整区块执行
 
-日期：2026-11-27，版本0.4.0。实现入口为 `crates/chain`，对外核心接口为 `Chain::open` 与 `Chain::import`。该模块不依赖Besu数据库；可选旧库适配位于 `besu-storage`。
+日期：2026-11-27，版本0.4.0。实现入口为 `crates/chain`，对外核心接口为 `Chain::open` 与 `Chain::import`。该模块不依赖Besu数据库；可选旧库适配位于 `qtsos-storage-import`。
 
 ## 数据归属与格式
 
@@ -66,9 +66,9 @@ RocksDB配置64 MiB block cache、两个32 MiB write buffer、Bloom filter及256
 
 - 512账户下80次增量修改与独立全量root一致，包含清零、重复修改和共享storage子树；未修剪时旧root仍可读；启用修剪后不保证旧状态Trie仍存在。空overlay不写Trie节点。
 - 既有独立London向量、整块回滚、崩溃恢复、代码/状态篡改与跨重启BLOCKHASH回归通过；新旧库迁移和备份恢复路径单独验证。
-- 新库经真实Besu重放测试链0–1109，逐块字段、四笔收据和合约账户状态差分通过，见 [报告](test-results/besu-26.2.0-storage-v04.json)。修剪/重启后的测试链0–3490差分见 [报告](test-results/besu-26.2.0-storage-pruned-v04.json)。现网全历史同步状态以运行报告为准，不能将测试链差分视为现网验收。
+- 新库经真实Besu重放测试链0–1109，逐块字段、四笔收据和合约账户状态差分通过，见 [报告](test-results/storage-v04.json)。修剪/重启后的测试链0–3490差分见 [报告](test-results/storage-pruned-v04.json)。现网全历史同步状态以运行报告为准，不能将测试链差分视为现网验收。
 - 可选 `run --prune-state` 首次启动及每10万块标记当前账户/所有storage Trie，独立重算root后清理不可达的`n`节点并压缩。离线也可用 `qtsos prune-state`。保留全部历史区块/收据，旧状态Trie不保证可读；默认不自动修剪。不能直接应用单棵Trie库的局部删除列表，因为节点可能被多个账户共享。
 - 修剪临时持有当前可达节点集合，上限200万hash，超过预算停止；运行期间持有状态锁，会暂缓导入/查询。当前实现未修剪代码或preimage。
 - 全状态导出和显式全状态审计仍会临时物化全部状态，只应作为离线诊断；普通同步/查询不走此路径。RPC历史状态查询仍保持原支持范围。
 - 原生P2P可重建由空交易根和空ommers根唯一确定的空body，仍走相同QBFT与执行校验。最多请求512个头、128个body，接受peer的合法前缀响应。
-- 已有HTTP RPC、持久化交易池及原生P2P；主动QBFT和持久化本地签名日志见[钱包与主动QBFT](active-qbft-wallet.zh-CN.md)，本地逐台接管见[接管验收](local-takeover.zh-CN.md)。真实历史、公开负载、磁盘容量及服务器接管仍是后续发布门槛，当前测试限定本地。
+- 已有HTTP RPC、持久化交易池及原生P2P；主动QBFT和持久化本地签名日志见[钱包与主动QBFT](shieldbft-wallet.zh-CN.md)，本地逐台接管见[接管验收](local-takeover.zh-CN.md)。真实历史、公开负载、磁盘容量及服务器接管仍是后续发布门槛，当前测试限定本地。

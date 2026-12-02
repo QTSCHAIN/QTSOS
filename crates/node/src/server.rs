@@ -13,7 +13,7 @@ use axum::{
     Router,
 };
 use qtsos_chain::{CallRequest, Chain};
-use qtsos_protocol::{qbft::ExtraData, Address, B256, U256};
+use qtsos_protocol::{shieldbft::ExtraData, Address, B256, U256};
 use serde_json::{json, Value};
 use std::{sync::Arc, time::Duration};
 use tokio::{
@@ -343,7 +343,7 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
             let signers = extra
                 .seals
                 .iter()
-                .map(|seal| qtsos_protocol::qbft::recover_address(digest, seal))
+                .map(|seal| qtsos_protocol::shieldbft::recover_address(digest, seal))
                 .collect::<qtsos_protocol::Result<Vec<_>>>()
                 .map_err(qtsos_chain::Error::from)?;
             Ok(

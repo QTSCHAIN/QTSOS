@@ -79,6 +79,6 @@ python3 tools/interop/check_running_nodes.py \
 
 首次同步较慢导致脚本等待超时，可待同步完成后重跑；它按交易哈希跳过已确认交易。脚本未自动启动/停止节点，也未自动证明peer拓扑；唯一静态peer由上述配置保证。完成后分别Ctrl-C退出三个进程。
 
-本轮实际记录见 [三方报告](../../docs/test-results/besu-26.2.0-local-v03.json)：共同高度1109、四笔收据及两条日志一致。此记录是普通节点互操作证据，不代表主动QBFT混合验证者验收。
+本轮实际记录见 [三方报告](../../docs/test-results/local-interoperability-v03.json)：共同高度1109、四笔收据及两条日志一致。此记录是普通节点互操作证据，不代表主动QBFT混合验证者验收。
 
 新一轮EVM、JSON-RPC、CLI和验证者变更验收见 [功能验收](../../docs/rpc-cli-acceptance.zh-CN.md)，使用 `rpc_acceptance.py` 和 `cli_acceptance.py`；上述v0.3历史报告使用当时的四笔fixture。

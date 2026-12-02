@@ -100,13 +100,13 @@ qtsos_status包含当前active/address/height/round、preparedRound、提案和P
 
 Rust测试覆盖：单验证者签名交易出块；双节点加入/退出及签名日志重启；五验证者中首个提案者离线后的换轮、四票提交与三票停块；prepared后丢失远端Commit并换轮仍保留原值；签名日志的重复签名/身份变化/回滚拒绝；畸形提案不得触发本地签名；公开监听管理接口拒绝。
 
-真实联调使用 **2个QTSOS + 3个官方Besu26.2.0**，两QTSOS均实际提案并进入commit证书，核对共同块哈希和三个root。六笔CLI签名交易覆盖legacy/type-1/type-2、CREATE、SSTORE/LOG及REVERT，收据、日志、余额和手续费一致。第六个QTSOS候选节点经多数投票加入并实际提交签名，再经投票退出。另验证验证者重启、一个掉线后继续、两个掉线后停止、恢复一个后继续。结果见 [0.5验收报告](test-results/active-qbft-v05.json)。
+真实联调使用 **2个QTSOS + 3个官方Besu26.2.0**，两QTSOS均实际提案并进入commit证书，核对共同块哈希和三个root。六笔CLI签名交易覆盖legacy/type-1/type-2、CREATE、SSTORE/LOG及REVERT，收据、日志、余额和手续费一致。第六个QTSOS候选节点经多数投票加入并实际提交签名，再经投票退出。另验证验证者重启、一个掉线后继续、两个掉线后停止、恢复一个后继续。结果见 [0.5验收报告](test-results/active-shieldbft-v05.json)。
 
 ```sh
-cargo test -p qtsos-node --test active_qbft --release --locked
-cargo build -p qtsos-node --example qbft-fixture --bin qtsos --release --locked
-./target/release/examples/qbft-fixture /tmp/qtsos-active-test-new
-python3 tools/interop/active_qbft.py \
+cargo test -p qtsos-node --test active_shieldbft --release --locked
+cargo build -p qtsos-node --example shieldbft-fixture --bin qtsos --release --locked
+./target/release/examples/shieldbft-fixture /tmp/qtsos-active-test-new
+python3 tools/interop/active_shieldbft.py \
   --binary target/release/qtsos \
   --besu-bin /path/to/besu-26.2.0/bin/besu \
   --java-home /path/to/supported/jdk \

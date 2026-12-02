@@ -72,7 +72,7 @@ async fn failed_creation_receipts_keep_attempted_address_for_all_transaction_env
     let block = qtsos_chain::replace_round(
         &proposal,
         0,
-        qtsos_protocol::qbft::ExtraData::decode(&header.extra_data)
+        qtsos_protocol::shieldbft::ExtraData::decode(&header.extra_data)
             .unwrap()
             .seals,
     )
@@ -392,7 +392,7 @@ async fn mined_transaction_timestamp_matches_containing_block_in_both_rpc_paths(
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn qbft_rpc_distinguishes_producing_and_pending_validators_and_refuses_signing() {
-    use qtsos_protocol::{qbft::Vote, safe_rlp as r, ChainSpec};
+    use qtsos_protocol::{safe_rlp as r, shieldbft::Vote, ChainSpec};
     let initial = common::keys(1);
     let expanded = common::keys(2);
     let candidate = expanded

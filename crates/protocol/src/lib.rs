@@ -1,15 +1,19 @@
-//! QTSOS chain encoding, signed London transactions, QBFT certificates and authentication.
+//! QTSOS chain encoding, signed London transactions, ShieldBFT certificates and authentication.
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 pub mod auth;
 pub mod block;
-pub mod qbft;
+pub mod shieldbft;
+
+/// Compatibility path for existing Rust integrations.
+#[doc(hidden)]
+pub use shieldbft as qbft;
 pub mod safe_rlp;
 pub mod spec;
 pub mod transaction;
 
 pub use alloy_primitives::{keccak256, Address, B256, U256};
 pub use block::{Block, Header};
-pub use qbft::{ConsensusVerifier, QbftVerifier, ValidatorSnapshot};
+pub use shieldbft::{ConsensusVerifier, QbftVerifier, ValidatorSnapshot};
 pub use spec::ChainSpec;
 
 /// Human-readable engine name. Wire identifiers and persisted profiles remain stable.

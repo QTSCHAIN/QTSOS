@@ -3,9 +3,9 @@
 mod common;
 use qtsos_protocol::{
     auth::AuthenticationPolicy,
-    keccak256,
-    qbft::{ExtraData, Vote},
-    safe_rlp as r, Address, ChainSpec, ConsensusVerifier, Header, QbftVerifier, U256,
+    keccak256, safe_rlp as r,
+    shieldbft::{ExtraData, Vote},
+    Address, ChainSpec, ConsensusVerifier, Header, QbftVerifier, U256,
 };
 use serde_json::json;
 
@@ -22,7 +22,7 @@ fn shieldbft_alias_preserves_profile_identity_and_commit_certificate_validation(
         0,
     );
     let mut legacy = qtsos_protocol::qbft::select_engine("qbft", spec.clone()).unwrap();
-    let mut branded = qtsos_protocol::qbft::select_engine("shieldbft", spec.clone()).unwrap();
+    let mut branded = qtsos_protocol::shieldbft::select_engine("shieldbft", spec.clone()).unwrap();
     assert_eq!(branded.engine_id(), "besu-26.2-qbft-london-v1");
     assert_eq!(legacy.engine_id(), branded.engine_id());
     let old = legacy.verify_next(&spec.genesis, &block).unwrap();
@@ -40,7 +40,7 @@ fn shieldbft_alias_preserves_profile_identity_and_commit_certificate_validation(
         0,
     );
     for name in ["shieldbft", "qbft"] {
-        assert!(qtsos_protocol::qbft::select_engine(name, spec.clone())
+        assert!(qtsos_protocol::shieldbft::select_engine(name, spec.clone())
             .unwrap()
             .verify_next(&spec.genesis, &insufficient)
             .is_err());
@@ -50,7 +50,7 @@ fn shieldbft_alias_preserves_profile_identity_and_commit_certificate_validation(
 #[test]
 fn official_besu_codec_golden() {
     let v: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/besu26-official-qbft-vector.json"
+        "../../../tests/fixtures/shieldbft-header-reference.json"
     ))
     .unwrap();
     let raw = qtsos_protocol::decode_hex(v["raw_extra_data"].as_str().unwrap(), 4096).unwrap();
@@ -306,7 +306,7 @@ fn mandatory_pq_and_unknown_engines_fail_closed() {
         suite_id: 1,
     };
     assert!(v.verify_next(&spec.genesis, &b).is_err());
-    assert!(qtsos_protocol::qbft::select_engine("custom", spec).is_err());
+    assert!(qtsos_protocol::shieldbft::select_engine("custom", spec).is_err());
 }
 #[test]
 fn supplied_genesis_preserves_besu_basefee_placement() {
@@ -319,7 +319,7 @@ fn supplied_genesis_preserves_besu_basefee_placement() {
 #[test]
 fn truncated_and_mutated_official_rlp_never_panics() {
     let v: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/besu26-official-qbft-vector.json"
+        "../../../tests/fixtures/shieldbft-header-reference.json"
     ))
     .unwrap();
     let raw = qtsos_protocol::decode_hex(v["raw_extra_data"].as_str().unwrap(), 4096).unwrap();
@@ -349,7 +349,7 @@ fn high_s_legacy_seals_recover_the_same_identity() {
         .parse()
         .unwrap();
     assert_eq!(
-        qtsos_protocol::qbft::recover_address(digest, &low).unwrap(),
+        qtsos_protocol::shieldbft::recover_address(digest, &low).unwrap(),
         expected
     );
     let order = U256::from_str_radix(
@@ -362,7 +362,7 @@ fn high_s_legacy_seals_recover_the_same_identity() {
     high[32..64].copy_from_slice(&high_s.to_be_bytes::<32>());
     high[64] ^= 1;
     assert_eq!(
-        qtsos_protocol::qbft::recover_address(digest, &high).unwrap(),
+        qtsos_protocol::shieldbft::recover_address(digest, &high).unwrap(),
         expected
     );
 }
@@ -408,7 +408,7 @@ fn accelerated_recovery_matches_independent_k256_for_valid_high_s_and_malformed_
                     raw.extend(s.to_be_bytes::<32>());
                     raw.push(id);
                     assert_eq!(
-                        qtsos_protocol::qbft::recover_address(digest, &raw).ok(),
+                        qtsos_protocol::shieldbft::recover_address(digest, &raw).ok(),
                         reference(digest, &raw)
                     );
                 }
@@ -433,17 +433,17 @@ fn accelerated_recovery_matches_independent_k256_for_valid_high_s_and_malformed_
         .concat();
         for input in [&seal, &high, &random] {
             assert_eq!(
-                qtsos_protocol::qbft::recover_address(digest, input).ok(),
+                qtsos_protocol::shieldbft::recover_address(digest, input).ok(),
                 reference(digest, input)
             );
         }
         random[..32].fill(0);
         assert_eq!(
-            qtsos_protocol::qbft::recover_address(digest, &random).ok(),
+            qtsos_protocol::shieldbft::recover_address(digest, &random).ok(),
             reference(digest, &random)
         );
         random[..32].copy_from_slice(&order.to_be_bytes::<32>());
-        assert!(qtsos_protocol::qbft::recover_address(digest, &random).is_err());
+        assert!(qtsos_protocol::shieldbft::recover_address(digest, &random).is_err());
     }
 }
 

@@ -1,6 +1,4 @@
 use alloy_primitives::Address;
-#[cfg(feature = "besu-import")]
-use besu_storage::BonsaiDb;
 use clap::{Args, Parser, Subcommand};
 use qtsos_chain::Chain;
 use qtsos_node::{
@@ -10,6 +8,8 @@ use qtsos_node::{
     Result,
 };
 use qtsos_protocol::{Block, ChainSpec, ConsensusVerifier, Header, QbftVerifier};
+#[cfg(feature = "storage-import")]
+use qtsos_storage_import::BonsaiDb;
 use serde_json::json;
 use std::{path::PathBuf, time::Duration};
 
@@ -75,7 +75,7 @@ impl From<WebSocketArgs> for qtsos_node::runtime::WebSocketConfig {
         }
     }
 }
-#[cfg(feature = "besu-import")]
+#[cfg(feature = "storage-import")]
 #[derive(Args)]
 struct Data {
     #[arg(long)]
@@ -83,7 +83,7 @@ struct Data {
     #[arg(long)]
     database: Option<PathBuf>,
 }
-#[cfg(feature = "besu-import")]
+#[cfg(feature = "storage-import")]
 impl Data {
     fn open(&self) -> Result<BonsaiDb> {
         Ok(BonsaiDb::open(&self.data, self.database.as_deref())?)
@@ -370,27 +370,27 @@ enum Command {
         poll_ms: u64,
     },
     /// Inspect an offline, consistent BONSAI v3 snapshot without migrating it.
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuInspect {
         #[command(flatten)]
         source: Data,
     },
     /// Decode a canonical block directly from the original RocksDB.
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuBlock {
         #[command(flatten)]
         source: Data,
         #[arg(long)]
         number: u64,
     },
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuAccount {
         #[command(flatten)]
         source: Data,
         #[arg(long)]
         address: Address,
     },
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuStorage {
         #[command(flatten)]
         source: Data,
@@ -400,7 +400,7 @@ enum Command {
         slot: String,
     },
     /// Export the original on-disk receipt RLP (not an eth_getTransactionReceipt response).
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuReceiptsRaw {
         #[command(flatten)]
         source: Data,
@@ -408,7 +408,7 @@ enum Command {
         number: u64,
     },
     /// Execute a London EVM call at the snapshot state without committing changes.
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuCall {
         #[command(flatten)]
         source: Data,
@@ -424,7 +424,7 @@ enum Command {
         gas: u64,
     },
     /// Verify local canonical headers/certificates and, optionally, transaction roots.
-    #[cfg(feature = "besu-import")]
+    #[cfg(feature = "storage-import")]
     BesuVerifyData {
         #[command(flatten)]
         source: Data,
@@ -585,18 +585,18 @@ fn snapshot_start(
     database: Option<PathBuf>,
 ) -> Result<(QbftVerifier, Header, Vec<PathBuf>)> {
     if let Some(data) = data {
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         {
             let db = BonsaiDb::open(&data, database.as_deref())?;
             let protected = vec![db.data_dir.clone(), db.database_dir.clone()];
             let (verifier, head) = bootstrap(&db, chain.clone(), db.world_header()?.number, false)?;
             return Ok((verifier, head, protected));
         }
-        #[cfg(not(feature = "besu-import"))]
+        #[cfg(not(feature = "storage-import"))]
         {
             let _ = (data, database);
             return Err(error(
-                "optional BONSAI import tools require building with --features besu-import",
+                "optional BONSAI import tools require building with --features storage-import",
             ));
         }
     }
@@ -609,7 +609,7 @@ fn snapshot_start(
         Vec::new(),
     ))
 }
-#[cfg(feature = "besu-import")]
+#[cfg(feature = "storage-import")]
 fn bootstrap(
     db: &BonsaiDb,
     spec: ChainSpec,
@@ -921,9 +921,9 @@ fn run(cli: Cli) -> Result<()> {
                 json!({"client":"QTSOS","downloaded":total,"tip":local.head().summary()?,"execution_verified":true,"validator_signing":false}),
             )
         }
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuInspect { source } => print(source.open()?.inspect()?),
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuBlock { source, number } => {
             let block = source.open()?.block(number)?;
             block.verify_body()?;
@@ -931,7 +931,7 @@ fn run(cli: Cli) -> Result<()> {
                 json!({"header":block.header.summary()?,"transactions":block.transactions.len(),"body_validation":"transaction_root_and_empty_ommers","execution_verified":false}),
             )
         }
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuAccount { source, address } => {
             let db = source.open()?;
             let account = db.account(address)?;
@@ -943,7 +943,7 @@ fn run(cli: Cli) -> Result<()> {
                 json!({"at":db.world_block_hash,"address":address,"account":account,"code":code.map(|b|format!("0x{}",hex::encode(b)))}),
             )
         }
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuStorage {
             source,
             address,
@@ -955,14 +955,14 @@ fn run(cli: Cli) -> Result<()> {
                 json!({"at":db.world_block_hash,"address":address,"slot":slot,"value":db.storage(address,slot)?}),
             )
         }
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuReceiptsRaw { source, number } => {
             let raw = source.open()?.receipts_raw(number)?;
             print(
                 json!({"block_number":number,"encoding":"besu_on_disk_receipts","raw":format!("0x{}",hex::encode(raw))}),
             )
         }
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuCall {
             source,
             genesis,
@@ -970,7 +970,7 @@ fn run(cli: Cli) -> Result<()> {
             from,
             input,
             gas,
-        } => print(besu_storage::execution::call(
+        } => print(qtsos_storage_import::execution::call(
             &source.open()?,
             &spec(&genesis)?,
             from,
@@ -978,7 +978,7 @@ fn run(cli: Cli) -> Result<()> {
             qtsos_protocol::decode_hex(&input, 16 * 1024 * 1024)?,
             gas,
         )?),
-        #[cfg(feature = "besu-import")]
+        #[cfg(feature = "storage-import")]
         Command::BesuVerifyData {
             source,
             genesis,

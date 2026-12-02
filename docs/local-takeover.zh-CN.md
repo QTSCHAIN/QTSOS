@@ -46,8 +46,8 @@
 准备Rust构建环境、官方Besu26.2.0及支持它的Java运行时。为每次完整运行选择一个新的空目录，保留二进制副本以绑定验收结果与实际构建：
 
 ```sh
-cargo build -p qtsos-node --release --locked --bin qtsos --example qbft-fixture
-./target/release/examples/qbft-fixture /tmp/qtsos-takeover-new
+cargo build -p qtsos-node --release --locked --bin qtsos --example shieldbft-fixture
+./target/release/examples/shieldbft-fixture /tmp/qtsos-takeover-new
 cp target/release/qtsos /tmp/qtsos-takeover-new/qtsos-under-test
 PYTHONPYCACHEPREFIX=/tmp/qtsos-python-cache /usr/bin/python3 tools/interop/takeover.py \
   --binary /tmp/qtsos-takeover-new/qtsos-under-test \

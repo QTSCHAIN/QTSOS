@@ -1,5 +1,7 @@
 # QTSOS 开发状态
 
+2026-12-02 文件与模块命名整理：21 个已跟踪路径统一为 ShieldBFT / storage-import；当前主分支文件及目录名不含旧客户端或旧共识名称。可选导入包为 `qtsos-storage-import`，保留原构建参数与 Rust 模块的兼容入口。108 项完整本地回归、严格 Clippy、新旧 feature 检查、默认构建及示例生成通过；旧版→新版→旧版同库/签名日志接续与双向 P2P 验收通过，5 个测试进程和 6 个端口已关闭。共识实现、数据库指纹和 wire 编码字节未改，历史记录与来源归属保留。默认 release 与 debug 兼容路径 SHA256 `15009b18a57231e3fdb4b0140b1d90b72604977bd592ce4048dfadb09a716603`；详见[路径整理验收](test-results/path-renaming-validation.json)。
+
 2026-11-29 大消息传输增量：已实现大交易入池/持久化/公告分批取回、QBFT大提案、完整大body同步、有界广播缓存与全节点收发处理名额、独立帧期限及慢读写清退。固定默认构建通过两组2个QTSOS+3个Besu验证者及两个交叉读节点的验收：默认9/10 MiB预算下双方各自产生约8 MiB区块；显式扩大预算后双方各自产生约12 MiB区块。两组七节点0–14字段及各4笔收据一致，停机无peer复查分别在38/53高度核对资产。最新完整工作区103项、RLPx 6项及严格Clippy通过。证据和Besu资源参数要求见[大块传输说明](large-transport.zh-CN.md)与[汇总](test-results/large-transport-validation.json)。
 
 离线历史增量：已实现从创世allocation到固定目标的流式全历史重执行与Besu本地差分。原规则测试链0–30009、真实30000 epoch边界、24 MiB交易、7亿Gas、3 MiB合约及65536精确边界通过；共21笔收据和12组非法历史核对通过。发现并修复失败CREATE收据的`contractAddress`语义；三种交易类型RPC回归已加入。最新全工作区98项及严格Clippy通过。固定默认构建、参考复用方式、源文件哈希与清理证据见[离线验收汇总](test-results/offline-history-validation.json)及[复现说明](offline-history-replay.zh-CN.md)。这仍是本地188868验收，原链真实全历史与服务器接管未在本轮验证。
@@ -34,15 +36,15 @@
 - 三类交易序列，签名/chainId/nonce/余额/费用/gas异常、错误执行输出、整块失败、BLOCKHASH、库内状态篡改、路径及配置身份保护。
 - 跳过析构的子进程退出与WAL恢复；本机HTTP同步执行/重启接续/无效状态及已确认链冲突停止。
 - 本机QTSOS双节点通过真实RLPx同步、执行、入池及交易传播；错误网络/请求ID、压缩长度炸弹、RPC慢请求/并发配额和断开恢复回归。
-- 官方Besu26.2.0 → QTSOS → 第二个Besu隔离网络，第二个Besu只配置QTSOS静态peer。三方共同高度1109的区块哈希和状态根一致，四笔legacy/type-1/type-2交易的收据及两条合约日志逐字段一致。见 [隔离联调报告](test-results/besu-26.2.0-local-v03.json) 和 [复现步骤](../tools/interop/README.md)。
+- 官方Besu26.2.0 → QTSOS → 第二个Besu隔离网络，第二个Besu只配置QTSOS静态peer。三方共同高度1109的区块哈希和状态根一致，四笔legacy/type-1/type-2交易的收据及两条合约日志逐字段一致。见 [隔离联调报告](test-results/local-interoperability-v03.json) 和 [复现步骤](../tools/interop/README.md)。
 - 用户提供的现网静态peer经原生eth/68握手核对创世哈希，并验证第1–3块的QBFT证书及完整执行结果。三块均为空块；未追赶当前链头，未发送现网交易或验证者签名。见 [现网限量报告](test-results/chain-88868-native-v03.json)。
 - 保留前阶段QBFT官方codec、投票/epoch、BONSAI原生样本及Java JNI9.7.3参考数据测试。旧阶段14个参考源文件读取前后SHA-256一致属于合成数据证据。
 
 前一轮完整工作区60项自动化测试已通过，随后新增的旧链头回复竞态回归单独通过（当时共61项），其中两个参考执行测试各遍历13例独立London向量；单独运行的上游RLPx库6项测试也通过，包含EIP-8向量。0.4接口阶段新增两项RPC回归，并运行runtime全部8项通过；该阶段没有重复全工作区测试。构建、测试、格式及Clippy命令见README；本机为Rust1.91.1/macOS arm64。GitHub CI包含默认独立构建、全feature检查及上游测试，尚未在远端执行。
 
-新增证据：512账户下80次增量更新与独立全量root一致；新旧库迁移/备份和损坏拒绝、空body推导仍强制执行/块数上限、256组签名的独立k256交叉校验。新库与官方Besu的测试链0–1109逐块/全部收据差分已通过，见 [报告](test-results/besu-26.2.0-storage-v04.json)。现网RPC地址尚未提供；现网报告不能用隔离链证据替代。
+新增证据：512账户下80次增量更新与独立全量root一致；新旧库迁移/备份和损坏拒绝、空body推导仍强制执行/块数上限、256组签名的独立k256交叉校验。新库与官方Besu的测试链0–1109逐块/全部收据差分已通过，见 [报告](test-results/storage-v04.json)。现网RPC地址尚未提供；现网报告不能用隔离链证据替代。
 
-实际修剪与重启后的Besu差分见 [0–3490报告](test-results/besu-26.2.0-storage-pruned-v04.json)，包含四笔交易全部收据与同高度合约账户状态。现网829,410块的修剪/全证书及当前完整状态审计见 [报告](test-results/chain-88868-state-pruning-v04.json)：源库文件占用3,833,937,920降至650,366,976字节，root和全部区块/收据核对通过。该报告是前缀审计，不是固定目标6,601,296已完成的证明。
+实际修剪与重启后的Besu差分见 [0–3490报告](test-results/storage-pruned-v04.json)，包含四笔交易全部收据与同高度合约账户状态。现网829,410块的修剪/全证书及当前完整状态审计见 [报告](test-results/chain-88868-state-pruning-v04.json)：源库文件占用3,833,937,920降至650,366,976字节，root和全部区块/收据核对通过。该报告是前缀审计，不是固定目标6,601,296已完成的证明。
 
 本轮 WebSocket 完整工作区回归90项通过，新增8项订阅测试最终复验通过，实际二进制的 Node.js 原生 WebSocket CLI 冒烟7项检查通过；严格Clippy与格式检查通过。全部测试在本地完成并关闭测试服务，见 [WebSocket验收报告](test-results/websocket-validation.json)。
 
@@ -73,9 +75,9 @@
 
 0.4功能验收更新：独立链188868与官方Besu26.2.0实测完成32项RPC/EVM、14项交易池、2项真实验证者变更、10项CLI及8项无peer重启检查，共66项通过。修复已确认交易缺少blockTimestamp的问题，补充QBFT验证者只读RPC；投票写接口明确拒绝。新增时间戳和验证者切换回归后，runtime全部8项通过，Clippy全workspace/all-targets/all-features及格式检查通过。该阶段没有重新宣称全工作区或现网全历史验收完成。详情见 [功能验收](rpc-cli-acceptance.zh-CN.md)。
 
-0.5新增能力、隔离验收和复现步骤见 [钱包与主动QBFT](active-qbft-wallet.zh-CN.md)。0.4的66项验收和历史同步记录保留为当时证据，不代表现网全历史或本轮生产接管已经完成。
+0.5新增能力、隔离验收和复现步骤见 [钱包与主动QBFT](shieldbft-wallet.zh-CN.md)。0.4的66项验收和历史同步记录保留为当时证据，不代表现网全历史或本轮生产接管已经完成。
 
-0.5最终验证：完整工作区all-features/release共74项自动化测试全部通过；Clippy全workspace/all-targets/all-features、格式与Python语法检查通过。固定SHA256的默认0.5构建通过真实2个QTSOS+3个Besu混合网络五阶段验收，包含6笔CLI交易、候选加入后实际签名再退出、重启和quorum故障恢复。0.4旧库的10项离线CLI检查也通过。见 [0.5报告](test-results/active-qbft-v05.json)。全部测试进程已退出，现网同步未恢复。
+0.5最终验证：完整工作区all-features/release共74项自动化测试全部通过；Clippy全workspace/all-targets/all-features、格式与Python语法检查通过。固定SHA256的默认0.5构建通过真实2个QTSOS+3个Besu混合网络五阶段验收，包含6笔CLI交易、候选加入后实际签名再退出、重启和quorum故障恢复。0.4旧库的10项离线CLI检查也通过。见 [0.5报告](test-results/active-shieldbft-v05.json)。全部测试进程已退出，现网同步未恢复。
 
 交易池与逐台接管增量验证：完整工作区all-features/release共77项通过，上游RLPx另6项通过；Clippy全workspace/all-targets/all-features、格式、Python语法及默认独立构建通过。固定二进制和脚本SHA256的最终隔离验收13阶段全部通过，包含五个验证者逐台接管、一次回退后重接管、95笔持续负载、SIGKILL池恢复、3+2静态分区及恢复。独立Besu非验证节点从全QTSOS网络重放本地0–131块，比较105笔交易全部收据及日志；五个QTSOS库停机后各自通过全部证书与当前状态根审计。测试进程和30个测试端口已清理。见[汇总报告](test-results/takeover-validation.json)、[完整阶段报告](test-results/takeover-local.json)和[复现说明](local-takeover.zh-CN.md)。一次中间复验因并行编译时Besu启动RPC查询超时失败，清理后加入有界启动重试并关闭NAT，最终独立复验通过；失败报告路径保留在汇总中。此结果只覆盖本地测试历史，不代表现网历史或生产接管已验收。
 

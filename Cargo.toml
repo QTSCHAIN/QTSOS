@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/protocol", "crates/chain", "crates/besu-storage", "crates/node"]
+members = ["crates/protocol", "crates/chain", "crates/storage-import", "crates/node"]
 resolver = "2"
 exclude = ["vendor/reth-ecies"]
 

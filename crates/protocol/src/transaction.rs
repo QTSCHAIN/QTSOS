@@ -1,7 +1,7 @@
 //! Signed London transactions. Consensus seals allow high-S; transactions do not (EIP-2).
 use crate::{
-    block::fixed, invalid, keccak256, qbft::recover_address, safe_rlp as r, Address, Error, Result,
-    B256, U256,
+    block::fixed, invalid, keccak256, safe_rlp as r, shieldbft::recover_address, Address, Error,
+    Result, B256, U256,
 };
 use k256::ecdsa::Signature;
 

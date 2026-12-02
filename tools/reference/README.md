@@ -18,7 +18,7 @@ javac -cp '/tmp/qtsos-reference-deps/*' -d /tmp/qtsos-reference-deps \
   tools/reference/GenerateBonsaiFixture.java
 java -cp '/tmp/qtsos-reference-deps:/tmp/qtsos-reference-deps/*' \
   GenerateBonsaiFixture /tmp/qtsos-reference-snapshot
-cargo build -p qtsos-node --features besu-import --locked
+cargo build -p qtsos-node --features storage-import --locked
 ./target/debug/qtsos besu-inspect --data /tmp/qtsos-reference-snapshot
 ./target/debug/qtsos besu-verify-data --data /tmp/qtsos-reference-snapshot \
   --genesis configs/chain-88868.genesis.json --bodies

@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used)]
 #[path = "../../../tests/common/mod.rs"]
 mod common;
-use besu_storage::{
+use qtsos_protocol::{keccak256, safe_rlp as r, Address, ChainSpec, U256};
+use qtsos_storage_import::{
     BonsaiDb, Error, ACCOUNTS, BLOCKCHAIN, CODE, STORAGE, TRIE, TRIE_LOG, VARIABLES,
 };
-use qtsos_protocol::{keccak256, safe_rlp as r, Address, ChainSpec, U256};
 use rocksdb::{ColumnFamilyDescriptor, Options, DB};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -74,7 +74,12 @@ fn fixture_with_code(
     let mut header_key = vec![2];
     header_key.extend_from_slice(hash.as_slice());
     put(&db, BLOCKCHAIN, header_key, &spec.genesis.raw);
-    put(&db, BLOCKCHAIN, besu_storage::numbered_key(5, 0), hash);
+    put(
+        &db,
+        BLOCKCHAIN,
+        qtsos_storage_import::numbered_key(5, 0),
+        hash,
+    );
     let mut body_key = vec![3];
     body_key.extend_from_slice(hash.as_slice());
     put(
@@ -167,7 +172,8 @@ fn revm_reads_storage_and_does_not_commit() {
     {
         let db = BonsaiDb::open(dir.path(), None).unwrap();
         let result =
-            besu_storage::execution::call(&db, &spec, Address::ZERO, a, vec![], 100000).unwrap();
+            qtsos_storage_import::execution::call(&db, &spec, Address::ZERO, a, vec![], 100000)
+                .unwrap();
         assert!(result.success);
         assert_eq!(result.output, format!("0x{:064x}", 42));
         assert!(!result.persisted);
@@ -227,7 +233,8 @@ fn coinbase_uses_besu_mining_beneficiary_and_keeps_header_proposer_separate() {
         spec.mining_beneficiary.unwrap()
     );
     let report =
-        besu_storage::execution::call(&db, &spec, Address::ZERO, address, vec![], 100000).unwrap();
+        qtsos_storage_import::execution::call(&db, &spec, Address::ZERO, address, vec![], 100000)
+            .unwrap();
     assert_eq!(report.output, format!("0x{:064x}", 0x1000));
 }
 
@@ -323,12 +330,17 @@ fn path_trie_extensions_branches_and_inline_children_use_raw_nibble_locations() 
         drop(db);
         let db = BonsaiDb::open(dir.path(), None).unwrap();
         assert_eq!(
-            besu_storage::mpt::lookup(&db, &prefix, keccak256(&root), qtsos_protocol::B256::ZERO)
-                .unwrap(),
+            qtsos_storage_import::mpt::lookup(
+                &db,
+                &prefix,
+                keccak256(&root),
+                qtsos_protocol::B256::ZERO
+            )
+            .unwrap(),
             Some(value)
         );
         assert_eq!(
-            besu_storage::mpt::lookup(
+            qtsos_storage_import::mpt::lookup(
                 &db,
                 &prefix,
                 keccak256(&root),

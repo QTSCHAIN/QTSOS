@@ -412,24 +412,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
-name = "besu-storage"
-version = "0.5.0"
-dependencies = [
- "alloy-primitives",
- "hex",
- "k256",
- "qtsos-protocol",
- "revm",
- "rlp",
- "rocksdb",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
 name = "bindgen"
 version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2214,7 +2196,6 @@ dependencies = [
  "aes",
  "alloy-primitives",
  "axum",
- "besu-storage",
  "clap",
  "crc32fast",
  "ctr",
@@ -2225,6 +2206,7 @@ dependencies = [
  "qtsos-chain",
  "qtsos-protocol",
  "qtsos-rlpx",
+ "qtsos-storage-import",
  "rand 0.8.8",
  "reqwest",
  "rocksdb",
@@ -2286,6 +2268,24 @@ dependencies = [
  "tokio-util",
  "tracing",
  "typenum",
+]
+
+[[package]]
+name = "qtsos-storage-import"
+version = "0.5.0"
+dependencies = [
+ "alloy-primitives",
+ "hex",
+ "k256",
+ "qtsos-protocol",
+ "revm",
+ "rlp",
+ "rocksdb",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]

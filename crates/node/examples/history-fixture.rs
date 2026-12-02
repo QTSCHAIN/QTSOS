@@ -7,7 +7,9 @@ mod common;
 mod executed;
 use k256::ecdsa::SigningKey;
 use qtsos_chain::Chain;
-use qtsos_protocol::{keccak256, qbft::Vote, safe_rlp as r, Address, Block, ChainSpec, Header};
+use qtsos_protocol::{
+    keccak256, safe_rlp as r, shieldbft::Vote, Address, Block, ChainSpec, Header,
+};
 use serde_json::{json, Value};
 use std::{
     fs,

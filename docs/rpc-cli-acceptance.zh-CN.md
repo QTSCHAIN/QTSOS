@@ -4,7 +4,7 @@
 
 原始验收结果见 [JSON报告](test-results/rpc-cli-acceptance-v04.json)，脚本见 [RPC验收](../tools/interop/rpc_acceptance.py)、[CLI验收](../tools/interop/cli_acceptance.py)。66项功能检查通过，分为RPC/EVM 32项、交易池14项、真实验证者变更2项、CLI 10项、无peer重启8项；每项可能包含多个字段断言。另有runtime集成测试8项全部通过，Clippy全workspace/all-targets/all-features和格式检查通过。该结果不代表所有Ethereum RPC均已实现或现网全历史已验收。
 
-本页保留0.4历史验收。0.5已新增钱包、签名命令和主动QBFT，当前能力见 [0.5说明](active-qbft-wallet.zh-CN.md)。2026-11-28 又新增 WebSocket 的三类实时订阅、取消和慢连接限制，见 [订阅说明](websocket-subscriptions.zh-CN.md)；下表的缺口描述属于0.4历史。
+本页保留0.4历史验收。0.5已新增钱包、签名命令和主动QBFT，当前能力见 [0.5说明](shieldbft-wallet.zh-CN.md)。2026-11-28 又新增 WebSocket 的三类实时订阅、取消和慢连接限制，见 [订阅说明](websocket-subscriptions.zh-CN.md)；下表的缺口描述属于0.4历史。
 
 ## 已实测的功能
 

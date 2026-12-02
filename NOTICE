@@ -8,7 +8,7 @@ QBFT extraData test vector refer to:
   Commit e5e9ae21fb0655be1770cb69f68961a68f27d254
   Licensed under the Apache License, Version 2.0.
 
-The test vector in tests/fixtures/besu26-official-qbft-vector.json derives
+The test vector in tests/fixtures/shieldbft-header-reference.json derives
 from QbftExtraDataCodecTest.java (Copyright ConsenSys AG). Its provenance,
 source digest and limitations are recorded in that file.
 

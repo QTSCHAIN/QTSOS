@@ -172,7 +172,7 @@ async fn slow_reader_times_out_large_body_while_healthy_peer_can_still_sync() {
     let block = qtsos_chain::replace_round(
         &proposal,
         0,
-        qtsos_protocol::qbft::ExtraData::decode(&header.extra_data)
+        qtsos_protocol::shieldbft::ExtraData::decode(&header.extra_data)
             .unwrap()
             .seals,
     )

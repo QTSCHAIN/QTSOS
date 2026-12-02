@@ -153,8 +153,8 @@ fn invalid_second_transaction_rolls_back_the_whole_block_and_vote() {
         &[],
         42000,
     );
-    let mut extra = qtsos_protocol::qbft::ExtraData::decode(&bad.header.extra_data).unwrap();
-    extra.vote = Some(qtsos_protocol::qbft::Vote {
+    let mut extra = qtsos_protocol::shieldbft::ExtraData::decode(&bad.header.extra_data).unwrap();
+    extra.vote = Some(qtsos_protocol::shieldbft::Vote {
         recipient: Address::with_last_byte(0x99),
         add: true,
     });

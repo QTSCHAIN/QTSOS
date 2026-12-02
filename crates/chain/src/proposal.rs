@@ -2,8 +2,9 @@
 use crate::{execution, invalid, trie_state::StateView, Chain, Result};
 use qtsos_protocol::{
     block::{ordered_root, EMPTY_OMMERS},
-    qbft::{ExtraData, Vote},
-    safe_rlp as r, Address, Block, Header,
+    safe_rlp as r,
+    shieldbft::{ExtraData, Vote},
+    Address, Block, Header,
 };
 
 fn assemble(header: Vec<u8>, transactions: &[Vec<u8>]) -> Result<Block> {

@@ -29,7 +29,7 @@ fn offline_cli_reexecutes_from_allocation_and_publishes_only_complete_history() 
     let one = qtsos_chain::replace_round(
         &proposal,
         0,
-        qtsos_protocol::qbft::ExtraData::decode(&signed.extra_data)
+        qtsos_protocol::shieldbft::ExtraData::decode(&signed.extra_data)
             .unwrap()
             .seals,
     )

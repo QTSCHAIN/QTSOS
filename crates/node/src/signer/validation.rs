@@ -3,7 +3,7 @@ use crate::consensus::{
     codec::{self, MessageData, Signed, COMMIT, PREPARE, PROPOSAL, ROUND_CHANGE},
     journal::{Prepared, State},
 };
-use qtsos_protocol::{qbft::ExtraData, safe_rlp as r, Address, Block, Header, QbftVerifier};
+use qtsos_protocol::{safe_rlp as r, shieldbft::ExtraData, Address, Block, Header, QbftVerifier};
 use secp256k1::SecretKey;
 use std::collections::{BTreeMap, BTreeSet};
 

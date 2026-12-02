@@ -1,5 +1,5 @@
 [package]
-name = "besu-storage"
+name = "qtsos-storage-import"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

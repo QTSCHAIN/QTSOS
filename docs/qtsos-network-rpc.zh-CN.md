@@ -1,6 +1,6 @@
 # QTSOS 网络、交易池与RPC
 
-日期：2026-11-28，版本0.5.0。默认普通节点，可显式启用主动QBFT和本地投票；抗量子尚未接入。新增命令、限制与验收见 [钱包和主动QBFT](active-qbft-wallet.zh-CN.md)。
+日期：2026-11-28，版本0.5.0。默认普通节点，可显式启用主动QBFT和本地投票；抗量子尚未接入。新增命令、限制与验收见 [钱包和主动QBFT](shieldbft-wallet.zh-CN.md)。
 
 ## 原生网络
 
@@ -54,7 +54,7 @@ HTTP输入按 `2 × max_transaction_bytes + 65536` 限额（默认16 MiB加64 Ki
 - 独立测试链188868完成66项功能检查，包含七笔实际交易、合约部署/回滚、真实Besu验证者加入/退出、交易池及无peer重启，见 [验收说明](rpc-cli-acceptance.zh-CN.md) 和 [报告](test-results/rpc-cli-acceptance-v04.json)。投票由Besu测试验证者发起，QTSOS只验证结果。
 
 - 本机QTSOS双节点经真实RLPx下载执行、断点恢复、交易传播；错误网络/请求ID、Snappy限额及HTTP慢请求回归。
-- 官方Besu26.2.0 → QTSOS → 第二个Besu；独立链188868共同高度1109哈希/状态根一致。四笔legacy/type-1/type-2和两条合约日志逐字段一致，见 [报告](test-results/besu-26.2.0-local-v03.json)。
+- 官方Besu26.2.0 → QTSOS → 第二个Besu；独立链188868共同高度1109哈希/状态根一致。四笔legacy/type-1/type-2和两条合约日志逐字段一致，见 [报告](test-results/local-interoperability-v03.json)。
 - 用户提供的现网静态peer完成握手并验证第1–3块；没有现网交易或验证者签名，见 [报告](test-results/chain-88868-native-v03.json)。
 - 上游6项ECIES、EIP-8、握手及超时测试通过；本机测试不能替代全历史、持续运行、公开负载、协议审计和五验证者接管验收。
 

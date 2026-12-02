@@ -1,0 +1,108 @@
+{
+  "format": "QTSOS_PATH_RENAMING_VALIDATION_V1",
+  "date": "2026-12-02",
+  "passed": true,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "renamedTrackedPaths": 21,
+  "renames": {
+    "crates/node/examples/qbft-fixture.rs": "crates/node/examples/shieldbft-fixture.rs",
+    "crates/node/tests/active_qbft.rs": "crates/node/tests/active_shieldbft.rs",
+    "crates/protocol/src/qbft.rs": "crates/protocol/src/shieldbft.rs",
+    "crates/protocol/tests/qbft.rs": "crates/protocol/tests/shieldbft.rs",
+    "docs/active-qbft-wallet.zh-CN.md": "docs/shieldbft-wallet.zh-CN.md",
+    "docs/research/besu-26.2-bonsai-v3-data-compat.zh-CN.md": "docs/research/bonsai-v3-data-compat.zh-CN.md",
+    "docs/research/qbft-implementation-evidence.zh-CN.md": "docs/research/shieldbft-implementation-evidence.zh-CN.md",
+    "docs/research/reth-besu-storage-integration.zh-CN.md": "docs/research/storage-import-integration.zh-CN.md",
+    "docs/test-results/active-qbft-v05.json": "docs/test-results/active-shieldbft-v05.json",
+    "docs/test-results/besu-26.2.0-local-v03.json": "docs/test-results/local-interoperability-v03.json",
+    "docs/test-results/besu-26.2.0-reverse-pruned-v04.json": "docs/test-results/reverse-sync-pruned-v04.json",
+    "docs/test-results/besu-26.2.0-storage-pruned-v04.json": "docs/test-results/storage-pruned-v04.json",
+    "docs/test-results/besu-26.2.0-storage-v04.json": "docs/test-results/storage-v04.json",
+    "docs/test-results/qbft-besu26-reference.json": "docs/test-results/shieldbft-reference.json",
+    "tests/fixtures/besu26-official-qbft-vector.json": "tests/fixtures/shieldbft-header-reference.json",
+    "tools/interop/active_qbft.py": "tools/interop/active_shieldbft.py",
+    "crates/besu-storage/Cargo.toml": "crates/storage-import/Cargo.toml",
+    "crates/besu-storage/src/execution.rs": "crates/storage-import/src/execution.rs",
+    "crates/besu-storage/src/lib.rs": "crates/storage-import/src/lib.rs",
+    "crates/besu-storage/src/mpt.rs": "crates/storage-import/src/mpt.rs",
+    "crates/besu-storage/tests/native.rs": "crates/storage-import/tests/native.rs"
+  },
+  "forbiddenCurrentTrackedPathMatches": 0,
+  "tests": {
+    "workspaceAllFeaturesRelease": 108,
+    "strictClippy": true,
+    "newStorageImportFeature": true,
+    "legacyImportFeatureAlias": true,
+    "defaultBuildAndCanonicalExamples": true,
+    "rustfmt": true,
+    "pythonModuleImportsAndSyntax": true
+  },
+  "referenceAudit": {
+    "renamedPaths": 21,
+    "currentTrackedPathsWithoutLegacyNames": true,
+    "markdownLinksChecked": 110,
+    "brokenRenamedLinks": [],
+    "frozenPayloadsPreserved": [
+      {
+        "from": "docs/test-results/active-qbft-v05.json",
+        "to": "docs/test-results/active-shieldbft-v05.json",
+        "sha256": "ed295d5f1a0b830e24e89a42686812c47e79d954f86096015dcd8b84cd016010"
+      },
+      {
+        "from": "docs/test-results/besu-26.2.0-local-v03.json",
+        "to": "docs/test-results/local-interoperability-v03.json",
+        "sha256": "08ff55ff9c7229c4218100af7e96a74ecb745e26b9e05fc564b0c341681d2e43"
+      },
+      {
+        "from": "docs/test-results/besu-26.2.0-reverse-pruned-v04.json",
+        "to": "docs/test-results/reverse-sync-pruned-v04.json",
+        "sha256": "58a464e5dded2659933baf86dff56a2da7e280ceec87b84b80dfe6e74bd27d7c"
+      },
+      {
+        "from": "docs/test-results/besu-26.2.0-storage-pruned-v04.json",
+        "to": "docs/test-results/storage-pruned-v04.json",
+        "sha256": "5c4975bf341e15b77ef4474d485530896b0653ff6accd32bfec13c15caefbf18"
+      },
+      {
+        "from": "docs/test-results/besu-26.2.0-storage-v04.json",
+        "to": "docs/test-results/storage-v04.json",
+        "sha256": "2470221cfaa982300e6c56211f71c564c2fb0f6edc81db8435e06d5d5c06ebc2"
+      },
+      {
+        "from": "docs/test-results/qbft-besu26-reference.json",
+        "to": "docs/test-results/shieldbft-reference.json",
+        "sha256": "9fea4438e73f1a55174ad404049215154e4f16368b09ee854fc583c05f245ac6"
+      },
+      {
+        "from": "tests/fixtures/besu26-official-qbft-vector.json",
+        "to": "tests/fixtures/shieldbft-header-reference.json",
+        "sha256": "d8085e83b8d8367a6d60bb354978a704566ebbffb3c946b5bddb3454a542e1b7"
+      }
+    ],
+    "legacyRustModuleAlias": true,
+    "legacyCargoFeatureAlias": true
+  },
+  "protocolAudit": {
+    "consensusImplementationBytesUnchanged": true,
+    "databaseFingerprintCodeUnchanged": true,
+    "wireCodecUnchanged": true,
+    "signingFormatRetained": true,
+    "signingJournalPathRetained": true
+  },
+  "allHistoricalReportAndFixturePayloadsPreserved": 45,
+  "upstreamSourceUrlsAndLicenseTextPreserved": true,
+  "externalDependencyVersionsUnchanged": true,
+  "canonicalExample": {
+    "canonicalExample": "shieldbft-fixture",
+    "chainId": 188868,
+    "publicTestValidators": 6,
+    "generatorOutput": "Created isolated ShieldBFT chain 188868 with five public test validators and one candidate in /private/tmp/qtsos-layout-fixture-causx8ka"
+  },
+  "currentBinarySha256": "15009b18a57231e3fdb4b0140b1d90b72604977bd592ce4048dfadb09a716603",
+  "debugCompatibilityPathMatchesRelease": true,
+  "liveCompatibilityReport": "path-renaming-local.json",
+  "ownedTestProcesses": 5,
+  "ownedTestPorts": 6,
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true
+}

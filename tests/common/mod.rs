@@ -2,9 +2,9 @@
 #![allow(clippy::unwrap_used)]
 use k256::ecdsa::SigningKey;
 use qtsos_protocol::{
-    keccak256,
-    qbft::{ExtraData, Vote},
-    safe_rlp as r, Address, Block, ChainSpec, Header,
+    keccak256, safe_rlp as r,
+    shieldbft::{ExtraData, Vote},
+    Address, Block, ChainSpec, Header,
 };
 use serde_json::{json, Value};
 
