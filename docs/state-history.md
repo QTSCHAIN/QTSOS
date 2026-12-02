@@ -41,7 +41,7 @@ qtsos storage --genesis /path/to/genesis.json --chain-dir /path/to/chain \
   --address 0x0000000000000000000000000000000000000070 --slot 0x0 --block 120
 ```
 
-`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, `eth_getStorageAt`, `eth_call` and `eth_estimateGas` use the selected retained state. Simulation also uses that block's execution environment, including number, timestamp, gas limit, base fee, beneficiary and difficulty. `BLOCKHASH` resolves relative to the selected block's London execution context. Simulation never commits state changes.
+`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, `eth_getStorageAt`, `eth_call`, `eth_estimateGas` and `eth_getProof` use the selected retained state. Simulation also uses that block's execution environment, including number, timestamp, gas limit, base fee, beneficiary and difficulty. `BLOCKHASH` resolves relative to the selected block's London execution context. Simulation never commits state changes.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"eth_getBalance","params":["0x0000000000000000000000000000000000000070",{"blockNumber":"0x78"}]}

@@ -1,0 +1,193 @@
+{
+  "format": "QTSOS_RPC_PROOF_VALIDATION_V1",
+  "generatedAt": "2026-12-02T18:07:56.227719+00:00",
+  "scope": "Local synthetic chains, loopback HTTP/WebSocket/P2P listeners and public test keys only. No production chain connections. Browser excluded.",
+  "baseCommit": "5b51ae4d969cf2153a8f36b7f52f809f457ccb86",
+  "passed": true,
+  "checks": [
+    {
+      "command": "cargo check --workspace --all-targets --all-features --release --locked --offline",
+      "passed": true
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --all-features --release --locked --offline -- -D warnings",
+      "passed": true
+    },
+    {
+      "command": "cargo test --workspace --all-features --release --locked --offline",
+      "passed": true,
+      "tests": 123
+    },
+    {
+      "command": "cargo fmt --all --check",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/rpc_matrix.py --check",
+      "passed": true
+    },
+    {
+      "command": "cargo build -p qtsos-node --no-default-features --release --locked --offline --bin qtsos --example interop-fixture --example shieldbft-fixture",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/rpc_proof_local.py --previous .local/rpc-proof/qtsos-before-proof",
+      "passed": true,
+      "report": "rpc-proof-local.json"
+    },
+    {
+      "command": "git diff --check",
+      "passed": true
+    }
+  ],
+  "newMethods": [
+    "eth_getBlockReceipts",
+    "eth_getTransactionByBlockHashAndIndex",
+    "eth_getTransactionByBlockNumberAndIndex",
+    "eth_getProof"
+  ],
+  "proofVerification": {
+    "independentOfGenerator": true,
+    "verifier": "tests/common/proof.rs",
+    "coverage": [
+      "Existing and absent accounts and slots; empty tries; inline/extension paths.",
+      "Historical roots before/after pruning and restart; epoch boundary.",
+      "Tampered/truncated proofs and wrong roots fail verification.",
+      "Missing or corrupt required storage nodes fail; account-only proofs do not read storage.",
+      "HTTP and WebSocket batch parity; EIP-1898 selectors; malformed/unknown/future/pruned requests.",
+      "Storage-key count, output-byte boundary and integer overflow limits."
+    ],
+    "maxStorageKeys": 256,
+    "maxRawProofBytes": 4194304
+  },
+  "blockQueryCoverage": [
+    "Six transactions in a block spanning legacy/type-1/type-2, successful/failed execution and successful/failed creation.",
+    "Aggregate receipts equal per-transaction receipts; cumulative/per-transaction gas and global log indices agree.",
+    "Index lookups equal by-hash and hydrated block transactions.",
+    "Empty/genesis blocks, unknown blocks, huge/out-of-range indices, malformed params and pending rejection.",
+    "Historical block data remains readable after state-window shrink and pruning."
+  ],
+  "compatibility": {
+    "databaseFormatChanged": false,
+    "consensusRulesChanged": false,
+    "previousClientOpensAndAuditsDatabase": true,
+    "stateWindowRespected": true
+  },
+  "rpcMatrix": {
+    "statuses": {
+      "unsupported": 15,
+      "supported": 26,
+      "partial": 18,
+      "conditional": 3
+    },
+    "sha256": "f2174e6d666a2f1714a4895e4f2b753544fa101a577c45c798d952d2b35b9e2f"
+  },
+  "localAcceptance": {
+    "passed": true,
+    "cases": 3,
+    "ownedProcesses": 2,
+    "ownedPorts": 2,
+    "allOwnedProcessesExited": true,
+    "allOwnedPortsClosed": true
+  },
+  "binaries": {
+    "releaseSha256": "66247671ce411338cf782948b33719671dd2ce092e69fe1ea1fdff286316065e",
+    "debugCompatibilitySha256": "66247671ce411338cf782948b33719671dd2ce092e69fe1ea1fdff286316065e",
+    "previousSha256": "3bf5029ac35f2ab3c012ec665d9956d201f297ba50891b1d5887b74d88ed7975"
+  },
+  "defaultCapabilities": {
+    "ai_security_claim": false,
+    "client": "QTSOS",
+    "consensus": "ShieldBFT",
+    "consensus_implementation": "QTSOS ShieldBFT / London",
+    "database": {
+      "atomic_block_state_receipts_validator_commit": true,
+      "fast_checkpoint_restart": true,
+      "incremental_mpt": true,
+      "on_demand_state_reads": true,
+      "sync_wal": true
+    },
+    "execution": "REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers",
+    "post_quantum_implemented": false,
+    "production_validator_replacement_verified": false,
+    "reserved_interfaces": [
+      "ConsensusVerifier",
+      "PostQuantumVerifier",
+      "AuthenticationPolicy"
+    ],
+    "rpc_compatibility": {
+      "account_storage_proofs": true,
+      "block_index_transactions": true,
+      "block_receipts": true,
+      "full_ethereum_rpc": false,
+      "historical_state_queries": true,
+      "matrix_method": "qtsos_rpcCapabilities",
+      "proof_raw_bytes_max": 4194304,
+      "proof_storage_keys_max": 256,
+      "state_overrides": false
+    },
+    "services": {
+      "doctor_cli": true,
+      "health_checks": true,
+      "http_json_rpc": true,
+      "offline_transaction_signing": true,
+      "prometheus_metrics": true,
+      "qbft_vote_rpc": true,
+      "takeover_preflight": true,
+      "transaction_gossip": true,
+      "transaction_pool": true,
+      "wallet_cli": true,
+      "websocket_json_rpc": true,
+      "websocket_subscriptions": [
+        "newHeads",
+        "logs",
+        "newPendingTransactions"
+      ]
+    },
+    "signer": {
+      "distributed_ha": false,
+      "fencing": "single_authority_epochs",
+      "hardware_monotonic_counter": false,
+      "independent_process": true,
+      "rollback_protection": "separately_retained_anchor",
+      "transport": "unix_domain_socket"
+    },
+    "storage": {
+      "archive_state": false,
+      "bonsai_import_tools": false,
+      "historical_state_format": "QTSOS_CHAIN v3 (opt-in)",
+      "history_window_default": 1,
+      "history_window_max": 100000,
+      "history_window_persistent": true,
+      "primary": "QTSOS_CHAIN v2"
+    },
+    "transports": {
+      "devp2p": true,
+      "rlpx_eth68": true,
+      "rpc_execute_sync": true,
+      "rpc_raw_block_bootstrap": true,
+      "static_enode_peers": true,
+      "udp_discovery": false
+    },
+    "validation": {
+      "block_gas_used": true,
+      "full_block_execution_state_root": true,
+      "logs_bloom": true,
+      "parent_link": true,
+      "qbft_commit_certificates": true,
+      "receipts_root": true,
+      "transaction_authorization": true,
+      "transaction_root": true,
+      "validator_votes_and_epochs": true
+    },
+    "validator_mode_default": false,
+    "validator_signing": true,
+    "version": "0.5.0"
+  },
+  "limitations": [
+    "No production-chain history or validator replacement validation.",
+    "Proof verification requires an independently trusted block state root; proof data alone does not establish finality.",
+    "Proofs require retained state and are not archive recovery.",
+    "Previous-client database compatibility is verified locally; a fresh reference-client RPC differential is not claimed."
+  ]
+}

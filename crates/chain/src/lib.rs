@@ -2,6 +2,8 @@
 mod execution;
 mod history;
 pub use history::{StateAt, StateHistoryInfo, MAX_HISTORY_WINDOW};
+mod proof;
+pub use proof::{AccountProof, StorageProof, MAX_PROOF_BYTES, MAX_PROOF_STORAGE_KEYS};
 mod proposal;
 mod simulation;
 mod state;
@@ -29,6 +31,8 @@ use trie_state::StateView;
 pub enum Error {
     #[error("chain validation failed: {0}")]
     Invalid(String),
+    #[error("resource limit exceeded: {0}")]
+    LimitExceeded(String),
     #[error("state at block {requested} unavailable; retained range {earliest}..={latest}")]
     StateUnavailable {
         requested: u64,

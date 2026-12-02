@@ -111,9 +111,9 @@ curl -sS http://127.0.0.1:8545 \
 
 The current release is **v0.5.0, a development preview**. Core execution, storage, networking, transaction processing, RPC, and active validator functions have been exercised on local test networks. Validation records cover state and receipt consistency, validator handover, transaction pool recovery, signer safeguards, WebSocket subscriptions, and large-message transport.
 
-Historical balance, nonce, code, storage, calls and gas estimation are available within an explicitly retained state window. The default retains one state; larger windows are opt-in and do not recover pruned history. The [RPC compatibility matrix](docs/rpc-compatibility.md) lists supported methods, parameters and limitations.
+Historical balance, nonce, code, storage, account/storage proofs, calls and gas estimation are available within an explicitly retained state window. The default retains one state; larger windows are opt-in and do not recover pruned history. The [RPC compatibility matrix](docs/rpc-compatibility.md) lists supported methods, parameters and limitations.
 
-Further work includes public performance benchmarks, sustained-load and fault testing, broader EVM fork support, archive/state-proof APIs, networking improvements, distributed signer availability, and post-quantum authentication. Production deployment and independent security review remain release milestones.
+Further work includes public performance benchmarks, sustained-load and fault testing, broader EVM fork support, archive state and broader RPC coverage, networking improvements, distributed signer availability, and post-quantum authentication. Production deployment and independent security review remain release milestones.
 
 ## Build Checks
 
@@ -131,6 +131,7 @@ English operational references:
 
 - [RPC compatibility matrix](docs/rpc-compatibility.md)
 - [Historical state, pruning and local format rollback](docs/state-history.md)
+- [Block receipts, transaction indices and state proofs](docs/rpc-proofs.md)
 - [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
 
 Additional detailed guides are available in Chinese:

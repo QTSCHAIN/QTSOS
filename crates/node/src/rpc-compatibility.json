@@ -202,12 +202,17 @@
     },
     {
       "method": "eth_getBlockReceipts",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag, raw hash, or EIP-1898 object"
+      ],
+      "notes": "Canonical London receipts in transaction order; unknown block returns null; genesis/empty blocks return []; pending unavailable. Independent of the state window."
     },
     {
       "method": "eth_getBlockTransactionCountByHash",
@@ -286,12 +291,19 @@
     },
     {
       "method": "eth_getProof",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 3,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "address",
+        "storage keys array",
+        "block?"
+      ],
+      "notes": "EIP-1186 account/storage inclusion and absence proofs at retained state; EIP-1898 selectors; default latest. Up to 256 keys and 4 MiB raw proof nodes. Hex storage keys allow leading zeroes, 1..64 digits, and are returned as padded 32-byte data. Missing/corrupt trie nodes are errors; pending unavailable."
     },
     {
       "method": "eth_getStorageAt",
@@ -311,21 +323,33 @@
     },
     {
       "method": "eth_getTransactionByBlockHashAndIndex",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block hash",
+        "transaction index quantity"
+      ],
+      "notes": "Canonical transaction with block context; unknown block or out-of-range index returns null. Independent of the state window."
     },
     {
       "method": "eth_getTransactionByBlockNumberAndIndex",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag",
+        "transaction index quantity"
+      ],
+      "notes": "Canonical transaction with block context; unknown block or out-of-range index returns null; pending unavailable. Independent of the state window."
     },
     {
       "method": "eth_getTransactionByHash",
@@ -771,5 +795,11 @@
       ],
       "notes": "Keccak-256; at most 1 MiB input."
     }
-  ]
+  ],
+  "proofLimits": {
+    "maxStorageKeys": 256,
+    "maxRawNodeBytes": 4194304,
+    "storageKeyResponse": "32-byte padded data",
+    "retainedStateRequired": true
+  }
 }

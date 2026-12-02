@@ -74,6 +74,7 @@ impl From<Box<dyn std::error::Error + Send + Sync>> for RpcError {
 impl From<qtsos_chain::Error> for RpcError {
     fn from(error: qtsos_chain::Error) -> Self {
         match error {
+            qtsos_chain::Error::LimitExceeded(message) => Self::new(-32005, message),
             qtsos_chain::Error::StateUnavailable {
                 requested,
                 earliest,
@@ -129,39 +130,52 @@ fn number(value: &Value, chain: &Chain) -> RpcResult<u64> {
         _ => numeric(value)?.try_into().map_err(|_| RpcError::params()),
     }
 }
-fn state_at<'a>(value: Option<&Value>, chain: &'a Chain) -> RpcResult<StateAt<'a>> {
-    let height = match value {
-        None => chain.head().number,
-        Some(Value::Object(object)) => {
-            if object
-                .keys()
-                .any(|k| !matches!(k.as_str(), "blockHash" | "blockNumber" | "requireCanonical"))
-            {
-                return Err(RpcError::params());
-            }
-            match (object.get("blockHash"), object.get("blockNumber")) {
-                (Some(id), None) => {
-                    if object
-                        .get("requireCanonical")
-                        .is_some_and(|v| !v.is_boolean())
-                    {
-                        return Err(RpcError::params());
-                    }
-                    chain
-                        .block_by_hash(hash(id)?)?
-                        .ok_or_else(|| RpcError::new(-32001, "block unavailable"))?
-                        .header
-                        .number
-                }
-                (None, Some(n)) if !object.contains_key("requireCanonical") => {
-                    numeric(n)?.try_into().map_err(|_| RpcError::params())?
-                }
-                _ => return Err(RpcError::params()),
-            }
+/// Resolve EIP-1898 selectors independently of whether state is retained.
+fn selected_number(value: &Value, chain: &Chain) -> RpcResult<Option<u64>> {
+    if let Value::Object(object) = value {
+        if object
+            .keys()
+            .any(|k| !matches!(k.as_str(), "blockHash" | "blockNumber" | "requireCanonical"))
+        {
+            return Err(RpcError::params());
         }
-        Some(value) => number(value, chain)?,
-    };
+        match (object.get("blockHash"), object.get("blockNumber")) {
+            (Some(id), None) => {
+                if object
+                    .get("requireCanonical")
+                    .is_some_and(|v| !v.is_boolean())
+                {
+                    return Err(RpcError::params());
+                }
+                Ok(chain
+                    .block_by_hash(hash(id)?)?
+                    .map(|block| block.header.number))
+            }
+            (None, Some(n)) if !object.contains_key("requireCanonical") => Ok(Some(
+                numeric(n)?.try_into().map_err(|_| RpcError::params())?,
+            )),
+            _ => Err(RpcError::params()),
+        }
+    } else {
+        Ok(Some(number(value, chain)?))
+    }
+}
+fn state_at<'a>(value: Option<&Value>, chain: &'a Chain) -> RpcResult<StateAt<'a>> {
+    let height = value
+        .map(|value| selected_number(value, chain))
+        .transpose()?
+        .unwrap_or(Some(chain.head().number))
+        .ok_or_else(|| RpcError::new(-32001, "block unavailable"))?;
     Ok(chain.state_at(height)?)
+}
+fn proof_key(value: &Value) -> RpcResult<U256> {
+    let text = string(value)?
+        .strip_prefix("0x")
+        .ok_or_else(RpcError::params)?;
+    if text.is_empty() || text.len() > 64 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(RpcError::params());
+    }
+    U256::from_str_radix(text, 16).map_err(|_| RpcError::params())
 }
 fn call_request(
     value: &Value,
@@ -344,6 +358,62 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
             let slot = numeric(arg(params, 1)?)?;
             let state = state_at(params.get(2), chain)?;
             Ok(model::data(&state.storage(who, slot)?.to_be_bytes::<32>()))
+        }
+        "eth_getProof" => {
+            let who = address(arg(params, 0)?)?;
+            let keys = arg(params, 1)?.as_array().ok_or_else(RpcError::params)?;
+            if keys.len() > qtsos_chain::MAX_PROOF_STORAGE_KEYS {
+                return Err(RpcError::new(-32005, "proof storage key count exceeds 256"));
+            }
+            let slots = keys.iter().map(proof_key).collect::<RpcResult<Vec<_>>>()?;
+            Ok(model::proof(
+                state_at(params.get(2), chain)?.proof(who, &slots)?,
+            ))
+        }
+        "eth_getBlockReceipts" => {
+            let selector = arg(params, 0)?;
+            let height = if selector
+                .as_str()
+                .is_some_and(|s| s.starts_with("0x") && s.len() == 66)
+            {
+                chain
+                    .block_by_hash(hash(selector)?)?
+                    .map(|b| b.header.number)
+            } else {
+                selected_number(selector, chain)?
+            };
+            let Some(height) = height.filter(|n| *n <= chain.head().number) else {
+                return Ok(Value::Null);
+            };
+            Ok(json!(model::receipts(chain, &chain.block(height)?)?))
+        }
+        "eth_getTransactionByBlockHashAndIndex" | "eth_getTransactionByBlockNumberAndIndex" => {
+            let index = numeric(arg(params, 1)?)?;
+            let block = if method == "eth_getTransactionByBlockHashAndIndex" {
+                chain.block_by_hash(hash(arg(params, 0)?)?)?
+            } else {
+                let height = number(arg(params, 0)?, chain)?;
+                if height > chain.head().number {
+                    None
+                } else {
+                    Some(chain.block(height)?)
+                }
+            };
+            let Some(block) = block else {
+                return Ok(Value::Null);
+            };
+            let Ok(index) = usize::try_from(index) else {
+                return Ok(Value::Null);
+            };
+            let Some(raw) = block.transactions.get(index) else {
+                return Ok(Value::Null);
+            };
+            Ok(model::transaction(
+                raw,
+                chain.chain_id(),
+                Some(&block),
+                index,
+            )?)
         }
         "eth_getBlockByNumber"
         | "eth_getBlockByHash"

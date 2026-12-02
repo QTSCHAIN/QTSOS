@@ -19,7 +19,7 @@ def render():
         "State reads and simulations accept `latest`, `safe`, `finalized`, `earliest`, a hex block number, `{blockNumber: quantity}`, or `{blockHash: data, requireCanonical?: bool}`.",
         "The default is `latest`. All stored blocks are canonical and finalized. `safe` and `finalized` select the head.",
         "`blockNumber` and `blockHash` are mutually exclusive; `requireCanonical` is a boolean and only permitted with `blockHash`. Unknown object fields are rejected.",
-        "Historical account queries and simulations require a retained post-block state. Block bodies, transaction indexes, receipts, logs and fee history do not depend on that state window.",
+        "Historical account queries, proofs and simulations require a retained post-block state. Block bodies, transaction indexes, receipts, logs and fee history do not depend on that state window.",
         matrix["pendingState"],
         "See [State history](state-history.md) for retention, pruning, configuration and rollback procedures.", "",
         "Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898) and [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474) within the documented subset.", "",
@@ -42,6 +42,13 @@ def render():
                   "State-unavailable errors include hex `requestedBlock`, `earliestAvailableBlock`, and `latestAvailableBlock` when a numeric height is known.",
                   "Simulation accepts only the listed call fields and at most two parameters. State overrides, block overrides, nonce/type fields, blob and authorization-list fields are rejected.",
                   "Request byte limits are configurable with resource profiles. WebSocket connection/subscription/queue limits and timeouts are configurable separately.", ""])
+    proof = matrix["proofLimits"]
+    lines.extend(["## State proofs", "",
+                  "`eth_getProof` returns [EIP-1186](https://eips.ethereum.org/EIPS/eip-1186) account and storage paths tied to the selected block's `stateRoot`.",
+                  "A missing account or slot returns a verifiable absence path and zero values. Empty tries use empty proof arrays. Missing or corrupt required trie nodes return an error.",
+                  "Maximum storage keys: " + str(proof["maxStorageKeys"]) + "; maximum aggregate raw RLP proof bytes: " + str(proof["maxRawNodeBytes"]) + ". Limits return -32005 before a response is returned.",
+                  "Storage keys accept 0x-prefixed hex with 1..64 digits, including zero padding. Returned keys are 32-byte padded data; balance, nonce and storage values are quantities. Requested order and duplicate slots are preserved.",
+                  "Proofs authenticate against a trusted block state root; they do not themselves establish that the supplied block is canonical or finalized.", ""])
     return "\n".join(lines)
 
 

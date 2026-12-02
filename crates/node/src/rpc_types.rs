@@ -190,3 +190,12 @@ fn limited_receipts(
     }
     Ok(results)
 }
+
+/// Wire formatting stays here: trie code exposes typed values and raw RLP nodes.
+pub(crate) fn proof(value: qtsos_chain::AccountProof) -> Value {
+    let nodes = |proof: &[Vec<u8>]| proof.iter().map(|node| data(node)).collect::<Vec<_>>();
+    json!({"address":value.address,"balance":quantity(value.account.balance),"nonce":quantity(value.account.nonce),
+        "codeHash":value.account.code_hash,"storageHash":value.account.storage_root,
+        "accountProof":nodes(&value.account_proof),
+        "storageProof":value.storage_proof.iter().map(|slot|json!({"key":data(&slot.key.to_be_bytes::<32>()),"value":quantity(slot.value),"proof":nodes(&slot.proof)})).collect::<Vec<_>>()})
+}

@@ -1,0 +1,56 @@
+{
+  "format": "QTSOS_RPC_PROOF_ACCEPTANCE_V1",
+  "historyWindow": 8,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-0ih25484",
+  "cases": [
+    {
+      "name": "receipt and index APIs match canonical block and transaction queries",
+      "passed": true,
+      "height": "0x2",
+      "blockHash": "0x21022069bc489b356be7f2bb342954e830f23e27c01e5dd9c233b6b060be1609",
+      "transactions": 1,
+      "transaction": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b"
+    },
+    {
+      "name": "retained EIP-1898 account and absence proofs agree with state queries",
+      "passed": true,
+      "stateRoot": "0x0d5098c70fc1666c512d977d6dd911123c24cd17428bc796f159625cd55ccfe4",
+      "storageKeys": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "cryptographicVerification": "separate Rust integration tests use a verifier independent of the proof generator"
+    },
+    {
+      "name": "same database preserves proofs, receipts and indices after pruning and restart",
+      "passed": true,
+      "previousClientDatabaseCompatible": true,
+      "height": "0x2"
+    }
+  ],
+  "passed": true,
+  "binarySha256": "66247671ce411338cf782948b33719671dd2ce092e69fe1ea1fdff286316065e",
+  "processes": [
+    {
+      "phase": "proof-validator",
+      "pid": 53619,
+      "stdout": "/private/tmp/qtsos-shieldbft-0ih25484/proof-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0ih25484/proof-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "proof-reopened-reader",
+      "pid": 53633,
+      "stdout": "/private/tmp/qtsos-shieldbft-0ih25484/proof-reopened-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0ih25484/proof-reopened-reader.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    54842,
+    54843
+  ]
+}

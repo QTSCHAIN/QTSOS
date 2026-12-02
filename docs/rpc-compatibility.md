@@ -11,7 +11,7 @@ This is a method and parameter compatibility inventory, not a claim of complete 
 State reads and simulations accept `latest`, `safe`, `finalized`, `earliest`, a hex block number, `{blockNumber: quantity}`, or `{blockHash: data, requireCanonical?: bool}`.
 The default is `latest`. All stored blocks are canonical and finalized. `safe` and `finalized` select the head.
 `blockNumber` and `blockHash` are mutually exclusive; `requireCanonical` is a boolean and only permitted with `blockHash`. Unknown object fields are rejected.
-Historical account queries and simulations require a retained post-block state. Block bodies, transaction indexes, receipts, logs and fee history do not depend on that state window.
+Historical account queries, proofs and simulations require a retained post-block state. Block bodies, transaction indexes, receipts, logs and fee history do not depend on that state window.
 Only transaction count uses pool state; feeHistory pending aliases latest. Other pending state/block requests return -32001.
 See [State history](state-history.md) for retention, pruning, configuration and rollback procedures.
 
@@ -35,17 +35,17 @@ Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS
 | `eth_getBalance` | partial | http, websocket | 1..2 | address, block? | Default latest; retained post-block state only; EIP-1898 supported. |
 | `eth_getBlockByHash` | partial | http, websocket | 2..2 | block number/tag or hash, fullTransactions bool | All canonical finalized blocks; unknown returns null; pending unavailable. |
 | `eth_getBlockByNumber` | partial | http, websocket | 2..2 | block number/tag or hash, fullTransactions bool | All canonical finalized blocks; unknown returns null; pending unavailable. |
-| `eth_getBlockReceipts` | unsupported | — | — | — | Not implemented; returns -32601. |
+| `eth_getBlockReceipts` | partial | http, websocket | 1..1 | block number/tag, raw hash, or EIP-1898 object | Canonical London receipts in transaction order; unknown block returns null; genesis/empty blocks return []; pending unavailable. Independent of the state window. |
 | `eth_getBlockTransactionCountByHash` | partial | http, websocket | 1..1 | block number/tag or hash | All canonical finalized blocks; unknown returns null; pending unavailable. |
 | `eth_getBlockTransactionCountByNumber` | partial | http, websocket | 1..1 | block number/tag or hash | All canonical finalized blocks; unknown returns null; pending unavailable. |
 | `eth_getCode` | partial | http, websocket | 1..2 | address, block? | Default latest; retained post-block state only; EIP-1898 supported. |
 | `eth_getFilterChanges` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_getFilterLogs` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_getLogs` | partial | http, websocket | 1..1 | filter {fromBlock?, toBlock?, blockHash?, address?, topics?} | Maximum 2048 blocks and 4096 results; blockHash excludes range fields. |
-| `eth_getProof` | unsupported | — | — | — | Not implemented; returns -32601. |
+| `eth_getProof` | partial | http, websocket | 2..3 | address, storage keys array, block? | EIP-1186 account/storage inclusion and absence proofs at retained state; EIP-1898 selectors; default latest. Up to 256 keys and 4 MiB raw proof nodes. Hex storage keys allow leading zeroes, 1..64 digits, and are returned as padded 32-byte data. Missing/corrupt trie nodes are errors; pending unavailable. |
 | `eth_getStorageAt` | partial | http, websocket | 2..3 | address, slot quantity, block? | 32-byte result; retained state; EIP-1898 supported. |
-| `eth_getTransactionByBlockHashAndIndex` | unsupported | — | — | — | Not implemented; returns -32601. |
-| `eth_getTransactionByBlockNumberAndIndex` | unsupported | — | — | — | Not implemented; returns -32601. |
+| `eth_getTransactionByBlockHashAndIndex` | partial | http, websocket | 2..2 | block hash, transaction index quantity | Canonical transaction with block context; unknown block or out-of-range index returns null. Independent of the state window. |
+| `eth_getTransactionByBlockNumberAndIndex` | partial | http, websocket | 2..2 | block number/tag, transaction index quantity | Canonical transaction with block context; unknown block or out-of-range index returns null; pending unavailable. Independent of the state window. |
 | `eth_getTransactionByHash` | supported | http, websocket | 1..1 | transaction hash | Unknown returns null; pending transaction receipts return null. |
 | `eth_getTransactionCount` | partial | http, websocket | 1..2 | address, block? | Retained state; pending includes executable pool nonce sequence. |
 | `eth_getTransactionReceipt` | supported | http, websocket | 1..1 | transaction hash | Unknown returns null; pending transaction receipts return null. |
@@ -104,3 +104,11 @@ Unknown transactions/blocks return null for lookup methods; missing/pruned state
 State-unavailable errors include hex `requestedBlock`, `earliestAvailableBlock`, and `latestAvailableBlock` when a numeric height is known.
 Simulation accepts only the listed call fields and at most two parameters. State overrides, block overrides, nonce/type fields, blob and authorization-list fields are rejected.
 Request byte limits are configurable with resource profiles. WebSocket connection/subscription/queue limits and timeouts are configurable separately.
+
+## State proofs
+
+`eth_getProof` returns [EIP-1186](https://eips.ethereum.org/EIPS/eip-1186) account and storage paths tied to the selected block's `stateRoot`.
+A missing account or slot returns a verifiable absence path and zero values. Empty tries use empty proof arrays. Missing or corrupt required trie nodes return an error.
+Maximum storage keys: 256; maximum aggregate raw RLP proof bytes: 4194304. Limits return -32005 before a response is returned.
+Storage keys accept 0x-prefixed hex with 1..64 digits, including zero padding. Returned keys are 32-byte padded data; balance, nonce and storage values are quantities. Requested order and duplicate slots are preserved.
+Proofs authenticate against a trusted block state root; they do not themselves establish that the supplied block is canonical or finalized.
