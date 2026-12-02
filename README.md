@@ -34,7 +34,7 @@ Command naming and existing-chain compatibility are documented in the [ShieldBFT
 | --- | --- |
 | EVM execution | REVM-based execution with the Berlin/London profile; legacy, access-list, and dynamic-fee transactions; contract deployment, calls, events, and receipts |
 | Block verification | Parent linkage, transaction authorization, consensus certificates, gas usage, logs bloom, transaction roots, receipt roots, and state roots |
-| Persistent state | QTSOS database schema over RocksDB, incremental Merkle Patricia Trie updates, atomic commits, synchronous write-ahead logging, and restart checkpoints |
+| Persistent state | QTSOS database schema over RocksDB, incremental Merkle Patricia Trie updates, atomic commits, synchronous write-ahead logging, restart checkpoints, and a configurable persisted historical-state window |
 | Networking | Native encrypted RLPx connections, eth/68 sessions, static peers, block synchronization, and transaction propagation |
 | Transaction pool | Admission checks, pending and queued transactions, fee-based replacement, resource limits, expiry, persistence, and restart revalidation |
 | Developer APIs | HTTP and WebSocket JSON-RPC; accounts, blocks, transactions, receipts, logs, read-only calls, gas estimation, and signed transaction submission |
@@ -111,12 +111,15 @@ curl -sS http://127.0.0.1:8545 \
 
 The current release is **v0.5.0, a development preview**. Core execution, storage, networking, transaction processing, RPC, and active validator functions have been exercised on local test networks. Validation records cover state and receipt consistency, validator handover, transaction pool recovery, signer safeguards, WebSocket subscriptions, and large-message transport.
 
-Further work includes public performance benchmarks, sustained-load and fault testing, broader EVM fork support, historical-state APIs, networking improvements, distributed signer availability, and post-quantum authentication. Production deployment and independent security review remain release milestones.
+Historical balance, nonce, code, storage, calls and gas estimation are available within an explicitly retained state window. The default retains one state; larger windows are opt-in and do not recover pruned history. The [RPC compatibility matrix](docs/rpc-compatibility.md) lists supported methods, parameters and limitations.
+
+Further work includes public performance benchmarks, sustained-load and fault testing, broader EVM fork support, archive/state-proof APIs, networking improvements, distributed signer availability, and post-quantum authentication. Production deployment and independent security review remain release milestones.
 
 ## Build Checks
 
 ```sh
 cargo fmt --all --check
+python3 tools/verify/rpc_matrix.py --check
 cargo check -p qtsos-node --no-default-features --locked
 cargo clippy --workspace --all-targets --all-features --release --locked -- -D warnings
 cargo test --workspace --all-features --release --locked
@@ -124,7 +127,13 @@ cargo test --workspace --all-features --release --locked
 
 ## Documentation
 
-The following detailed guides are currently available in Chinese:
+English operational references:
+
+- [RPC compatibility matrix](docs/rpc-compatibility.md)
+- [Historical state, pruning and local format rollback](docs/state-history.md)
+- [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
+
+Additional detailed guides are available in Chinese:
 
 - [Project terminology](CONTEXT.md)
 - [Architecture](docs/adr/0001-independent-client.zh-CN.md)

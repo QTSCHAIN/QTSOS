@@ -34,10 +34,10 @@ RLPx传输复用固定Reth提交的7份源码，保留许可证和来源摘要�
 | 链状态 | eth_blockNumber、eth_syncing、eth_getBalance、eth_getTransactionCount、eth_getCode、eth_getStorageAt |
 | 历史区块/交易 | eth_getBlockByNumber、eth_getBlockByHash、eth_getBlockTransactionCountByNumber/Hash、eth_getTransactionByHash、eth_getTransactionReceipt |
 | 调用与交易 | eth_call、eth_estimateGas、eth_sendRawTransaction、eth_gasPrice、eth_maxPriorityFeePerGas、eth_feeHistory |
-| 日志与本地状态 | eth_getLogs、eth_accounts、txpool_status、txpool_content、qtsos_status、rpc_modules |
+| 日志与本地状态 | eth_getLogs、eth_accounts、txpool_status、txpool_content、qtsos_status、qtsos_stateHistory、qtsos_rpcCapabilities、rpc_modules |
 | QBFT查询和管理 | qbft_getValidatorsByBlockNumber、qbft_getValidatorsByBlockHash、qtsos_getBlockSigners；显式启用后支持qbft_proposeValidatorVote、qbft_discardValidatorVote、qbft_getPendingVotes |
 
-支持JSON-RPC 2.0单条、批量和notification。未知方法返回-32601，参数错误-32602；查询未保存的历史状态返回-32001。最新状态标签latest/safe/finalized对应当前QBFT提交链头，历史区块和收据仍可查。历史状态执行及pending余额/代码/storage/call不支持；pending nonce单独投影。eth_accounts为空数组。
+支持JSON-RPC 2.0单条、批量和notification。未知方法返回-32601，参数错误-32602；查询未保存的历史状态返回-32001。最新状态标签latest/safe/finalized对应当前ShieldBFT提交链头，历史区块和收据仍可查。可通过 `--history-state-window` 配置持久化历史状态窗口，默认1且包含链头；窗口内支持历史余额、nonce、代码、storage及call/estimateGas，支持EIP-1898对象选择。扩大窗口不会恢复已丢弃状态。pending余额/代码/storage/call不支持；pending nonce单独投影。eth_accounts为空数组。参数数量、支持范围与错误见[RPC兼容性矩阵](rpc-compatibility.md)，配置、修剪及v3到v2的显式回退见[历史状态](state-history.md)。
 
 QBFT按块查询返回生成该块时的验证者；`qbft_getValidatorsByBlockNumber("pending")`返回应用链头投票之后、用于下一块的验证者。历史查询从已验证区块的extraData读取，pending从已提交验证者快照读取。`safe/finalized`作为当前提交链头别名；本轮实测Besu26.2.0的两个QBFT标签返回-39001，不能按新版文档假定其支持。配置active验证者并通过 `--qbft-vote-rpc`开启本机管理后，`qbft_proposeValidatorVote`和`qbft_discardValidatorVote`持久保存/撤销本地提案，`qbft_getPendingVotes`读取本地提案；否则返回-32004。true仅代表本地接受管理操作，生效须实际多数区块投票。
 

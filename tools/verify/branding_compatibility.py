@@ -21,7 +21,9 @@ class Check:
         self.ports = set()
         self.actors = {}
         self.report = {
-            "format": "QTSOS_SHIELDBFT_BRANDING_COMPATIBILITY_V1",
+            "format": ("QTSOS_STATE_HISTORY_COMPATIBILITY_V1" if args.history_window
+                       else "QTSOS_SHIELDBFT_BRANDING_COMPATIBILITY_V1"),
+            "historyWindow": args.history_window,
             "scope": "local-only chain 188868; public test keys; no production peers",
             "workDirectory": str(self.root),
             "cases": [],
@@ -173,6 +175,16 @@ class Check:
         journal = validator["node"] / "qbft-journal"
         assert (journal / "CURRENT").is_file()
         self.report["initialHead"] = old_info["head"]
+        if self.args.history_window:
+            policy = self.cli(current, "state-history", "--genesis", self.genesis,
+                              "--chain-dir", validator["chain"], "--window", self.args.history_window)
+            assert policy["storageVersion"] == 3
+            rejected = subprocess.run([str(previous), "status", "--genesis", str(self.genesis),
+                                       "--chain-dir", str(validator["chain"])], capture_output=True, timeout=30)
+            assert rejected.returncode != 0 and b"unknown QTSOS database format/version" in rejected.stderr
+            assert self.cli(current, "state-history", "--genesis", self.genesis,
+                            "--chain-dir", validator["chain"]) == policy
+            self.record("opt-in history rejects legacy writers before mutation", policy=policy)
         validator = self.start("validator", current, "shieldbft-validator", validator=True)
         self.until(lambda: self.head(validator) >= old_info["head"]["number"] + 2)
         old_reader = self.start("previous-reader", previous, "previous-reader",
@@ -186,6 +198,24 @@ class Check:
         frozen = self.cli(current, "status", "--genesis", self.genesis,
                           "--chain-dir", validator["chain"])
         height = frozen["head"]["number"]
+        if self.args.history_window:
+            policy = self.cli(current, "state-history", "--genesis", self.genesis,
+                              "--chain-dir", validator["chain"])
+            assert policy["windowBlocks"] == self.args.history_window
+            assert policy["availableStates"] >= 2
+            pruned = self.cli(current, "prune-state", "--genesis", self.genesis,
+                              "--chain-dir", validator["chain"])
+            assert pruned["stateHistory"] == policy
+            for number in range(policy["earliestAvailableBlock"], height + 1):
+                self.cli(current, "account", "--genesis", self.genesis,
+                         "--chain-dir", validator["chain"], "--address", wallet["address"], "--block", number)
+            self.cli(current, "state-history", "--genesis", self.genesis,
+                     "--chain-dir", validator["chain"], "--window", 1)
+            frozen = self.cli(current, "status", "--genesis", self.genesis,
+                              "--chain-dir", validator["chain"])
+            assert frozen["schema_version"] == 2
+            self.record("retained roots survive pruning; explicit downgrade preserves head and journal",
+                        retainedPolicy=policy, height=height)
         for replica in [reader, old_reader]:
             self.until(lambda replica=replica: self.head(replica) == height)
             assert self.rpc(replica, "eth_getTransactionReceipt", [tx1]) == receipt1
@@ -253,6 +283,7 @@ def main():
     parser.add_argument("--current", type=Path, default=Path("target/release/qtsos"))
     parser.add_argument("--fixture", type=Path, default=Path("target/release/examples/interop-fixture"))
     parser.add_argument("--output", type=Path, default=Path("docs/test-results/shieldbft-branding-local.json"))
+    parser.add_argument("--history-window", type=int, choices=range(2, 100001), metavar="2..100000")
     args = parser.parse_args()
     for name in ["previous", "current", "fixture"]:
         setattr(args, name, getattr(args, name).resolve(strict=True))

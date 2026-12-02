@@ -215,7 +215,7 @@ enum Command {
     /// Run native RLPx/eth-68 networking, transaction pool and HTTP/WebSocket JSON-RPC.
     Run {
         #[command(flatten)]
-        chain: ChainArgs,
+        chain: Box<ChainArgs>,
         #[arg(long, default_value = ".local/qtsos-network")]
         node_dir: PathBuf,
         #[arg(long)]
@@ -241,7 +241,10 @@ enum Command {
         max_sync_blocks: Option<u64>,
         #[arg(long)]
         run_seconds: Option<u64>,
-        /// Periodically keep only nodes reachable from current state; retain all blocks/receipts.
+        /// Retain N post-block states including the head; omitted preserves the stored policy.
+        #[arg(long)]
+        history_state_window: Option<u64>,
+        /// Periodically prune nodes outside the retained state window; retain blocks/receipts.
         #[arg(long)]
         prune_state: bool,
         /// Opt in to active ShieldBFT using an encrypted local V3 keystore.
@@ -308,6 +311,13 @@ enum Command {
         #[command(flatten)]
         chain: ChainArgs,
     },
+    /// Inspect or configure the persisted state window; requires exclusive database access.
+    StateHistory {
+        #[command(flatten)]
+        chain: ChainArgs,
+        #[arg(long)]
+        window: Option<u64>,
+    },
     /// Inspect the authenticated QTSOS head and current state.
     Status {
         #[command(flatten)]
@@ -318,12 +328,16 @@ enum Command {
         #[command(flatten)]
         chain: ChainArgs,
         #[arg(long)]
+        block: Option<u64>,
+        #[arg(long)]
         address: Address,
     },
     /// Read a slot from QTSOS's own state.
     Storage {
         #[command(flatten)]
         chain: ChainArgs,
+        #[arg(long)]
+        block: Option<u64>,
         #[arg(long)]
         address: Address,
         #[arg(long)]
@@ -767,6 +781,7 @@ fn run(cli: Cli) -> Result<()> {
             max_sync_blocks,
             run_seconds,
             prune_state,
+            history_state_window,
             validator_keystore,
             validator_password_file,
             validator_signer_socket,
@@ -796,6 +811,7 @@ fn run(cli: Cli) -> Result<()> {
             config.health.max_head_age_seconds = health_max_head_age_seconds;
             config.max_sync_blocks = max_sync_blocks;
             config.prune_interval_blocks = prune_state.then_some(100_000);
+            config.history_state_window = history_state_window;
             if let Some(socket) = validator_signer_socket {
                 config.remote_validator = Some(qtsos_node::consensus::RemoteValidatorConfig {
                     socket,
@@ -848,21 +864,35 @@ fn run(cli: Cli) -> Result<()> {
         Command::PruneState { chain } => print(chain.existing()?.prune_state()?),
         Command::Init { chain } => print(chain.open()?.info()?),
         Command::Status { chain } => print(chain.existing()?.info()?),
-        Command::Account { chain, address } => {
+        Command::StateHistory { chain, window } => {
+            let mut chain = chain.existing()?;
+            if let Some(window) = window {
+                chain.configure_state_history(window)?;
+            }
+            print(chain.state_history())
+        }
+        Command::Account {
+            chain,
+            address,
+            block,
+        } => {
             let chain = chain.existing()?;
-            let account = chain.account(address)?.map(|account| json!({"nonce":account.nonce,"balance":account.balance,
+            let state = chain.state_at(block.unwrap_or(chain.head().number))?;
+            let account = state.account(address)?.map(|account| json!({"nonce":account.nonce,"balance":account.balance,
                 "code":format!("0x{}",hex::encode(&account.code)),"storage_slots":account.storage.len()}));
-            print(json!({"at":chain.head().summary()?,"address":address,"account":account}))
+            print(json!({"at":state.header().summary()?,"address":address,"account":account}))
         }
         Command::Storage {
+            block,
             chain,
             address,
             slot,
         } => {
             let chain = chain.existing()?;
+            let state = chain.state_at(block.unwrap_or(chain.head().number))?;
             let slot = qtsos_protocol::spec::quantity(&json!(slot))?;
             print(
-                json!({"at":chain.head().summary()?,"address":address,"slot":slot,"value":chain.storage(address,slot)?}),
+                json!({"at":state.header().summary()?,"address":address,"slot":slot,"value":state.storage(address,slot)?}),
             )
         }
         Command::Block { chain, number } => {
@@ -1060,7 +1090,7 @@ fn run(cli: Cli) -> Result<()> {
             )
         }
         Command::Capabilities => print(
-            json!({"client":"QTSOS","version":env!("CARGO_PKG_VERSION"),"consensus":qtsos_protocol::CONSENSUS_NAME,"consensus_implementation":qtsos_node::CONSENSUS_IMPLEMENTATION,"storage":{"primary":"QTSOS_CHAIN v2","bonsai_import_tools":cfg!(feature="besu-import")},"transports":{"rpc_execute_sync":true,"rpc_raw_block_bootstrap":true,"devp2p":true,"rlpx_eth68":true,"static_enode_peers":true,"udp_discovery":false},"signer":{"independent_process":true,"transport":"unix_domain_socket","fencing":"single_authority_epochs","rollback_protection":"separately_retained_anchor","hardware_monotonic_counter":false,"distributed_ha":false},"services":{"takeover_preflight":true,"doctor_cli":true,"health_checks":true,"prometheus_metrics":true,"websocket_json_rpc":true,"websocket_subscriptions":["newHeads","logs","newPendingTransactions"],"http_json_rpc":true,"transaction_pool":true,"transaction_gossip":true,"wallet_cli":true,"offline_transaction_signing":true,"qbft_vote_rpc":true},"validation":{"parent_link":true,"qbft_commit_certificates":true,"validator_votes_and_epochs":true,"transaction_root":true,"transaction_authorization":true,"block_gas_used":true,"logs_bloom":true,"receipts_root":true,"full_block_execution_state_root":true},"execution":"REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers","database":{"atomic_block_state_receipts_validator_commit":true,"sync_wal":true,"incremental_mpt":true,"on_demand_state_reads":true,"fast_checkpoint_restart":true},"reserved_interfaces":["ConsensusVerifier","PostQuantumVerifier","AuthenticationPolicy"],"post_quantum_implemented":false,"validator_signing":true,"validator_mode_default":false,"production_validator_replacement_verified":false,"ai_security_claim":false}),
+            json!({"client":"QTSOS","version":env!("CARGO_PKG_VERSION"),"consensus":qtsos_protocol::CONSENSUS_NAME,"consensus_implementation":qtsos_node::CONSENSUS_IMPLEMENTATION,"storage":{"primary":"QTSOS_CHAIN v2","historical_state_format":"QTSOS_CHAIN v3 (opt-in)","history_window_default":1,"history_window_max":qtsos_chain::MAX_HISTORY_WINDOW,"history_window_persistent":true,"archive_state":false,"bonsai_import_tools":cfg!(feature="storage-import")},"transports":{"rpc_execute_sync":true,"rpc_raw_block_bootstrap":true,"devp2p":true,"rlpx_eth68":true,"static_enode_peers":true,"udp_discovery":false},"signer":{"independent_process":true,"transport":"unix_domain_socket","fencing":"single_authority_epochs","rollback_protection":"separately_retained_anchor","hardware_monotonic_counter":false,"distributed_ha":false},"rpc_compatibility":{"full_ethereum_rpc":false,"matrix_method":"qtsos_rpcCapabilities","state_overrides":false,"historical_state_queries":true},"services":{"takeover_preflight":true,"doctor_cli":true,"health_checks":true,"prometheus_metrics":true,"websocket_json_rpc":true,"websocket_subscriptions":["newHeads","logs","newPendingTransactions"],"http_json_rpc":true,"transaction_pool":true,"transaction_gossip":true,"wallet_cli":true,"offline_transaction_signing":true,"qbft_vote_rpc":true},"validation":{"parent_link":true,"qbft_commit_certificates":true,"validator_votes_and_epochs":true,"transaction_root":true,"transaction_authorization":true,"block_gas_used":true,"logs_bloom":true,"receipts_root":true,"full_block_execution_state_root":true},"execution":"REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers","database":{"atomic_block_state_receipts_validator_commit":true,"sync_wal":true,"incremental_mpt":true,"on_demand_state_reads":true,"fast_checkpoint_restart":true},"reserved_interfaces":["ConsensusVerifier","PostQuantumVerifier","AuthenticationPolicy"],"post_quantum_implemented":false,"validator_signing":true,"validator_mode_default":false,"production_validator_replacement_verified":false,"ai_security_claim":false}),
         ),
     }
 }

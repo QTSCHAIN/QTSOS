@@ -36,6 +36,8 @@ pub struct RuntimeConfig {
     pub resources: crate::resources::ResourceLimits,
     pub max_sync_blocks: Option<u64>,
     pub prune_interval_blocks: Option<u64>,
+    /// None preserves the persisted history policy; new databases default to one state.
+    pub history_state_window: Option<u64>,
 }
 impl RuntimeConfig {
     pub fn new(node_dir: PathBuf, chain_dir: PathBuf, network_id: u64) -> Self {
@@ -56,6 +58,7 @@ impl RuntimeConfig {
             resources: crate::resources::ResourceLimits::default(),
             max_sync_blocks: None,
             prune_interval_blocks: None,
+            history_state_window: None,
         }
     }
 }
@@ -124,7 +127,10 @@ impl RunningNode {
         };
         let pool_path = config.node_dir.join("txpool");
         let (chain, pool) = tokio::task::spawn_blocking(move || -> Result<_> {
-            let chain = Chain::open(config.chain_dir, spec)?;
+            let mut chain = Chain::open(config.chain_dir, spec)?;
+            if let Some(window) = config.history_state_window {
+                chain.configure_state_history(window)?;
+            }
             let pool = TransactionPool::open(config.pool, pool_path, &chain)?;
             Ok((chain, pool))
         })

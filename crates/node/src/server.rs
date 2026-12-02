@@ -12,7 +12,7 @@ use axum::{
     routing::post,
     Router,
 };
-use qtsos_chain::{CallRequest, Chain};
+use qtsos_chain::{CallRequest, Chain, StateAt};
 use qtsos_protocol::{shieldbft::ExtraData, Address, B256, U256};
 use serde_json::{json, Value};
 use std::{sync::Arc, time::Duration};
@@ -73,7 +73,20 @@ impl From<Box<dyn std::error::Error + Send + Sync>> for RpcError {
 }
 impl From<qtsos_chain::Error> for RpcError {
     fn from(error: qtsos_chain::Error) -> Self {
-        Self::new(-32000, error.to_string())
+        match error {
+            qtsos_chain::Error::StateUnavailable {
+                requested,
+                earliest,
+                latest,
+            } => Self {
+                code: -32001,
+                message: "historical state unavailable".into(),
+                data: Some(
+                    json!({"requestedBlock":model::quantity(requested), "earliestAvailableBlock":model::quantity(earliest), "latestAvailableBlock":model::quantity(latest)}),
+                ),
+            },
+            other => Self::new(-32000, other.to_string()),
+        }
     }
 }
 impl From<qtsos_protocol::Error> for RpcError {
@@ -116,19 +129,64 @@ fn number(value: &Value, chain: &Chain) -> RpcResult<u64> {
         _ => numeric(value)?.try_into().map_err(|_| RpcError::params()),
     }
 }
-fn current(value: Option<&Value>, chain: &Chain) -> RpcResult<()> {
-    if let Some(value) = value {
-        if number(value, chain)? != chain.head().number {
-            return Err(RpcError::new(
-                -32001,
-                "historical state unavailable; only current finalized state is retained",
-            ));
+fn state_at<'a>(value: Option<&Value>, chain: &'a Chain) -> RpcResult<StateAt<'a>> {
+    let height = match value {
+        None => chain.head().number,
+        Some(Value::Object(object)) => {
+            if object
+                .keys()
+                .any(|k| !matches!(k.as_str(), "blockHash" | "blockNumber" | "requireCanonical"))
+            {
+                return Err(RpcError::params());
+            }
+            match (object.get("blockHash"), object.get("blockNumber")) {
+                (Some(id), None) => {
+                    if object
+                        .get("requireCanonical")
+                        .is_some_and(|v| !v.is_boolean())
+                    {
+                        return Err(RpcError::params());
+                    }
+                    chain
+                        .block_by_hash(hash(id)?)?
+                        .ok_or_else(|| RpcError::new(-32001, "block unavailable"))?
+                        .header
+                        .number
+                }
+                (None, Some(n)) if !object.contains_key("requireCanonical") => {
+                    numeric(n)?.try_into().map_err(|_| RpcError::params())?
+                }
+                _ => return Err(RpcError::params()),
+            }
         }
-    }
-    Ok(())
+        Some(value) => number(value, chain)?,
+    };
+    Ok(chain.state_at(height)?)
 }
-fn call_request(value: &Value, chain: &Chain) -> RpcResult<CallRequest> {
+fn call_request(
+    value: &Value,
+    chain: &Chain,
+    header: &qtsos_protocol::Header,
+) -> RpcResult<CallRequest> {
     let obj = value.as_object().ok_or_else(RpcError::params)?;
+    if obj.keys().any(|key| {
+        !matches!(
+            key.as_str(),
+            "from"
+                | "to"
+                | "value"
+                | "data"
+                | "input"
+                | "gas"
+                | "gasPrice"
+                | "maxFeePerGas"
+                | "maxPriorityFeePerGas"
+                | "chainId"
+                | "accessList"
+        )
+    }) {
+        return Err(RpcError::params());
+    }
     let input = match (obj.get("input"), obj.get("data")) {
         (Some(input), Some(data)) if input != data => return Err(RpcError::params()),
         (Some(input), _) | (_, Some(input)) => bytes(input, 128 * 1024)?,
@@ -140,7 +198,7 @@ fn call_request(value: &Value, chain: &Chain) -> RpcResult<CallRequest> {
         .transpose()?
         .map(|g| u64::try_from(g).map_err(|_| RpcError::params()))
         .transpose()?
-        .unwrap_or(MAX_CALL_GAS.min(chain.head().gas_limit));
+        .unwrap_or(MAX_CALL_GAS.min(header.gas_limit));
     if gas == 0 || gas > MAX_CALL_GAS {
         return Err(RpcError::new(-32005, "RPC call gas limit exceeded"));
     }
@@ -177,7 +235,7 @@ fn call_request(value: &Value, chain: &Chain) -> RpcResult<CallRequest> {
         .or_else(|| obj.get("maxFeePerGas"))
         .map(numeric)
         .transpose()?
-        .or_else(|| priority_fee.map(|priority| chain.head().base_fee.saturating_add(priority)));
+        .or_else(|| priority_fee.map(|priority| header.base_fee.saturating_add(priority)));
     Ok(CallRequest {
         from: obj
             .get("from")
@@ -273,19 +331,19 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
                 pool.revalidate(chain)?;
                 return Ok(model::quantity(pool.pending_nonce(chain, who)?));
             }
-            current(params.get(1), chain)?;
-            let account = chain.account_info(who)?;
+            let state = state_at(params.get(1), chain)?;
+            let account = state.account_info(who)?;
             Ok(match method {
                 "eth_getBalance" => model::quantity(account.map(|a| a.balance).unwrap_or_default()),
-                "eth_getCode" => model::data(&chain.code(who)?),
+                "eth_getCode" => model::data(&state.code(who)?),
                 _ => model::quantity(account.map(|a| a.nonce).unwrap_or(0)),
             })
         }
         "eth_getStorageAt" => {
             let who = address(arg(params, 0)?)?;
             let slot = numeric(arg(params, 1)?)?;
-            current(params.get(2), chain)?;
-            Ok(model::data(&chain.storage(who, slot)?.to_be_bytes::<32>()))
+            let state = state_at(params.get(2), chain)?;
+            Ok(model::data(&state.storage(who, slot)?.to_be_bytes::<32>()))
         }
         "eth_getBlockByNumber"
         | "eth_getBlockByHash"
@@ -411,9 +469,9 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
         )),
         "eth_maxPriorityFeePerGas" => Ok(model::quantity(1_000_000_000u64)),
         "eth_call" | "eth_estimateGas" => {
-            current(params.get(1), chain)?;
-            let mut request = call_request(arg(params, 0)?, chain)?;
-            let result = chain.call(&request)?;
+            let state = state_at(params.get(1), chain)?;
+            let mut request = call_request(arg(params, 0)?, chain, state.header())?;
+            let result = state.call(&request)?;
             if !result.success {
                 return Err(RpcError {
                     code: 3,
@@ -429,7 +487,7 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
             while high - low > 1 {
                 let mid = low + (high - low) / 2;
                 request.gas = mid;
-                match chain.call(&request) {
+                match state.call(&request) {
                     Ok(result) if result.success => high = mid,
                     _ => low = mid,
                 }
@@ -463,11 +521,14 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
             }
             Ok(out)
         }
+        "qtsos_stateHistory" => Ok(serde_json::to_value(chain.state_history())
+            .map_err(|_| RpcError::new(-32603, "state history encoding failed"))?),
+        "qtsos_rpcCapabilities" => Ok(crate::rpc_catalog::matrix()),
         "qtsos_status" => {
             pool.revalidate(chain)?;
             let net = node.network()?;
             Ok(
-                json!({"chain":chain.info()?,"pool":pool.status(chain)?,"resources":node.resources,"gossipCacheBytes":node.gossip_bytes(),"networkId":net.network_id,"enode":net.enode,
+                json!({"chain":chain.info()?,"stateHistory":chain.state_history(),"pool":pool.status(chain)?,"resources":node.resources,"gossipCacheBytes":node.gossip_bytes(),"networkId":net.network_id,"enode":net.enode,
                 "peers":net.peers.values().cloned().collect::<Vec<_>>(),"syncCeiling":sync_ceiling,"validatorSigning":consensus.as_ref().is_some_and(|e|e.active(chain)),
                 "consensus":consensus.as_ref().map(|e|e.status(chain)).unwrap_or_else(||json!({"configured":false,"active":false})),"postQuantumImplemented":false}),
             )
@@ -507,11 +568,17 @@ fn request_with(
         .map(|v| v.as_array().ok_or_else(RpcError::params))
         .transpose();
     let result = match params {
-        Ok(params) => execute(
-            object["method"].as_str().unwrap_or_default(),
-            params.map(Vec::as_slice).unwrap_or_default(),
-            id.is_some(),
-        ),
+        Ok(params) => {
+            let method = object["method"].as_str().unwrap_or_default();
+            let params = params.map(Vec::as_slice).unwrap_or_default();
+            if crate::rpc_catalog::arity(method)
+                .is_some_and(|(min, max)| params.len() < min || params.len() > max)
+            {
+                Err(RpcError::params())
+            } else {
+                execute(method, params, id.is_some())
+            }
+        }
         Err(error) => Err(error),
     };
     node.metrics.rpc.record(started, result.is_ok());

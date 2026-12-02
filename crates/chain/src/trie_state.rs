@@ -351,9 +351,9 @@ impl Database for StateView<'_> {
 }
 
 impl Store {
-    /// Mark every current account/storage trie before deleting any obsolete state nodes.
+    /// Mark every retained account/storage trie before deleting any obsolete state nodes.
     /// The caller holds the chain's exclusive state lock for the entire operation.
-    pub(crate) fn prune_state(&self, root: B256) -> Result<serde_json::Value> {
+    pub(crate) fn prune_state(&self, state_roots: &[B256]) -> Result<serde_json::Value> {
         let tracking = Arc::new(TrieDb {
             db: self.db.clone(),
             nodes: Mutex::new(BTreeMap::new()),
@@ -361,18 +361,23 @@ impl Store {
         });
         let mut roots = BTreeSet::new();
         let mut accounts = 0u64;
-        let mut account_leaves = Vec::new();
-        for item in tracking.open(root)?.iter() {
-            let (hashed, raw) = item.map_err(trie_error)?;
-            let account = StateAccount::decode(&raw)?;
-            // Missing code is a state corruption too; abort before sweeping anything.
-            self.code(account.code_hash)?;
-            roots.insert(account.storage_root);
-            accounts += 1;
-            account_leaves.push((hashed, raw));
+        if state_roots.is_empty() {
+            return Err(invalid("no retained state roots"));
         }
-        if qtsos_protocol::block::trie_root(account_leaves) != root {
-            return Err(invalid("state pruning account traversal root mismatch"));
+        for root in state_roots {
+            let mut account_leaves = Vec::new();
+            for item in tracking.open(*root)?.iter() {
+                let (hashed, raw) = item.map_err(trie_error)?;
+                let account = StateAccount::decode(&raw)?;
+                // Missing code is a state corruption too; abort before sweeping anything.
+                self.code(account.code_hash)?;
+                roots.insert(account.storage_root);
+                accounts += 1;
+                account_leaves.push((hashed, raw));
+            }
+            if qtsos_protocol::block::trie_root(account_leaves) != *root {
+                return Err(invalid("state pruning account traversal root mismatch"));
+            }
         }
         for storage_root in roots {
             let mut leaves = Vec::new();
@@ -414,16 +419,18 @@ impl Store {
                 }
             }
         }
-        // A crash during sweeping only removes nodes outside this immutable current root.
+        // A crash during sweeping only removes nodes outside the immutable retained root set.
         let mut options = rocksdb::WriteOptions::default();
         options.set_sync(true);
         self.db.write_opt(batch, &options)?;
         self.db.flush_wal(true)?;
         self.db.flush()?;
         self.db.compact_range(Some(b"n"), Some(b"o"));
-        self.validate_root(root)?;
+        for root in state_roots {
+            self.validate_root(*root)?;
+        }
         Ok(
-            serde_json::json!({"stateRoot":root,"accounts":accounts,"retainedNodes":retained.len(),"deletedNodes":deleted,"fullStateRootRebuilt":true,"historicalStateNodesPruned":true,"blocksAndReceiptsRetained":true}),
+            serde_json::json!({"stateRoots":state_roots,"accountsAcrossRoots":accounts,"retainedNodes":retained.len(),"deletedNodes":deleted,"fullStateRootRebuilt":true,"historicalStateNodesPruned":true,"blocksAndReceiptsRetained":true}),
         )
     }
     pub(crate) fn account_info(
@@ -584,14 +591,14 @@ mod tests {
             .unwrap();
         assert_eq!(unchanged.root, meta.state_root);
         assert!(unchanged.nodes.is_empty() && unchanged.codes.is_empty());
-        let report = chain.store.prune_state(meta.state_root).unwrap();
+        let report = chain.store.prune_state(&[meta.state_root]).unwrap();
         assert!(report["deletedNodes"].as_u64().unwrap() > 0);
         assert_eq!(
             chain.store.export_state(meta.state_root).unwrap(),
             expected.accounts
         );
         assert!(chain.store.export_state(old_root).is_err());
-        let again = chain.store.prune_state(meta.state_root).unwrap();
+        let again = chain.store.prune_state(&[meta.state_root]).unwrap();
         assert_eq!(again["deletedNodes"], 0);
     }
 

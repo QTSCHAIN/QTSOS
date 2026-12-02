@@ -76,19 +76,24 @@ impl Chain {
     }
 
     pub fn call(&self, request: &CallRequest) -> Result<CallResult> {
-        if request.gas == 0 || request.gas > self.head.gas_limit {
+        self.state_at(self.head.number)?.call(request)
+    }
+}
+impl crate::StateAt<'_> {
+    pub fn call(&self, request: &CallRequest) -> Result<CallResult> {
+        if request.gas == 0 || request.gas > self.header.gas_limit {
             return Err(invalid("call gas outside block limit"));
         }
         let tx = TxEnv {
             caller: request.from,
             gas_limit: request.gas,
-            gas_price: request.gas_price.unwrap_or(self.head.base_fee),
+            gas_price: request.gas_price.unwrap_or(self.header.base_fee),
             gas_priority_fee: request.priority_fee,
             transact_to: request.to.map(TxKind::Call).unwrap_or(TxKind::Create),
             value: request.value,
             data: request.input.clone().into(),
             nonce: None,
-            chain_id: Some(self.chain_id()),
+            chain_id: Some(self.chain.chain_id()),
             access_list: request
                 .access_list
                 .iter()
@@ -100,26 +105,27 @@ impl Chain {
             ..Default::default()
         };
         let result = Evm::builder()
-            .with_db(StateView::new(&self.store, self.head.state_root))
+            .with_db(StateView::new(&self.chain.store, self.header.state_root))
             .with_spec_id(SpecId::LONDON)
             .modify_cfg_env(|cfg| {
-                cfg.chain_id = self.chain_id();
-                cfg.limit_contract_code_size = Some(self.verifier.spec.contract_size_limit);
+                cfg.chain_id = self.chain.chain_id();
+                cfg.limit_contract_code_size = Some(self.chain.verifier.spec.contract_size_limit);
                 cfg.disable_balance_check = true;
                 cfg.disable_eip3607 = true;
                 cfg.disable_base_fee = true;
             })
             .modify_block_env(|env| {
-                env.number = U256::from(self.head.number);
-                env.timestamp = U256::from(self.head.timestamp);
-                env.gas_limit = U256::from(self.head.gas_limit);
-                env.basefee = self.head.base_fee;
+                env.number = U256::from(self.header.number);
+                env.timestamp = U256::from(self.header.timestamp);
+                env.gas_limit = U256::from(self.header.gas_limit);
+                env.basefee = self.header.base_fee;
                 env.coinbase = self
+                    .chain
                     .verifier
                     .spec
                     .mining_beneficiary
-                    .unwrap_or(self.head.beneficiary);
-                env.difficulty = self.head.difficulty;
+                    .unwrap_or(self.header.beneficiary);
+                env.difficulty = self.header.difficulty;
                 env.prevrandao = None;
             })
             .with_tx_env(tx)

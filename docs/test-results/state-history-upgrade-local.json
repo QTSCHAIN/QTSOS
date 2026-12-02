@@ -1,0 +1,140 @@
+{
+  "format": "QTSOS_STATE_HISTORY_COMPATIBILITY_V1",
+  "historyWindow": 4,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-qbf7qtdp",
+  "cases": [
+    {
+      "name": "new reader validates previous-client blocks and legacy vote RPC",
+      "passed": true,
+      "transaction": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+      "receiptBlock": "0x3"
+    },
+    {
+      "name": "opt-in history rejects legacy writers before mutation",
+      "passed": true,
+      "policy": {
+        "windowBlocks": 4,
+        "earliestAvailableBlock": 3,
+        "latestAvailableBlock": 3,
+        "availableStates": 1,
+        "storageVersion": 3,
+        "legacyClientCompatible": false
+      }
+    },
+    {
+      "name": "retained roots survive pruning; explicit downgrade preserves head and journal",
+      "passed": true,
+      "retainedPolicy": {
+        "windowBlocks": 4,
+        "earliestAvailableBlock": 3,
+        "latestAvailableBlock": 6,
+        "availableStates": 4,
+        "storageVersion": 3,
+        "legacyClientCompatible": false
+      },
+      "height": 6
+    },
+    {
+      "name": "same database and signing journal reopen; cross-version P2P and execution agree",
+      "passed": true,
+      "throughBlock": 6,
+      "frozenHead": {
+        "number": 6,
+        "hash": "0xa084a3aeafe89a056ead707bfb819e56d66b6d7dd4155aad99dc9d9757099a03",
+        "parent_hash": "0xcc2af09d5f869ab6321cae5ffc74ebffa8650667b13a8cf70c618096daec1dcb",
+        "state_root": "0x3277af3b72dc6c3dcb2a4a48c540f41298616a9877e63e386d263fa7d40e6534",
+        "transactions_root": "0x251ff8701b904da34370a71644477fd8d23a87e483ad9cc4593e140ca41fbd5c",
+        "receipts_root": "0x67cca2bb3e51ff89e1fb3bf9ddfc5ef4d0e5987aa4d32efa1a17ae5ded576174",
+        "gas_used": 44139,
+        "timestamp": 1796232258
+      },
+      "blockComparisons": 7,
+      "frozenDatabases": 3,
+      "auditRuns": 6
+    },
+    {
+      "name": "previous client resumes current-client database and signing journal",
+      "passed": true,
+      "finalHead": {
+        "number": 8,
+        "hash": "0x56f82b2413588d0aa3c25518c9eeb7d4095b693c44ccda3c00ebd10fb56c9597",
+        "parent_hash": "0x81b0c8974ddc0d3990f9da1a959d9fc614410f460dc902da0fc9c046e8c39ca4",
+        "state_root": "0x3277af3b72dc6c3dcb2a4a48c540f41298616a9877e63e386d263fa7d40e6534",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 1796232260
+      },
+      "legacyJournalPathRetained": true
+    }
+  ],
+  "passed": true,
+  "binaries": {
+    "previous": {
+      "sha256": "15009b18a57231e3fdb4b0140b1d90b72604977bd592ce4048dfadb09a716603",
+      "consensus": "ShieldBFT"
+    },
+    "current": {
+      "sha256": "3bf5029ac35f2ab3c012ec665d9956d201f297ba50891b1d5887b74d88ed7975",
+      "consensus": "ShieldBFT"
+    }
+  },
+  "initialHead": {
+    "number": 3,
+    "hash": "0x8dab946848ab06512affcfca51c1c3a172972ac33826bdc64a2bca8b305b1abd",
+    "parent_hash": "0x06ce7816e33f47d2b07e7d0312c81facb4c55fb4a7fc5f0abe9be1a671edf88d",
+    "state_root": "0x0fe5556b07beda5cb5f24d523f07c7ef2a59c91985d56374f1acd61584bc2729",
+    "transactions_root": "0x7f51bbe7cfaccbb758b2d267401b12bdc9f99ec8959170e386ea620ee16dee35",
+    "receipts_root": "0x056b23fbba480696b65fe5a59b8f2148a1299103c4f57df839233af2cf4ca2d2",
+    "gas_used": 21000,
+    "timestamp": 1796232255
+  },
+  "processes": [
+    {
+      "phase": "previous-validator",
+      "pid": 35798,
+      "stdout": "/private/tmp/qtsos-shieldbft-qbf7qtdp/previous-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-qbf7qtdp/previous-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "current-reader",
+      "pid": 35799,
+      "stdout": "/private/tmp/qtsos-shieldbft-qbf7qtdp/current-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-qbf7qtdp/current-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "shieldbft-validator",
+      "pid": 35820,
+      "stdout": "/private/tmp/qtsos-shieldbft-qbf7qtdp/shieldbft-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-qbf7qtdp/shieldbft-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "previous-reader",
+      "pid": 35839,
+      "stdout": "/private/tmp/qtsos-shieldbft-qbf7qtdp/previous-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-qbf7qtdp/previous-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "previous-rollback",
+      "pid": 35862,
+      "stdout": "/private/tmp/qtsos-shieldbft-qbf7qtdp/previous-rollback.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-qbf7qtdp/previous-rollback.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    52197,
+    52198,
+    52203,
+    52204,
+    52240,
+    52241
+  ]
+}

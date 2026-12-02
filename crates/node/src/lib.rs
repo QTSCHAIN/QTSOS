@@ -6,6 +6,7 @@ pub mod pool;
 pub mod replay;
 pub mod resources;
 pub mod rpc;
+pub mod rpc_catalog;
 mod rpc_types;
 pub mod runtime;
 mod server;

@@ -1,5 +1,7 @@
 //! QTSOS-owned chain storage and execute-then-commit import. No Besu database dependency.
 mod execution;
+mod history;
+pub use history::{StateAt, StateHistoryInfo, MAX_HISTORY_WINDOW};
 mod proposal;
 mod simulation;
 mod state;
@@ -27,6 +29,12 @@ use trie_state::StateView;
 pub enum Error {
     #[error("chain validation failed: {0}")]
     Invalid(String),
+    #[error("state at block {requested} unavailable; retained range {earliest}..={latest}")]
+    StateUnavailable {
+        requested: u64,
+        earliest: u64,
+        latest: u64,
+    },
     #[error(transparent)]
     Protocol(#[from] qtsos_protocol::Error),
     #[error(transparent)]
@@ -81,7 +89,7 @@ impl Chain {
         let (store, existing) = Store::open(root.as_ref(), &spec)?;
         let metadata = match existing {
             Some(meta) => {
-                if meta.version != 2 {
+                if meta.version == 1 {
                     return Err(invalid("QTSOS v1 database requires explicit migration: qtsos migrate --backup-dir <NEW_DIRECTORY>"));
                 }
                 meta
@@ -221,23 +229,16 @@ impl Chain {
     }
     /// Explicit full account export; ordinary EVM and RPC reads use account_info/code/storage.
     pub fn account(&self, address: Address) -> Result<Option<Account>> {
-        self.store.account(self.head.state_root, address)
+        self.state_at(self.head.number)?.account(address)
     }
     pub fn account_info(&self, address: Address) -> Result<Option<StateAccount>> {
-        self.store.account_info(self.head.state_root, address)
+        self.state_at(self.head.number)?.account_info(address)
     }
     pub fn code(&self, address: Address) -> Result<Vec<u8>> {
-        self.account_info(address)?
-            .map(|a| self.store.code(a.code_hash))
-            .transpose()
-            .map(|code| code.unwrap_or_default())
+        self.state_at(self.head.number)?.code(address)
     }
     pub fn storage(&self, address: Address, slot: U256) -> Result<U256> {
-        let root = self
-            .account_info(address)?
-            .map(|a| a.storage_root)
-            .unwrap_or_else(trie_state::empty_root);
-        self.store.storage_at(root, slot)
+        self.state_at(self.head.number)?.storage(address, slot)
     }
     /// Verify all stored certificates/receipts and independently rebuild the current state root.
     pub fn audit(&self) -> Result<serde_json::Value> {
@@ -252,9 +253,20 @@ impl Chain {
             serde_json::json!({"height":self.head.number,"hash":self.head.hash()?,"stateRoot":self.head.state_root,"accounts":accounts.len(),"certificates":true,"storedReceipts":true,"fullStateRebuild":true,"reexecutedHistory":false}),
         )
     }
-    /// Keep current state nodes and all historical blocks/receipts; older trie roots may disappear.
+    /// Keep all promised state roots and historical blocks/receipts.
     pub fn prune_state(&self) -> Result<serde_json::Value> {
-        let mut report = self.store.prune_state(self.head.state_root)?;
+        self.ensure_signing_state_healthy()?;
+        let history = self.state_history();
+        let mut roots = std::collections::BTreeSet::new();
+        for number in history.earliest_available_block..=self.head.number {
+            roots.insert(self.block(number)?.header.state_root);
+        }
+        let mut report = self
+            .store
+            .prune_state(&roots.into_iter().collect::<Vec<_>>())?;
+        report["stateHistory"] = serde_json::to_value(history)?;
+        report["stateRoot"] = serde_json::json!(self.head.state_root);
+        report["accounts"] = serde_json::json!(self.metadata.account_count);
         report["height"] = serde_json::json!(self.head.number);
         Ok(report)
     }
@@ -278,7 +290,7 @@ impl Chain {
         Ok(ChainInfo {
             client: "QTSOS",
             storage: "QTSOS_CHAIN",
-            schema_version: 2,
+            schema_version: self.metadata.version,
             chain_id: self.chain_id(),
             head: self.head.summary()?,
             account_count: usize::try_from(self.metadata.account_count)
@@ -320,6 +332,11 @@ impl Chain {
         meta.head_number = block.header.number;
         meta.head_hash = hash;
         meta.state_root = changes.root;
+        if let Some(policy) = &mut meta.state_history {
+            policy.earliest = policy
+                .earliest
+                .max(meta.head_number.saturating_sub(policy.window - 1));
+        }
         meta.validators = verifier.snapshot.clone();
         meta.account_count = meta
             .account_count

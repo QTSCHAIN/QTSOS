@@ -1,0 +1,191 @@
+{
+  "format": "QTSOS_STATE_HISTORY_VALIDATION_V1",
+  "generatedAt": "2026-12-02T17:24:48.466268+00:00",
+  "scope": "Local synthetic chains and loopback peers only; no production RPC or P2P connections; browser excluded.",
+  "baseCommit": "a4782d4cf6c35a9144b09c48ac7f824afb1afd40",
+  "passed": true,
+  "checks": [
+    {
+      "command": "cargo fmt --all --check",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/rpc_matrix.py --check",
+      "passed": true
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --all-features --release --locked --offline -- -D warnings",
+      "passed": true
+    },
+    {
+      "command": "cargo test --workspace --all-features --release --locked --offline",
+      "passed": true,
+      "tests": 116
+    },
+    {
+      "command": "cargo test -p qtsos-node --no-default-features --features storage-import --release --locked --offline --test branding",
+      "passed": true,
+      "tests": 2,
+      "importCapabilityExpected": true
+    },
+    {
+      "command": "cargo build -p qtsos-node --no-default-features --release --locked --offline --bin qtsos --example interop-fixture --example shieldbft-fixture",
+      "passed": true
+    },
+    {
+      "command": "git diff --check",
+      "passed": true
+    }
+  ],
+  "coverage": [
+    "Default one-state v2 behavior; opt-in v3 persisted policy; invalid metadata and window bounds rejected.",
+    "Rolling inclusive-head window; restart; shrink/grow without resurrecting discarded states; failed import leaves policy unchanged.",
+    "Balances, nonce, code and storage across retained roots; independent state-root rebuild during multi-root pruning.",
+    "Historical London NUMBER, TIMESTAMP, BASEFEE and BLOCKHASH; simulations never commit state; epoch boundary included.",
+    "HTTP and WebSocket historical reads; EIP-1898 number/hash selectors and canonical flag; malformed, unknown, future and pruned state errors.",
+    "Historical eth_call and eth_estimateGas; extra arguments and unsupported override fields rejected; pending nonce preserved.",
+    "Runtime RPC catalog equals embedded matrix; dispatch methods covered; unsupported methods explicit.",
+    "Missing historical root aborts pruning before deletion and fails queries; current state remains readable.",
+    "Cross-version P2P and execution comparison, audits, same signing-journal reuse and continued production on isolated test chain.",
+    "Legacy writer refuses v3; retained states survive pruning; explicit downgrade preserves current head before old binary resumes."
+  ],
+  "rpcMatrix": {
+    "format": "QTSOS_RPC_COMPATIBILITY_V1",
+    "sha256": "4b5a961bb6ac18de976b0ce4a758c13dbdca737f6abec345a02aba27f09c26ef",
+    "statuses": {
+      "unsupported": 19,
+      "supported": 26,
+      "partial": 14,
+      "conditional": 3
+    }
+  },
+  "binaries": {
+    "previousSha256": "15009b18a57231e3fdb4b0140b1d90b72604977bd592ce4048dfadb09a716603",
+    "releaseSha256": "3bf5029ac35f2ab3c012ec665d9956d201f297ba50891b1d5887b74d88ed7975",
+    "debugCompatibilitySha256": "3bf5029ac35f2ab3c012ec665d9956d201f297ba50891b1d5887b74d88ed7975"
+  },
+  "defaultCapabilities": {
+    "ai_security_claim": false,
+    "client": "QTSOS",
+    "consensus": "ShieldBFT",
+    "consensus_implementation": "QTSOS ShieldBFT / London",
+    "database": {
+      "atomic_block_state_receipts_validator_commit": true,
+      "fast_checkpoint_restart": true,
+      "incremental_mpt": true,
+      "on_demand_state_reads": true,
+      "sync_wal": true
+    },
+    "execution": "REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers",
+    "post_quantum_implemented": false,
+    "production_validator_replacement_verified": false,
+    "reserved_interfaces": [
+      "ConsensusVerifier",
+      "PostQuantumVerifier",
+      "AuthenticationPolicy"
+    ],
+    "rpc_compatibility": {
+      "full_ethereum_rpc": false,
+      "historical_state_queries": true,
+      "matrix_method": "qtsos_rpcCapabilities",
+      "state_overrides": false
+    },
+    "services": {
+      "doctor_cli": true,
+      "health_checks": true,
+      "http_json_rpc": true,
+      "offline_transaction_signing": true,
+      "prometheus_metrics": true,
+      "qbft_vote_rpc": true,
+      "takeover_preflight": true,
+      "transaction_gossip": true,
+      "transaction_pool": true,
+      "wallet_cli": true,
+      "websocket_json_rpc": true,
+      "websocket_subscriptions": [
+        "newHeads",
+        "logs",
+        "newPendingTransactions"
+      ]
+    },
+    "signer": {
+      "distributed_ha": false,
+      "fencing": "single_authority_epochs",
+      "hardware_monotonic_counter": false,
+      "independent_process": true,
+      "rollback_protection": "separately_retained_anchor",
+      "transport": "unix_domain_socket"
+    },
+    "storage": {
+      "archive_state": false,
+      "bonsai_import_tools": false,
+      "historical_state_format": "QTSOS_CHAIN v3 (opt-in)",
+      "history_window_default": 1,
+      "history_window_max": 100000,
+      "history_window_persistent": true,
+      "primary": "QTSOS_CHAIN v2"
+    },
+    "transports": {
+      "devp2p": true,
+      "rlpx_eth68": true,
+      "rpc_execute_sync": true,
+      "rpc_raw_block_bootstrap": true,
+      "static_enode_peers": true,
+      "udp_discovery": false
+    },
+    "validation": {
+      "block_gas_used": true,
+      "full_block_execution_state_root": true,
+      "logs_bloom": true,
+      "parent_link": true,
+      "qbft_commit_certificates": true,
+      "receipts_root": true,
+      "transaction_authorization": true,
+      "transaction_root": true,
+      "validator_votes_and_epochs": true
+    },
+    "validator_mode_default": false,
+    "validator_signing": true,
+    "version": "0.5.0"
+  },
+  "localAcceptance": {
+    "state-history-default-local.json": {
+      "passed": true,
+      "cases": 3,
+      "processes": 5,
+      "ports": 6,
+      "finalHead": {
+        "number": 8,
+        "hash": "0x8654f8d56d15b75bdb7dd55c4201a93b5c812a72cdf1b531c8f0c8166ee93848",
+        "parent_hash": "0x49d7866e37f0f6628c0ed8b9bbbb3389c274ef8fea4e41c6e5608c457977768c",
+        "state_root": "0x3277af3b72dc6c3dcb2a4a48c540f41298616a9877e63e386d263fa7d40e6534",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 1796232200
+      }
+    },
+    "state-history-upgrade-local.json": {
+      "passed": true,
+      "cases": 5,
+      "processes": 5,
+      "ports": 6,
+      "finalHead": {
+        "number": 8,
+        "hash": "0x56f82b2413588d0aa3c25518c9eeb7d4095b693c44ccda3c00ebd10fb56c9597",
+        "parent_hash": "0x81b0c8974ddc0d3990f9da1a959d9fc614410f460dc902da0fc9c046e8c39ca4",
+        "state_root": "0x3277af3b72dc6c3dcb2a4a48c540f41298616a9877e63e386d263fa7d40e6534",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 1796232260
+      }
+    }
+  },
+  "limitations": [
+    "No production full-history or live validator replacement validation.",
+    "Historical state is bounded, not archive mode or restoration of previously pruned state.",
+    "State-window size does not cap total database bytes; block bodies, receipts, code and preimages remain retained.",
+    "No new post-quantum algorithm or independent security assurance is claimed."
+  ]
+}

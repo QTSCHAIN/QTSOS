@@ -20,6 +20,10 @@ fn capabilities_brand_the_engine_and_preserve_existing_feature_keys() {
     let value: Value = serde_json::from_str(&output(&["capabilities"])).unwrap();
     assert_eq!(value["consensus"], "ShieldBFT");
     assert_eq!(
+        value["storage"]["bonsai_import_tools"],
+        cfg!(feature = "storage-import")
+    );
+    assert_eq!(
         value["consensus_implementation"],
         qtsos_node::CONSENSUS_IMPLEMENTATION
     );

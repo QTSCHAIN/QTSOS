@@ -1,0 +1,115 @@
+{
+  "format": "QTSOS_SHIELDBFT_BRANDING_COMPATIBILITY_V1",
+  "historyWindow": null,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-0lhpdhgr",
+  "cases": [
+    {
+      "name": "new reader validates previous-client blocks and legacy vote RPC",
+      "passed": true,
+      "transaction": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+      "receiptBlock": "0x3"
+    },
+    {
+      "name": "same database and signing journal reopen; cross-version P2P and execution agree",
+      "passed": true,
+      "throughBlock": 6,
+      "frozenHead": {
+        "number": 6,
+        "hash": "0x472091b58589047ca7d58eb5a95acd82dec304cff523dbad13b8f2cfb4e7185d",
+        "parent_hash": "0x35b7cbbedd7ab26b0dcd13f6433c7cf2c7b4ac235c64b8565306d7033e982bc2",
+        "state_root": "0x3277af3b72dc6c3dcb2a4a48c540f41298616a9877e63e386d263fa7d40e6534",
+        "transactions_root": "0x251ff8701b904da34370a71644477fd8d23a87e483ad9cc4593e140ca41fbd5c",
+        "receipts_root": "0x67cca2bb3e51ff89e1fb3bf9ddfc5ef4d0e5987aa4d32efa1a17ae5ded576174",
+        "gas_used": 44139,
+        "timestamp": 1796232198
+      },
+      "blockComparisons": 7,
+      "frozenDatabases": 3,
+      "auditRuns": 6
+    },
+    {
+      "name": "previous client resumes current-client database and signing journal",
+      "passed": true,
+      "finalHead": {
+        "number": 8,
+        "hash": "0x8654f8d56d15b75bdb7dd55c4201a93b5c812a72cdf1b531c8f0c8166ee93848",
+        "parent_hash": "0x49d7866e37f0f6628c0ed8b9bbbb3389c274ef8fea4e41c6e5608c457977768c",
+        "state_root": "0x3277af3b72dc6c3dcb2a4a48c540f41298616a9877e63e386d263fa7d40e6534",
+        "transactions_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receipts_root": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "gas_used": 0,
+        "timestamp": 1796232200
+      },
+      "legacyJournalPathRetained": true
+    }
+  ],
+  "passed": true,
+  "binaries": {
+    "previous": {
+      "sha256": "15009b18a57231e3fdb4b0140b1d90b72604977bd592ce4048dfadb09a716603",
+      "consensus": "ShieldBFT"
+    },
+    "current": {
+      "sha256": "3bf5029ac35f2ab3c012ec665d9956d201f297ba50891b1d5887b74d88ed7975",
+      "consensus": "ShieldBFT"
+    }
+  },
+  "initialHead": {
+    "number": 3,
+    "hash": "0x638e56647f7ae737058e09f8b751640de2f1fdb43add572bd113fbd012f0793d",
+    "parent_hash": "0xa518a9f764008438c2485d0d11a9cf6f4b0853fe5483a7772a03537069455de9",
+    "state_root": "0x0fe5556b07beda5cb5f24d523f07c7ef2a59c91985d56374f1acd61584bc2729",
+    "transactions_root": "0x7f51bbe7cfaccbb758b2d267401b12bdc9f99ec8959170e386ea620ee16dee35",
+    "receipts_root": "0x056b23fbba480696b65fe5a59b8f2148a1299103c4f57df839233af2cf4ca2d2",
+    "gas_used": 21000,
+    "timestamp": 1796232195
+  },
+  "processes": [
+    {
+      "phase": "previous-validator",
+      "pid": 35383,
+      "stdout": "/private/tmp/qtsos-shieldbft-0lhpdhgr/previous-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0lhpdhgr/previous-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "current-reader",
+      "pid": 35393,
+      "stdout": "/private/tmp/qtsos-shieldbft-0lhpdhgr/current-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0lhpdhgr/current-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "shieldbft-validator",
+      "pid": 35410,
+      "stdout": "/private/tmp/qtsos-shieldbft-0lhpdhgr/shieldbft-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0lhpdhgr/shieldbft-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "previous-reader",
+      "pid": 35412,
+      "stdout": "/private/tmp/qtsos-shieldbft-0lhpdhgr/previous-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0lhpdhgr/previous-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "previous-rollback",
+      "pid": 35443,
+      "stdout": "/private/tmp/qtsos-shieldbft-0lhpdhgr/previous-rollback.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-0lhpdhgr/previous-rollback.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    52060,
+    52061,
+    52068,
+    52069,
+    52106,
+    52107
+  ]
+}

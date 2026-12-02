@@ -1,0 +1,775 @@
+{
+  "format": "QTSOS_RPC_COMPATIBILITY_V1",
+  "fullEthereumRpc": false,
+  "defaultBlock": "latest",
+  "stateSelectors": [
+    "latest",
+    "safe",
+    "finalized",
+    "earliest",
+    "hex quantity",
+    "{blockNumber: quantity}",
+    "{blockHash: data, requireCanonical?: bool}"
+  ],
+  "pendingState": "Only transaction count uses pool state; feeHistory pending aliases latest. Other pending state/block requests return -32001.",
+  "errors": {
+    "-32700": "parse error",
+    "-32600": "invalid request or batch",
+    "-32601": "method not found or transport unavailable",
+    "-32602": "invalid params, extra params, unsupported call fields or overrides",
+    "-32000": "validation/database failure",
+    "-32001": "block/state unavailable, outside retained window, or unmaterialized pending state",
+    "-32004": "vote administration unavailable",
+    "-32005": "resource limit exceeded",
+    "3": "EVM revert or halt"
+  },
+  "batchLimit": 32,
+  "methods": [
+    {
+      "method": "admin_peers",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "debug_traceCall",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "debug_traceTransaction",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_accounts",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_blockNumber",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_call",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "call object",
+        "block?"
+      ],
+      "notes": "Retained London state and selected block environment; maximum 5,000,000 gas and 128 KiB input; no state/block overrides; pending unavailable. Allowed call fields: from,to,value,data,input,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,chainId,accessList."
+    },
+    {
+      "method": "eth_chainId",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_createAccessList",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_estimateGas",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "call object",
+        "block?"
+      ],
+      "notes": "Retained London state and selected block environment; maximum 5,000,000 gas and 128 KiB input; no state/block overrides; pending unavailable. Allowed call fields: from,to,value,data,input,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,chainId,accessList."
+    },
+    {
+      "method": "eth_feeHistory",
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 3,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "count quantity",
+        "newest block/tag",
+        "reward percentiles?"
+      ],
+      "notes": "1..128 blocks; at most 20 sorted percentiles; pending aliases latest."
+    },
+    {
+      "method": "eth_gasPrice",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_getBalance",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "address",
+        "block?"
+      ],
+      "notes": "Default latest; retained post-block state only; EIP-1898 supported."
+    },
+    {
+      "method": "eth_getBlockByHash",
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag or hash",
+        "fullTransactions bool"
+      ],
+      "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag or hash",
+        "fullTransactions bool"
+      ],
+      "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
+    },
+    {
+      "method": "eth_getBlockReceipts",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_getBlockTransactionCountByHash",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag or hash"
+      ],
+      "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
+    },
+    {
+      "method": "eth_getBlockTransactionCountByNumber",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag or hash"
+      ],
+      "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
+    },
+    {
+      "method": "eth_getCode",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "address",
+        "block?"
+      ],
+      "notes": "Default latest; retained post-block state only; EIP-1898 supported."
+    },
+    {
+      "method": "eth_getFilterChanges",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_getFilterLogs",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_getLogs",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "filter {fromBlock?, toBlock?, blockHash?, address?, topics?}"
+      ],
+      "notes": "Maximum 2048 blocks and 4096 results; blockHash excludes range fields."
+    },
+    {
+      "method": "eth_getProof",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_getStorageAt",
+      "status": "partial",
+      "minParams": 2,
+      "maxParams": 3,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "address",
+        "slot quantity",
+        "block?"
+      ],
+      "notes": "32-byte result; retained state; EIP-1898 supported."
+    },
+    {
+      "method": "eth_getTransactionByBlockHashAndIndex",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_getTransactionByBlockNumberAndIndex",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_getTransactionByHash",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "transaction hash"
+      ],
+      "notes": "Unknown returns null; pending transaction receipts return null."
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "address",
+        "block?"
+      ],
+      "notes": "Retained state; pending includes executable pool nonce sequence."
+    },
+    {
+      "method": "eth_getTransactionReceipt",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "transaction hash"
+      ],
+      "notes": "Unknown returns null; pending transaction receipts return null."
+    },
+    {
+      "method": "eth_maxPriorityFeePerGas",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_newBlockFilter",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_newFilter",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_newPendingTransactionFilter",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_protocolVersion",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_sendRawTransaction",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "signed transaction data"
+      ],
+      "notes": "London legacy/type-1/type-2 only; pool admission is not finalization."
+    },
+    {
+      "method": "eth_sendTransaction",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_sign",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_signTransaction",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_subscribe",
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "websocket"
+      ],
+      "parameters": [
+        "newHeads | logs | newPendingTransactions",
+        "logs filter?"
+      ],
+      "notes": "Connection-scoped, live only; pending emits hashes; no full-transaction subscription. Slow connections are closed."
+    },
+    {
+      "method": "eth_syncing",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "eth_uninstallFilter",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "eth_unsubscribe",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "websocket"
+      ],
+      "parameters": [
+        "subscription id"
+      ],
+      "notes": "Only affects subscriptions on this WebSocket."
+    },
+    {
+      "method": "net_listening",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "net_peerCount",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "net_version",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "personal_unlockAccount",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "qbft_discardValidatorVote",
+      "status": "conditional",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "validator address"
+      ],
+      "notes": "Requires configured active validator and opt-in loopback vote administration."
+    },
+    {
+      "method": "qbft_getPendingVotes",
+      "status": "conditional",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "Requires configured active validator and opt-in loopback vote administration."
+    },
+    {
+      "method": "qbft_getValidatorsByBlockHash",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag or hash"
+      ],
+      "notes": "Compatibility method names; pending number queries next-block validators."
+    },
+    {
+      "method": "qbft_getValidatorsByBlockNumber",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag or hash"
+      ],
+      "notes": "Compatibility method names; pending number queries next-block validators."
+    },
+    {
+      "method": "qbft_proposeValidatorVote",
+      "status": "conditional",
+      "minParams": 2,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "validator address",
+        "add bool"
+      ],
+      "notes": "Requires configured active validator and opt-in loopback vote administration."
+    },
+    {
+      "method": "qtsos_getBlockSigners",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "block number/tag"
+      ],
+      "notes": "Canonical commit certificate signers."
+    },
+    {
+      "method": "qtsos_health",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "QTSOS extension; state history policy is read-only through RPC."
+    },
+    {
+      "method": "qtsos_preflight",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "preflight request object"
+      ],
+      "notes": "QTSOS takeover checks; see operations guide."
+    },
+    {
+      "method": "qtsos_rpcCapabilities",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "QTSOS extension; state history policy is read-only through RPC."
+    },
+    {
+      "method": "qtsos_stateHistory",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "QTSOS extension; state history policy is read-only through RPC."
+    },
+    {
+      "method": "qtsos_status",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "QTSOS extension; state history policy is read-only through RPC."
+    },
+    {
+      "method": "rpc_modules",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "trace_transaction",
+      "status": "unsupported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [],
+      "parameters": [],
+      "notes": "Not implemented; returns -32601."
+    },
+    {
+      "method": "txpool_content",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "txpool_status",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "web3_clientVersion",
+      "status": "supported",
+      "minParams": 0,
+      "maxParams": 0,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [],
+      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+    },
+    {
+      "method": "web3_sha3",
+      "status": "supported",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "data"
+      ],
+      "notes": "Keccak-256; at most 1 MiB input."
+    }
+  ]
+}

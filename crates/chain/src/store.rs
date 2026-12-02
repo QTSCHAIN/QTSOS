@@ -22,6 +22,12 @@ const VERSION: u32 = 2;
 const INDEX_VERSION: &[u8] = b"qtsos:index-version";
 
 #[derive(Clone, Serialize, Deserialize)]
+pub(crate) struct HistoryPolicy {
+    pub window: u64,
+    pub earliest: u64,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
 pub(crate) struct Metadata {
     pub format: String,
     pub version: u32,
@@ -34,6 +40,8 @@ pub(crate) struct Metadata {
     pub validators: ValidatorSnapshot,
     #[serde(default)]
     pub account_count: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state_history: Option<HistoryPolicy>,
 }
 
 fn rules_hash(spec: &ChainSpec) -> Result<B256> {
@@ -67,13 +75,22 @@ impl Metadata {
             state_root: spec.genesis.state_root,
             validators,
             account_count: spec.alloc.len() as u64,
+            state_history: None,
         })
     }
     fn validate(&self, spec: &ChainSpec) -> Result<()> {
-        if self.format != FORMAT || !matches!(self.version, 1 | VERSION) {
+        if self.format != FORMAT || !matches!(self.version, 1..=3) {
             return Err(invalid(
                 "unknown QTSOS database format/version; no automatic migration",
             ));
+        }
+        match (&self.state_history, self.version) {
+            (None, 1 | 2) => {}
+            (Some(policy), 3)
+                if (2..=crate::MAX_HISTORY_WINDOW).contains(&policy.window)
+                    && policy.earliest <= self.head_number
+                    && policy.earliest >= self.head_number.saturating_sub(policy.window - 1) => {}
+            _ => return Err(invalid("invalid state history metadata/version")),
         }
         if self.chain_id != spec.chain_id
             || self.genesis_hash != spec.genesis.hash()?
@@ -160,6 +177,13 @@ fn guard_directory(root: &Path) -> Result<()> {
 }
 
 impl Store {
+    pub fn update_metadata(&self, meta: &Metadata) -> Result<()> {
+        let mut options = WriteOptions::default();
+        options.set_sync(true);
+        self.db.put_opt(META, serde_json::to_vec(meta)?, &options)?;
+        Ok(())
+    }
+
     pub fn ensure_indexes(&self, height: u64) -> Result<()> {
         if let Some(version) = self.db.get(INDEX_VERSION)? {
             if version != [1] {
