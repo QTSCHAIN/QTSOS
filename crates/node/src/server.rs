@@ -377,13 +377,13 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
                     arg(params, 1)?.as_bool().ok_or_else(RpcError::params)?;
                 }
             }
-            let engine = consensus
-                .as_mut()
-                .ok_or_else(|| RpcError::new(-32004, "active QBFT validator is not configured"))?;
+            let engine = consensus.as_mut().ok_or_else(|| {
+                RpcError::new(-32004, "active ShieldBFT validator is not configured")
+            })?;
             if !engine.vote_rpc || !engine.active(chain) {
                 return Err(RpcError::new(
                     -32004,
-                    "local QBFT vote administration is disabled or validator is inactive",
+                    "local ShieldBFT vote administration is disabled or validator is inactive",
                 ));
             }
             match method {

@@ -26,6 +26,8 @@ Finality depends on the active validator set, its required quorum, and the proto
 
 ShieldBFT is the engine's project identity. Future changes to its consensus rules will require a versioned specification, explicit activation, and validation across participating nodes.
 
+Command naming and existing-chain compatibility are documented in the [ShieldBFT compatibility guide](docs/shieldbft-compatibility.md).
+
 ## Core Capabilities
 
 | Area | Current implementation |

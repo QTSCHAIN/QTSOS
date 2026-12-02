@@ -110,7 +110,7 @@ impl RunningNode {
             && !config.http_listen.ip().is_loopback()
         {
             return Err(error(
-                "QBFT vote administration requires a loopback HTTP listener",
+                "ShieldBFT vote administration requires a loopback HTTP listener",
             ));
         }
         guard_node_directory(&config.node_dir)?;
@@ -234,7 +234,7 @@ impl RunningNode {
                     _=receiver.changed()=>break,
                     _=timer.tick()=>if let Err(error)=blocking(shared.clone(),|node|node.consensus_tick()).await{
                         shared.metrics.fatal.store(true,std::sync::atomic::Ordering::Release);
-                        eprintln!("QTSOS QBFT stopped: {error}");let _=shutdown.send(true);break;
+                        eprintln!("QTSOS ShieldBFT stopped: {error}");let _=shutdown.send(true);break;
                     }
                 }}
             }));
@@ -315,7 +315,7 @@ fn guard_node_directory(root: &Path) -> Result<()> {
             || ancestor.join("chain.db").exists()
         {
             return Err(error(
-                "node identity directory must be separate from chain/Besu databases",
+                "node identity directory must be separate from chain/source databases",
             ));
         }
     }

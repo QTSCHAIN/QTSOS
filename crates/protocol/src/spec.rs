@@ -89,7 +89,7 @@ impl ChainSpec {
             .contains(&key.as_str())
             {
                 return Err(Error::Unsupported(format!(
-                    "genesis config option {key} is outside the supported London/QBFT profile"
+                    "genesis config option {key} is outside the supported London/ShieldBFT profile"
                 )));
             }
         }
@@ -127,7 +127,7 @@ impl ChainSpec {
         let qbft = c
             .get("qbft")
             .and_then(Value::as_object)
-            .ok_or_else(|| invalid("QBFT config required"))?;
+            .ok_or_else(|| invalid("ShieldBFT requires config.qbft in genesis"))?;
         let q: BTreeMap<String, Value> = qbft
             .iter()
             .map(|(k, v)| (k.to_ascii_lowercase(), v.clone()))
@@ -142,7 +142,7 @@ impl ChainSpec {
             .contains(&key.as_str())
             {
                 return Err(Error::Unsupported(format!(
-                    "QBFT option {key} is outside the supported block-header validator profile"
+                    "ShieldBFT option {key} is outside the supported block-header validator profile"
                 )));
             }
         }
@@ -154,7 +154,7 @@ impl ChainSpec {
         ] {
             if q.contains_key(key) {
                 return Err(Error::Unsupported(format!(
-                    "QBFT option {key} is not implemented"
+                    "ShieldBFT option {key} is not implemented"
                 )));
             }
         }
@@ -341,7 +341,9 @@ impl ChainSpec {
         ];
         let genesis = Header::decode(&r::list(&fields))?;
         if genesis.difficulty != U256::from(1) || genesis.mix_hash != BFT_MIX {
-            return Err(invalid("unexpected QBFT genesis difficulty or mixHash"));
+            return Err(invalid(
+                "unexpected ShieldBFT genesis difficulty or mixHash",
+            ));
         }
         Ok(Self {
             chain_id,

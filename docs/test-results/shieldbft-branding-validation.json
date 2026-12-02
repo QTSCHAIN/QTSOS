@@ -1,0 +1,45 @@
+{
+  "format": "QTSOS_SHIELDBFT_BRANDING_VALIDATION_V1",
+  "date": "2026-12-02",
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "version": "0.5.0",
+  "passed": true,
+  "tests": {
+    "workspaceAllFeaturesRelease": 108,
+    "strictClippy": true,
+    "rustfmt": true,
+    "defaultBuild": true,
+    "pythonSyntax": true,
+    "documentationLinks": true
+  },
+  "binaries": {
+    "previous": {
+      "sha256": "fd3039ce7337ca049a9dc0ec3182b29df2c1fcb8dd9995d479e9504c08919025",
+      "consensus": "QBFT"
+    },
+    "current": {
+      "sha256": "c8c778b2c42bef010ceca3cf3e8d3347a00687d62568af4cea7e7bfca683b7b6",
+      "consensus": "ShieldBFT"
+    }
+  },
+  "defaultBinarySha256": "c8c778b2c42bef010ceca3cf3e8d3347a00687d62568af4cea7e7bfca683b7b6",
+  "debugCompatibilityPathMatchesRelease": true,
+  "sourceCompatibility": {
+    "critical_code_unchanged_except_diagnostic_text_and_formatting": [
+      "crates/node/src/consensus/codec.rs",
+      "crates/node/src/consensus/engine.rs",
+      "crates/node/src/consensus/journal.rs",
+      "crates/protocol/src/spec.rs",
+      "crates/protocol/src/block.rs",
+      "crates/chain/src/store.rs"
+    ],
+    "wire_codec_unchanged": true,
+    "genesis_and_lockfile_unchanged": true,
+    "signer_format_and_path_unchanged": true,
+    "database_rules_fingerprint_unchanged": true
+  },
+  "liveCompatibilityReport": "shieldbft-branding-local.json",
+  "ownedProcesses": 5,
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true
+}

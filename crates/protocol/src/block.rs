@@ -180,7 +180,7 @@ impl Block {
         let fields = b.list()?;
         if fields.len() != 2 {
             return Err(crate::Error::Unsupported(
-                "only two-field Besu wrapped block bodies are supported".into(),
+                "only two-field wrapped block bodies are supported".into(),
             ));
         }
         Self::decode(&r::list(&[
@@ -192,7 +192,7 @@ impl Block {
     pub fn verify_body(&self) -> Result<()> {
         if !r::decode(&self.ommers_raw)?.list()?.is_empty() {
             return Err(crate::Error::Unsupported(
-                "nonempty ommers require the full Besu ommer validator".into(),
+                "nonempty ommers are not supported by this execution profile".into(),
             ));
         }
         if self.header.ommers_hash != EMPTY_OMMERS {

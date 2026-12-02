@@ -98,7 +98,7 @@ impl Engine {
     }
     pub fn open(root: &Path, chain: &Chain, key: SecretKey, vote_rpc: bool) -> Result<Self> {
         if chain.pending_validators().len() > 128 {
-            return Err(error("active QBFT supports at most 128 validators"));
+            return Err(error("active ShieldBFT supports at most 128 validators"));
         }
         let journal = Journal::open(root, chain, wallet::address(&key))?;
         Self::from_journal(chain, journal, Some(key), vote_rpc)
@@ -109,7 +109,7 @@ impl Engine {
         vote_rpc: bool,
     ) -> Result<Self> {
         if chain.pending_validators().len() > 128 {
-            return Err(error("active QBFT supports at most 128 validators"));
+            return Err(error("active ShieldBFT supports at most 128 validators"));
         }
         Self::from_journal(chain, Journal::remote(chain, client)?, None, vote_rpc)
     }
@@ -202,7 +202,7 @@ impl Engine {
     }
     fn require_vote_rpc(&self, chain: &Chain) -> Result<()> {
         if !self.vote_rpc || !self.active(chain) {
-            return Err(error("local QBFT vote RPC requires an active validator and explicit loopback-only enablement"));
+            return Err(error("local ShieldBFT vote RPC requires an active validator and explicit loopback-only enablement"));
         }
         Ok(())
     }
@@ -349,7 +349,7 @@ impl Engine {
                 .saturating_add(raw.len().saturating_mul(4))
                 > self.limits.consensus_retained_bytes
         {
-            return Err(error("QBFT retained-message resource budget exceeded"));
+            return Err(error("ShieldBFT retained-message resource budget exceeded"));
         }
         let height = codec::peek_height(code, raw)?;
         if height != self.journal.state.height {
@@ -372,7 +372,7 @@ impl Engine {
             return Ok(Vec::new());
         }
         if message.signed.round > self.journal.state.round.saturating_add(64) {
-            return Err(error("QBFT future round window exceeded"));
+            return Err(error("ShieldBFT future round window exceeded"));
         }
         let mut actions = Vec::new();
         self.accept(chain, message, now, &mut actions)?;
@@ -397,7 +397,7 @@ impl Engine {
         if self.retained_bytes().saturating_add(incoming_bytes)
             > self.limits.consensus_retained_bytes
         {
-            return Err(error("QBFT retained-message resource budget exceeded"));
+            return Err(error("ShieldBFT retained-message resource budget exceeded"));
         }
         let signed = &message.signed;
         let round = signed.round;
@@ -686,7 +686,7 @@ impl Engine {
                 round
                     .checked_add(1)
                     .filter(|r| *r <= i32::MAX as u32)
-                    .ok_or_else(|| error("QBFT round overflow"))?,
+                    .ok_or_else(|| error("ShieldBFT round overflow"))?,
                 &mut actions,
             )?;
         }

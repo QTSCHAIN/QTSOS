@@ -12,6 +12,9 @@ pub use block::{Block, Header};
 pub use qbft::{ConsensusVerifier, QbftVerifier, ValidatorSnapshot};
 pub use spec::ChainSpec;
 
+/// Human-readable engine name. Wire identifiers and persisted profiles remain stable.
+pub const CONSENSUS_NAME: &str = "ShieldBFT";
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("invalid data: {0}")]

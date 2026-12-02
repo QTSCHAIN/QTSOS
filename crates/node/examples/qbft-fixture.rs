@@ -65,6 +65,6 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             &json!({"chainId":188868,"networkId":188868,"testOnly":true,"validators":validators,"passwordFile":root.join("password")}),
         )?,
     )?;
-    println!("Created isolated QBFT chain 188868 with five public test validators and one candidate in {}",root.display());
+    println!("Created isolated ShieldBFT chain 188868 with five public test validators and one candidate in {}",root.display());
     Ok(())
 }

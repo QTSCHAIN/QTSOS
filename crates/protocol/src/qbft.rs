@@ -30,7 +30,7 @@ impl ExtraData {
         let root = r::decode(raw)?;
         let v = root.list()?;
         if v.len() != 5 {
-            return Err(invalid("QBFT extraData requires 5 fields"));
+            return Err(invalid("ShieldBFT extraData requires 5 fields"));
         }
         let validators = v[1].list()?;
         if validators.len() > 1024 {
@@ -48,18 +48,18 @@ impl ExtraData {
                 let add = match vote_type {
                     [0xff] => true,
                     [] | [0] => false,
-                    _ => return Err(invalid("invalid QBFT vote type")),
+                    _ => return Err(invalid("invalid ShieldBFT vote type")),
                 };
                 Some(Vote {
                     recipient: fixed::<20>(&votes[0])?.into(),
                     add,
                 })
             }
-            _ => return Err(invalid("invalid QBFT vote structure")),
+            _ => return Err(invalid("invalid ShieldBFT vote structure")),
         };
         let round = v[3].u64()?;
         if round > i32::MAX as u64 {
-            return Err(invalid("QBFT round exceeds signed int range"));
+            return Err(invalid("ShieldBFT round exceeds signed int range"));
         }
         let seals = v[4].list()?;
         if seals.len() > 1024 {
@@ -277,10 +277,12 @@ impl QbftVerifier {
                 .checked_add(self.spec.block_period)
                 .ok_or_else(|| invalid("timestamp overflow"))?
         {
-            return Err(invalid("block timestamp is before minimum QBFT period"));
+            return Err(invalid(
+                "block timestamp is before minimum ShieldBFT period",
+            ));
         }
         if header.difficulty != U256::from(1) || header.mix_hash != BFT_MIX {
-            return Err(invalid("invalid QBFT difficulty or mixHash"));
+            return Err(invalid("invalid ShieldBFT difficulty or mixHash"));
         }
         if header.gas_limit < 5000
             || header.gas_limit > i64::MAX as u64
@@ -293,7 +295,7 @@ impl QbftVerifier {
         let expected: Vec<_> = self.snapshot.validators.iter().copied().collect();
         if extra.vanity.len() != 32 || header.nonce != [0; 8] {
             return Err(invalid(
-                "QBFT requires 32-byte vanity and zero header nonce",
+                "ShieldBFT requires 32-byte vanity and zero header nonce",
             ));
         }
         if expected.is_empty() || extra.validators != expected {
@@ -321,7 +323,7 @@ impl ConsensusVerifier for QbftVerifier {
 
 pub fn select_engine(id: &str, spec: ChainSpec) -> Result<Box<dyn ConsensusVerifier>> {
     match id {
-        "qbft" => Ok(Box::new(QbftVerifier::new(spec)?)),
+        "shieldbft" | "qbft" => Ok(Box::new(QbftVerifier::new(spec)?)),
         _ => Err(Error::Unsupported(format!(
             "consensus engine {id} is not implemented"
         ))),

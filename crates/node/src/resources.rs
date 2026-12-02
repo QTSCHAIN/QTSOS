@@ -84,7 +84,7 @@ impl ResourceLimits {
             || !(1..=60).contains(&self.p2p_queue_timeout_seconds)
             || !(1..=128).contains(&self.p2p_rate_mib_per_second)
         {
-            return Err(error("inconsistent node resource budgets; proposal plus certificate must fit the Besu-compatible P2P envelope"));
+            return Err(error("inconsistent node resource budgets; proposal plus certificate must fit the compatible P2P envelope"));
         }
         Ok(())
     }

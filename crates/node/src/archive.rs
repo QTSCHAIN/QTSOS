@@ -76,7 +76,7 @@ impl Archive {
                 || ancestor.join("chain.db").exists()
             {
                 return Err(error(
-                    "archive path is inside an existing QTSOS/Besu/RocksDB database; refusing to write",
+                    "archive path is inside an existing chain/RocksDB database; refusing to write",
                 ));
             }
         }
@@ -84,7 +84,7 @@ impl Archive {
             let path = path.canonicalize()?;
             if resolved.starts_with(&path) || path.starts_with(&resolved) {
                 return Err(error(
-                    "archive must be separate from the Besu data/database directory",
+                    "archive must be separate from the source data/database directory",
                 ));
             }
         }

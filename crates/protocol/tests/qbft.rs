@@ -10,6 +10,44 @@ use qtsos_protocol::{
 use serde_json::json;
 
 #[test]
+fn shieldbft_alias_preserves_profile_identity_and_commit_certificate_validation() {
+    let keys = common::keys(5);
+    let spec = ChainSpec::from_json(&common::genesis_json(&keys, json!({}), 30000)).unwrap();
+    let block = common::block(
+        &spec.genesis,
+        &keys,
+        &keys[..4],
+        common::address(&keys[0]),
+        None,
+        0,
+    );
+    let mut legacy = qtsos_protocol::qbft::select_engine("qbft", spec.clone()).unwrap();
+    let mut branded = qtsos_protocol::qbft::select_engine("shieldbft", spec.clone()).unwrap();
+    assert_eq!(branded.engine_id(), "besu-26.2-qbft-london-v1");
+    assert_eq!(legacy.engine_id(), branded.engine_id());
+    let old = legacy.verify_next(&spec.genesis, &block).unwrap();
+    let new = branded.verify_next(&spec.genesis, &block).unwrap();
+    assert_eq!(old.hash, new.hash);
+    assert_eq!(new.required_commits, 4);
+    assert_eq!(old.commit_signers, new.commit_signers);
+    assert_eq!(old.scope, new.scope);
+    let insufficient = common::block(
+        &spec.genesis,
+        &keys,
+        &keys[..3],
+        common::address(&keys[0]),
+        None,
+        0,
+    );
+    for name in ["shieldbft", "qbft"] {
+        assert!(qtsos_protocol::qbft::select_engine(name, spec.clone())
+            .unwrap()
+            .verify_next(&spec.genesis, &insufficient)
+            .is_err());
+    }
+}
+
+#[test]
 fn official_besu_codec_golden() {
     let v: serde_json::Value = serde_json::from_str(include_str!(
         "../../../tests/fixtures/besu26-official-qbft-vector.json"

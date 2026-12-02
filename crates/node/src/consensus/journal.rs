@@ -44,7 +44,7 @@ pub struct Journal {
 impl Journal {
     pub fn ensure_healthy(&self) -> Result<()> {
         if self.poisoned {
-            Err(error("QBFT signing journal write outcome uncertain"))
+            Err(error("ShieldBFT signing journal write outcome uncertain"))
         } else {
             if let Some(client) = &self.remote {
                 client.ensure_current()?;
@@ -60,7 +60,7 @@ impl Journal {
         let db = DB::open(&options, path)?;
         let state = if let Some(bytes) = db.get(b"state")? {
             if bytes.len() > crate::resources::SIGNING_STATE_MAX {
-                return Err(error("QBFT journal resource limit"));
+                return Err(error("ShieldBFT journal resource limit"));
             }
             serde_json::from_slice(&bytes)?
         } else {
@@ -82,7 +82,7 @@ impl Journal {
             || state.chain_id != chain.chain_id()
             || state.signer != signer
         {
-            return Err(error("QBFT signer journal identity mismatch"));
+            return Err(error("ShieldBFT signer journal identity mismatch"));
         }
         let mut journal = Self {
             db: Some(db),
@@ -97,7 +97,7 @@ impl Journal {
     pub fn save(&mut self) -> Result<()> {
         if self.poisoned {
             return Err(error(
-                "QBFT journal write outcome uncertain; restart required",
+                "ShieldBFT journal write outcome uncertain; restart required",
             ));
         }
         if let Some(client) = &self.remote {
@@ -111,7 +111,7 @@ impl Journal {
         if bytes.len() > crate::resources::SIGNING_STATE_MAX {
             self.poisoned = true;
             return Err(error(
-                "QBFT signing state exceeds resource budget; signing stopped",
+                "ShieldBFT signing state exceeds resource budget; signing stopped",
             ));
         }
         let mut options = WriteOptions::default();
@@ -138,7 +138,7 @@ impl Journal {
             .head()
             .number
             .checked_add(1)
-            .ok_or_else(|| error("QBFT height overflow"))?;
+            .ok_or_else(|| error("ShieldBFT height overflow"))?;
         if self.state.height > next {
             return Err(error(
                 "chain database is behind the signing journal; refusing rollback signing",
@@ -147,7 +147,9 @@ impl Journal {
         if self.state.height == 0
             || chain.block(self.state.height - 1)?.header.hash()? != self.state.parent
         {
-            return Err(error("QBFT journal parent differs from canonical chain"));
+            return Err(error(
+                "ShieldBFT journal parent differs from canonical chain",
+            ));
         }
         if self.state.height == next {
             return Ok(false);
@@ -162,7 +164,7 @@ impl Journal {
     }
     pub fn advance_round(&mut self, round: u32) -> Result<()> {
         if round < self.state.round {
-            return Err(error("QBFT round cannot decrease"));
+            return Err(error("ShieldBFT round cannot decrease"));
         }
         self.state.round = round;
         self.state
@@ -181,7 +183,7 @@ impl Journal {
         self.ensure_healthy()?;
         if round != self.state.round {
             return Err(error(
-                "refusing to sign outside persisted current QBFT round",
+                "refusing to sign outside persisted current ShieldBFT round",
             ));
         }
         if let Some(client) = &self.remote {
@@ -208,7 +210,7 @@ impl Journal {
         let hash = codec::signature_hash(code, payload);
         if let Some(record) = self.state.records.get(&id) {
             if record.payload_hash != hash {
-                return Err(error("QBFT double-sign prevention: different payload for an already signed height/round/type"));
+                return Err(error("ShieldBFT double-sign prevention: different payload for an already signed height/round/type"));
             }
             return Ok(hex::decode(&record.message)?);
         }
@@ -232,7 +234,7 @@ impl Journal {
         let signed = codec::encode_signed(code, actual, key);
         let message = wrap(&signed);
         if message.len() > codec::MAX_MESSAGE {
-            return Err(error("QBFT message limit"));
+            return Err(error("ShieldBFT message limit"));
         }
         self.state.records.insert(
             id,

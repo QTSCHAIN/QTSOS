@@ -161,7 +161,7 @@ pub(super) fn message(
     template: &[u8],
 ) -> Result<(Vec<u8>, Vec<u8>)> {
     if !matches!(code, PROPOSAL | PREPARE | COMMIT | ROUND_CHANGE) {
-        return Err(error("only typed QBFT messages may be signed"));
+        return Err(error("only typed ShieldBFT messages may be signed"));
     }
     let root = r::decode(template)?;
     let outer = root.list()?;

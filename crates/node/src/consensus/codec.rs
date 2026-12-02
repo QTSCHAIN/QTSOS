@@ -14,7 +14,7 @@ pub const ROUND_CHANGE: u8 = 0x15;
 pub const MAX_MESSAGE: usize = crate::resources::P2P_PAYLOAD_MAX;
 pub fn peek_height(code: u8, raw: &[u8]) -> Result<u64> {
     if raw.len() > MAX_MESSAGE {
-        return Err(error("QBFT message resource limit"));
+        return Err(error("ShieldBFT message resource limit"));
     }
     let item = r::decode(raw)?;
     let fields = item.list()?;
@@ -64,14 +64,14 @@ pub fn encode_signed(code: u8, payload: &[u8], key: &SecretKey) -> Vec<u8> {
 }
 fn recover(hash: B256, raw: &[u8], low_s: bool) -> Result<Address> {
     if raw.len() != 65 || raw[64] > 1 {
-        return Err(error("invalid QBFT signature length/recovery id"));
+        return Err(error("invalid ShieldBFT signature length/recovery id"));
     }
     if low_s {
         let original = Signature::from_compact(&raw[..64])?;
         let mut normalized = original;
         normalized.normalize_s();
         if normalized != original {
-            return Err(error("QBFT message signature is not low-S"));
+            return Err(error("ShieldBFT message signature is not low-S"));
         }
     }
     let signature =
@@ -87,7 +87,7 @@ pub fn seal_author(hash: B256, seal: &[u8]) -> Result<Address> {
 fn round(item: &r::Item<'_>) -> Result<u32> {
     let n = item.u64()?;
     if n > i32::MAX as u64 {
-        return Err(error("QBFT round exceeds signed int"));
+        return Err(error("ShieldBFT round exceeds signed int"));
     }
     Ok(n as u32)
 }
@@ -97,11 +97,11 @@ fn digest(item: &r::Item<'_>) -> Result<B256> {
 fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed> {
     let f = item.list()?;
     if f.len() != 2 {
-        return Err(error("QBFT signed payload requires two fields"));
+        return Err(error("ShieldBFT signed payload requires two fields"));
     }
     let author = recover(signature_hash(code, f[0].raw), f[1].bytes()?, true)?;
     if !validators.contains(&author) {
-        return Err(error("QBFT message author is not an active validator"));
+        return Err(error("ShieldBFT message author is not an active validator"));
     }
     let p = f[0].list()?;
     let required = if code == COMMIT || code == PROPOSAL {
@@ -110,7 +110,7 @@ fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed
         3
     };
     if p.len() != required {
-        return Err(error("QBFT payload field count mismatch"));
+        return Err(error("ShieldBFT payload field count mismatch"));
     }
     let height = p[0].u64()?;
     let target = round(&p[1])?;
@@ -135,7 +135,7 @@ fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed
             let hash = digest(&p[2])?;
             let seal = p[3].bytes()?;
             if seal_author(hash, seal)? != author {
-                return Err(error("QBFT commit seal author mismatch"));
+                return Err(error("ShieldBFT commit seal author mismatch"));
             }
             out.digest = Some(hash);
             out.seal = Some(seal.to_vec());
@@ -157,21 +157,21 @@ fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed
                 _ => return Err(error("invalid prepared metadata")),
             }
         }
-        _ => return Err(error("unsupported QBFT message")),
+        _ => return Err(error("unsupported ShieldBFT message")),
     }
     Ok(out)
 }
 fn proofs(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Vec<Signed>> {
     let list = item.list()?;
     if list.len() > validators.len() {
-        return Err(error("QBFT proof exceeds validator count"));
+        return Err(error("ShieldBFT proof exceeds validator count"));
     }
     let mut authors = BTreeSet::new();
     list.iter()
         .map(|item| {
             let message = signed(code, item, validators)?;
             if !authors.insert(message.author) {
-                return Err(error("duplicate QBFT proof author"));
+                return Err(error("duplicate ShieldBFT proof author"));
             }
             Ok(message)
         })
@@ -179,12 +179,14 @@ fn proofs(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Vec<Si
 }
 pub fn decode(code: u8, raw: &[u8], validators: &[Address]) -> Result<MessageData> {
     if raw.len() > MAX_MESSAGE || validators.is_empty() || validators.len() > 128 {
-        return Err(error("QBFT message/validator resource limit"));
+        return Err(error("ShieldBFT message/validator resource limit"));
     }
     let item = r::decode(raw)?;
     let wrapper = item.list()?;
     let main = if matches!(code, PROPOSAL | ROUND_CHANGE) {
-        wrapper.first().ok_or_else(|| error("empty QBFT wrapper"))?
+        wrapper
+            .first()
+            .ok_or_else(|| error("empty ShieldBFT wrapper"))?
     } else {
         &item
     };
@@ -198,7 +200,7 @@ pub fn decode(code: u8, raw: &[u8], validators: &[Address]) -> Result<MessageDat
     match code {
         PROPOSAL => {
             if wrapper.len() != 2 {
-                return Err(error("invalid QBFT proposal wrapper"));
+                return Err(error("invalid ShieldBFT proposal wrapper"));
             }
             let cert = wrapper[1].list()?;
             if cert.len() != 2 {
@@ -220,7 +222,7 @@ pub fn decode(code: u8, raw: &[u8], validators: &[Address]) -> Result<MessageDat
             }
         }
         PREPARE | COMMIT => {}
-        _ => return Err(error("unsupported QBFT message")),
+        _ => return Err(error("unsupported ShieldBFT message")),
     }
     Ok(out)
 }

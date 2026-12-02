@@ -132,7 +132,7 @@ fn guard_directory(root: &Path) -> Result<()> {
     for ancestor in canonical.ancestors() {
         if ancestor.join("DATABASE_METADATA.json").exists() || ancestor.join("CURRENT").exists() {
             return Err(invalid(
-                "QTSOS chain directory must be separate from Besu/RocksDB source directories",
+                "QTSOS chain directory must be separate from source RocksDB directories",
             ));
         }
         if ancestor.join("chain.db").exists() && target.as_deref() != Some(ancestor) {

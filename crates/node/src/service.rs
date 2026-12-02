@@ -163,7 +163,7 @@ impl Node {
     ) -> Result<()> {
         let mut state = self.state()?;
         if state.sync_ceiling.is_some() {
-            return Err(error("active QBFT cannot use a fixed sync ceiling"));
+            return Err(error("active ShieldBFT cannot use a fixed sync ceiling"));
         }
         state.consensus = Some(crate::consensus::Engine::open(
             root,
@@ -184,7 +184,7 @@ impl Node {
     ) -> Result<()> {
         let mut state = self.state()?;
         if state.sync_ceiling.is_some() {
-            return Err(error("active QBFT cannot use a fixed sync ceiling"));
+            return Err(error("active ShieldBFT cannot use a fixed sync ceiling"));
         }
         state.consensus = Some(crate::consensus::Engine::open_remote(
             &state.chain,
@@ -214,7 +214,9 @@ impl Node {
     }
     pub fn consensus_tick(&self) -> Result<()> {
         if self.consensus_failed.load(Ordering::Acquire) {
-            return Err(error("QBFT finalization failed; refusing further signing"));
+            return Err(error(
+                "ShieldBFT finalization failed; refusing further signing",
+            ));
         }
         let mut state = self.state()?;
         let NodeState {
@@ -237,7 +239,9 @@ impl Node {
     pub fn consensus_receive(&self, code: u8, raw: Vec<u8>, origin: B512) -> Result<()> {
         let mut state = self.state()?;
         if self.consensus_failed.load(Ordering::Acquire) {
-            return Err(error("QBFT finalization failed; refusing further signing"));
+            return Err(error(
+                "ShieldBFT finalization failed; refusing further signing",
+            ));
         }
         let NodeState {
             chain, consensus, ..
@@ -281,7 +285,7 @@ impl Node {
                     };
                     if let Some(report) = imported {
                         eprintln!(
-                            "QTSOS committed #{} {} (QBFT quorum, execution verified)",
+                            "QTSOS committed #{} {} (ShieldBFT quorum, execution verified)",
                             report.number, report.hash
                         );
                     }

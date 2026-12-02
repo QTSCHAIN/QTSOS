@@ -15,6 +15,9 @@ pub mod signer;
 pub mod sync;
 pub mod wallet;
 
+/// Public implementation label, separate from the persisted protocol profile.
+pub const CONSENSUS_IMPLEMENTATION: &str = "QTSOS ShieldBFT / London";
+
 pub fn read_bounded(path: &std::path::Path, max: usize) -> Result<Vec<u8>> {
     use std::io::Read;
     let mut bytes = Vec::new();

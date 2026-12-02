@@ -17,7 +17,7 @@ use std::{path::PathBuf, time::Duration};
 #[command(
     name = "qtsos",
     version,
-    about = "QTSOS: independent London/QBFT client with owned state storage and execute-then-commit sync"
+    about = "QTSOS: Rust EVM client for QTS Chain with ShieldBFT consensus"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -195,7 +195,8 @@ enum Command {
         #[command(subcommand)]
         command: TxCommand,
     },
-    /// Query validators and manage the running validator's local vote proposals.
+    /// Query ShieldBFT validators and manage the running validator's local vote proposals.
+    #[command(name = "shieldbft", alias = "qbft")]
     Qbft {
         #[command(subcommand)]
         command: QbftCommand,
@@ -243,7 +244,7 @@ enum Command {
         /// Periodically keep only nodes reachable from current state; retain all blocks/receipts.
         #[arg(long)]
         prune_state: bool,
-        /// Opt in to active QBFT using an encrypted local V3 keystore.
+        /// Opt in to active ShieldBFT using an encrypted local V3 keystore.
         #[arg(
             long,
             requires = "validator_password_file",
@@ -265,8 +266,8 @@ enum Command {
             conflicts_with = "validator_password_file"
         )]
         validator_signer_credentials: Option<PathBuf>,
-        /// Enable local vote administration; requires a loopback HTTP listener.
-        #[arg(long)]
+        /// Enable ShieldBFT vote administration; requires a loopback HTTP listener.
+        #[arg(long = "shieldbft-vote-rpc", alias = "qbft-vote-rpc")]
         qbft_vote_rpc: bool,
     },
     /// Initialize QTSOS's own database from the original chain genesis.
@@ -349,7 +350,7 @@ enum Command {
         #[arg(long)]
         file: PathBuf,
     },
-    /// Sync raw blocks from a Besu RPC; fully execute into QTSOS state. Not devp2p.
+    /// Sync raw blocks from a trusted RPC; fully execute into QTSOS state. Not devp2p.
     Sync {
         #[command(flatten)]
         chain: ChainArgs,
@@ -434,7 +435,7 @@ enum Command {
         #[arg(long)]
         bodies: bool,
     },
-    /// Download raw blocks via trusted RPC, verify QBFT/tx roots, archive separately. NOT devp2p or EVM state sync.
+    /// Download raw blocks via trusted RPC, verify ShieldBFT/tx roots, archive separately. NOT devp2p or EVM state sync.
     SyncRpc {
         #[arg(long)]
         genesis: PathBuf,
@@ -988,7 +989,7 @@ fn run(cli: Cli) -> Result<()> {
             let last = to.unwrap_or(db.world_header()?.number);
             let (v, h) = bootstrap(&db, spec(&genesis)?, last, bodies)?;
             print(
-                json!({"client":"QTSOS","consensus":"QBFT","implementation":v.engine_id(),"through":h.summary()?,"validators":v.snapshot.validators,"transaction_roots_verified":bodies,"execution_verified":false}),
+                json!({"client":"QTSOS","consensus":qtsos_protocol::CONSENSUS_NAME,"implementation":qtsos_node::CONSENSUS_IMPLEMENTATION,"protocol_profile":v.engine_id(),"through":h.summary()?,"validators":v.snapshot.validators,"transaction_roots_verified":bodies,"execution_verified":false}),
             )
         }
         Command::SyncRpc {
@@ -1059,7 +1060,7 @@ fn run(cli: Cli) -> Result<()> {
             )
         }
         Command::Capabilities => print(
-            json!({"client":"QTSOS","version":env!("CARGO_PKG_VERSION"),"consensus":"QBFT","consensus_implementation":"QTSOS active QBFT / Besu 26.2 London / istanbul-100","storage":{"primary":"QTSOS_CHAIN v2","bonsai_import_tools":cfg!(feature="besu-import")},"transports":{"rpc_execute_sync":true,"rpc_raw_block_bootstrap":true,"devp2p":true,"rlpx_eth68":true,"static_enode_peers":true,"udp_discovery":false},"signer":{"independent_process":true,"transport":"unix_domain_socket","fencing":"single_authority_epochs","rollback_protection":"separately_retained_anchor","hardware_monotonic_counter":false,"distributed_ha":false},"services":{"takeover_preflight":true,"doctor_cli":true,"health_checks":true,"prometheus_metrics":true,"websocket_json_rpc":true,"websocket_subscriptions":["newHeads","logs","newPendingTransactions"],"http_json_rpc":true,"transaction_pool":true,"transaction_gossip":true,"wallet_cli":true,"offline_transaction_signing":true,"qbft_vote_rpc":true},"validation":{"parent_link":true,"qbft_commit_certificates":true,"validator_votes_and_epochs":true,"transaction_root":true,"transaction_authorization":true,"block_gas_used":true,"logs_bloom":true,"receipts_root":true,"full_block_execution_state_root":true},"execution":"REVM London legacy/type-1/type-2 execute-then-commit; QBFT zero block reward; empty ommers","database":{"atomic_block_state_receipts_validator_commit":true,"sync_wal":true,"incremental_mpt":true,"on_demand_state_reads":true,"fast_checkpoint_restart":true},"reserved_interfaces":["ConsensusVerifier","PostQuantumVerifier","AuthenticationPolicy"],"post_quantum_implemented":false,"validator_signing":true,"validator_mode_default":false,"production_validator_replacement_verified":false,"ai_security_claim":false}),
+            json!({"client":"QTSOS","version":env!("CARGO_PKG_VERSION"),"consensus":qtsos_protocol::CONSENSUS_NAME,"consensus_implementation":qtsos_node::CONSENSUS_IMPLEMENTATION,"storage":{"primary":"QTSOS_CHAIN v2","bonsai_import_tools":cfg!(feature="besu-import")},"transports":{"rpc_execute_sync":true,"rpc_raw_block_bootstrap":true,"devp2p":true,"rlpx_eth68":true,"static_enode_peers":true,"udp_discovery":false},"signer":{"independent_process":true,"transport":"unix_domain_socket","fencing":"single_authority_epochs","rollback_protection":"separately_retained_anchor","hardware_monotonic_counter":false,"distributed_ha":false},"services":{"takeover_preflight":true,"doctor_cli":true,"health_checks":true,"prometheus_metrics":true,"websocket_json_rpc":true,"websocket_subscriptions":["newHeads","logs","newPendingTransactions"],"http_json_rpc":true,"transaction_pool":true,"transaction_gossip":true,"wallet_cli":true,"offline_transaction_signing":true,"qbft_vote_rpc":true},"validation":{"parent_link":true,"qbft_commit_certificates":true,"validator_votes_and_epochs":true,"transaction_root":true,"transaction_authorization":true,"block_gas_used":true,"logs_bloom":true,"receipts_root":true,"full_block_execution_state_root":true},"execution":"REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers","database":{"atomic_block_state_receipts_validator_commit":true,"sync_wal":true,"incremental_mpt":true,"on_demand_state_reads":true,"fast_checkpoint_restart":true},"reserved_interfaces":["ConsensusVerifier","PostQuantumVerifier","AuthenticationPolicy"],"post_quantum_implemented":false,"validator_signing":true,"validator_mode_default":false,"production_validator_replacement_verified":false,"ai_security_claim":false}),
         ),
     }
 }
@@ -1087,5 +1088,50 @@ fn main() {
     if let Err(e) = run(Cli::parse()) {
         eprintln!("QTSOS: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod branding_tests {
+    use super::*;
+
+    #[test]
+    fn shieldbft_and_legacy_commands_select_the_same_validator_query() {
+        for name in ["shieldbft", "qbft"] {
+            let cli =
+                Cli::try_parse_from(["qtsos", name, "validators", "--rpc", "http://127.0.0.1:1"])
+                    .unwrap();
+            assert!(matches!(cli.command, Command::Qbft {
+                command: QbftCommand::Validators { ref rpc, ref block }
+            } if rpc == "http://127.0.0.1:1" && block == "latest"));
+        }
+    }
+
+    #[test]
+    fn shieldbft_and_legacy_vote_flags_enable_the_same_runtime_option() {
+        for flag in ["--shieldbft-vote-rpc", "--qbft-vote-rpc"] {
+            let cli = Cli::try_parse_from([
+                "qtsos",
+                "run",
+                "--genesis",
+                "unused-genesis.json",
+                "--chain-dir",
+                "unused-chain",
+                "--validator-keystore",
+                "unused-wallet.json",
+                "--validator-password-file",
+                "unused-password",
+                flag,
+            ])
+            .unwrap();
+            assert!(matches!(
+                cli.command,
+                Command::Run {
+                    qbft_vote_rpc: true,
+                    ..
+                }
+            ));
+        }
     }
 }
