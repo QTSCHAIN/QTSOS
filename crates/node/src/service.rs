@@ -17,6 +17,7 @@ pub(crate) struct NodeState {
     pub sync_ceiling: Option<u64>,
     pub consensus: Option<crate::consensus::Engine>,
     pub rpc_sequence: u128,
+    pub filters: crate::server::filters::Filters,
 }
 #[derive(Clone)]
 pub(crate) enum RpcEventKind {
@@ -82,6 +83,7 @@ impl Node {
         max_sync_blocks: Option<u64>,
         health_config: crate::diagnostics::HealthConfig,
         resources: crate::resources::ResourceLimits,
+        filter_config: crate::server::filters::FilterConfig,
     ) -> Result<Arc<Self>> {
         let starting_block = chain.head().number;
         let sync_ceiling = max_sync_blocks
@@ -100,6 +102,7 @@ impl Node {
                 sync_ceiling,
                 consensus: None,
                 rpc_sequence: 0,
+                filters: crate::server::filters::Filters::new(filter_config),
             }),
             network: Mutex::new(NetworkInfo {
                 network_id,
@@ -373,6 +376,9 @@ impl Node {
     }
     // The chain/pool lock orders durable acceptance against subscription cutoffs.
     fn publish_rpc(&self, state: &mut NodeState, kind: RpcEventKind) {
+        if let RpcEventKind::Pending(hash) = &kind {
+            state.filters.record_pending(*hash);
+        }
         state.rpc_sequence += 1;
         let _ = self.rpc_events.send(RpcEvent {
             sequence: state.rpc_sequence,

@@ -94,7 +94,15 @@ pub(crate) fn receipts(chain: &Chain, block: &Block) -> Result<Vec<Value>> {
     limited_receipts(chain, block, usize::MAX, usize::MAX)
 }
 pub(crate) fn subscription_logs(chain: &Chain, block: &Block) -> Result<Vec<Value>> {
-    let receipts = limited_receipts(chain, block, 8 * 1024 * 1024, 4096)?;
+    bounded_logs(chain, block, 8 * 1024 * 1024, 4096)
+}
+pub(crate) fn bounded_logs(
+    chain: &Chain,
+    block: &Block,
+    max_bytes: usize,
+    max_logs: usize,
+) -> Result<Vec<Value>> {
+    let receipts = limited_receipts(chain, block, max_bytes, max_logs)?;
     Ok(receipts
         .into_iter()
         .flat_map(|mut r| r["logs"].take().as_array().cloned().unwrap_or_default())
@@ -108,9 +116,10 @@ fn limited_receipts(
 ) -> Result<Vec<Value>> {
     let raw = chain.receipts(block.header.number)?;
     if raw.iter().map(Vec::len).sum::<usize>() > max_bytes {
-        return Err(error(
-            "subscription receipt byte budget exceeded; recover via RPC",
-        ));
+        return Err(qtsos_chain::Error::LimitExceeded(
+            "receipt byte budget exceeded; recover with bounded eth_getLogs queries".into(),
+        )
+        .into());
     }
     if raw.len() != block.transactions.len() {
         return Err(error("receipt count mismatch"));
@@ -145,9 +154,10 @@ fn limited_receipts(
         let mut logs = Vec::new();
         for entry in fields[3].list()? {
             if log_index >= max_logs as u64 {
-                return Err(error(
-                    "subscription block log budget exceeded; recover via RPC",
-                ));
+                return Err(qtsos_chain::Error::LimitExceeded(
+                    "block log budget exceeded; recover with bounded eth_getLogs queries".into(),
+                )
+                .into());
             }
             let f = entry.list()?;
             if f.len() != 3 {

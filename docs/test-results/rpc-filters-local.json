@@ -1,0 +1,67 @@
+{
+  "format": "QTSOS_RPC_FILTER_ACCEPTANCE_V1",
+  "historyWindow": null,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-t8uwjqlh",
+  "cases": [
+    {
+      "name": "pool admission hashes preserve order and suppress duplicate submissions",
+      "passed": true,
+      "transactions": [
+        "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+        "0xfd07b4d2651eef9cb8aaa11ad3e186c9d758464dcee0ad32e59d6c9b7b1b31e2"
+      ]
+    },
+    {
+      "name": "block hashes and log deltas agree with committed receipts",
+      "passed": true,
+      "blockNumbers": [
+        2
+      ],
+      "receiptBlock": "0x2",
+      "logCount": 1
+    },
+    {
+      "name": "historical reads do not drain deltas and late filters do not replay history",
+      "passed": true
+    },
+    {
+      "name": "restart invalidates handles, old client audits the database, and fresh filters work",
+      "passed": true,
+      "previousClientCompatible": true
+    }
+  ],
+  "passed": true,
+  "binarySha256": "a8152615e052032c7ae4ffc6174765bb6e8f69507e24fb7733fc306f61b17501",
+  "filterDefaults": {
+    "idleTimeoutMillis": 300000,
+    "maxCriteriaBytes": 16384,
+    "maxFilters": 1024,
+    "maxQueryBlocks": 2048,
+    "maxResultBytes": 4194304,
+    "maxResults": 4096,
+    "pendingEvents": 8192
+  },
+  "processes": [
+    {
+      "phase": "filter-validator",
+      "pid": 79537,
+      "stdout": "/private/tmp/qtsos-shieldbft-t8uwjqlh/filter-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-t8uwjqlh/filter-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "filter-reopened-reader",
+      "pid": 79541,
+      "stdout": "/private/tmp/qtsos-shieldbft-t8uwjqlh/filter-reopened-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-t8uwjqlh/filter-reopened-reader.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    63428,
+    63429
+  ]
+}

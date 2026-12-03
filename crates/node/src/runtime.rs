@@ -1,4 +1,4 @@
-pub use crate::server::websocket::WebSocketConfig;
+pub use crate::server::{filters::FilterConfig, websocket::WebSocketConfig};
 use crate::{
     error,
     network::PeerAddress,
@@ -31,6 +31,7 @@ pub struct RuntimeConfig {
     pub max_peers: usize,
     pub cors_origins: Vec<String>,
     pub websocket: WebSocketConfig,
+    pub filters: FilterConfig,
     pub health: crate::diagnostics::HealthConfig,
     pub pool: PoolConfig,
     pub resources: crate::resources::ResourceLimits,
@@ -53,6 +54,7 @@ impl RuntimeConfig {
             max_peers: 8,
             cors_origins: Vec::new(),
             websocket: WebSocketConfig::default(),
+            filters: FilterConfig::default(),
             health: crate::diagnostics::HealthConfig::default(),
             pool: PoolConfig::default(),
             resources: crate::resources::ResourceLimits::default(),
@@ -91,6 +93,7 @@ impl RunningNode {
             .min(config.resources.max_transaction_bytes);
         config.pool.max_bytes = config.pool.max_bytes.min(config.resources.pool_bytes);
         config.websocket.validate()?;
+        config.filters.validate()?;
         if !(1..=86400).contains(&config.health.max_head_age_seconds) {
             return Err(error("health maximum head age must be 1..86400 seconds"));
         }
@@ -142,6 +145,7 @@ impl RunningNode {
             config.max_sync_blocks,
             config.health,
             config.resources,
+            config.filters,
         )?;
         let key = if let Some(remote) = config.remote_validator {
             let client = tokio::task::spawn_blocking(move || {
@@ -293,7 +297,7 @@ async fn maintenance(
     while !*stop.borrow() {
         tokio::select! {_=stop.changed()=>break,_=interval.tick()=>{
             match blocking(node.clone(),move |node|{
-                let mut state=node.state()?;let NodeState{chain,pool,..}=&mut*state;pool.revalidate(chain)?;
+                let mut state=node.state()?;let NodeState{chain,pool,filters,..}=&mut*state;pool.revalidate(chain)?;filters.expire(std::time::Instant::now());
                 let head=chain.head().number;
                 if prune_interval.is_some_and(|gap|last_pruned.is_none_or(|last:u64|head.saturating_sub(last)>=gap)){
                     let report=chain.prune_state()?;eprintln!("QTSOS state pruning: {report}");Ok(Some(head))

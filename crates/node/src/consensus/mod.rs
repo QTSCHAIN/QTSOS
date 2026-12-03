@@ -3,8 +3,7 @@ pub(crate) mod codec;
 pub(crate) mod engine;
 pub(crate) mod journal;
 #[cfg(test)]
-#[path = "../../../../tests/common/mod.rs"]
-mod support;
+use crate::test_support as support;
 pub(crate) use engine::{Action, Engine};
 use std::path::PathBuf;
 

@@ -25,22 +25,22 @@ Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS
 | `debug_traceCall` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `debug_traceTransaction` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_accounts` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `eth_blockNumber` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `eth_blockNumber` | supported | http, websocket | 0..0 | — | Current canonical finalized height. |
 | `eth_call` | partial | http, websocket | 1..2 | call object, block? | Retained London state and selected block environment; maximum 5,000,000 gas and 128 KiB input; no state/block overrides; pending unavailable. Allowed call fields: from,to,value,data,input,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,chainId,accessList. |
-| `eth_chainId` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `eth_chainId` | supported | http, websocket | 0..0 | — | Configured EVM chain ID as a quantity. |
 | `eth_createAccessList` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_estimateGas` | partial | http, websocket | 1..2 | call object, block? | Retained London state and selected block environment; maximum 5,000,000 gas and 128 KiB input; no state/block overrides; pending unavailable. Allowed call fields: from,to,value,data,input,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,chainId,accessList. |
 | `eth_feeHistory` | partial | http, websocket | 2..3 | count quantity, newest block/tag, reward percentiles? | 1..128 blocks; at most 20 sorted percentiles; pending aliases latest. |
-| `eth_gasPrice` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `eth_gasPrice` | supported | http, websocket | 0..0 | — | Head base fee plus the local 1 Gwei priority-fee suggestion. |
 | `eth_getBalance` | partial | http, websocket | 1..2 | address, block? | Default latest; retained post-block state only; EIP-1898 supported. |
-| `eth_getBlockByHash` | partial | http, websocket | 2..2 | block number/tag or hash, fullTransactions bool | All canonical finalized blocks; unknown returns null; pending unavailable. |
-| `eth_getBlockByNumber` | partial | http, websocket | 2..2 | block number/tag or hash, fullTransactions bool | All canonical finalized blocks; unknown returns null; pending unavailable. |
+| `eth_getBlockByHash` | partial | http, websocket | 2..2 | block hash, fullTransactions bool | All canonical finalized blocks; unknown returns null; pending unavailable. |
+| `eth_getBlockByNumber` | partial | http, websocket | 2..2 | block number/tag, fullTransactions bool | All canonical finalized blocks; unknown returns null; pending unavailable. |
 | `eth_getBlockReceipts` | partial | http, websocket | 1..1 | block number/tag, raw hash, or EIP-1898 object | Canonical London receipts in transaction order; unknown block returns null; genesis/empty blocks return []; pending unavailable. Independent of the state window. |
-| `eth_getBlockTransactionCountByHash` | partial | http, websocket | 1..1 | block number/tag or hash | All canonical finalized blocks; unknown returns null; pending unavailable. |
-| `eth_getBlockTransactionCountByNumber` | partial | http, websocket | 1..1 | block number/tag or hash | All canonical finalized blocks; unknown returns null; pending unavailable. |
+| `eth_getBlockTransactionCountByHash` | partial | http, websocket | 1..1 | block hash | All canonical finalized blocks; unknown returns null; pending unavailable. |
+| `eth_getBlockTransactionCountByNumber` | partial | http, websocket | 1..1 | block number/tag | All canonical finalized blocks; unknown returns null; pending unavailable. |
 | `eth_getCode` | partial | http, websocket | 1..2 | address, block? | Default latest; retained post-block state only; EIP-1898 supported. |
-| `eth_getFilterChanges` | unsupported | — | — | — | Not implemented; returns -32601. |
-| `eth_getFilterLogs` | unsupported | — | — | — | Not implemented; returns -32601. |
+| `eth_getFilterChanges` | partial | http, websocket | 1..1 | filter id | Returns and advances changes only on success. Unknown/expired ID: -32000; overrun/scan/result budget: -32005 with cursor unchanged. |
+| `eth_getFilterLogs` | partial | http, websocket | 1..1 | log filter id | Evaluates original log range at current head without advancing changes. Non-log/unknown/expired filter: -32000; invalid/future range: -32602; bounded query limits apply. |
 | `eth_getLogs` | partial | http, websocket | 1..1 | filter {fromBlock?, toBlock?, blockHash?, address?, topics?} | Maximum 2048 blocks and 4096 results; blockHash excludes range fields. |
 | `eth_getProof` | partial | http, websocket | 2..3 | address, storage keys array, block? | EIP-1186 account/storage inclusion and absence proofs at retained state; EIP-1898 selectors; default latest. Up to 256 keys and 4 MiB raw proof nodes. Hex storage keys allow leading zeroes, 1..64 digits, and are returned as padded 32-byte data. Missing/corrupt trie nodes are errors; pending unavailable. |
 | `eth_getStorageAt` | partial | http, websocket | 2..3 | address, slot quantity, block? | 32-byte result; retained state; EIP-1898 supported. |
@@ -49,22 +49,22 @@ Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS
 | `eth_getTransactionByHash` | supported | http, websocket | 1..1 | transaction hash | Unknown returns null; pending transaction receipts return null. |
 | `eth_getTransactionCount` | partial | http, websocket | 1..2 | address, block? | Retained state; pending includes executable pool nonce sequence. |
 | `eth_getTransactionReceipt` | supported | http, websocket | 1..1 | transaction hash | Unknown returns null; pending transaction receipts return null. |
-| `eth_maxPriorityFeePerGas` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `eth_newBlockFilter` | unsupported | — | — | — | Not implemented; returns -32601. |
-| `eth_newFilter` | unsupported | — | — | — | Not implemented; returns -32601. |
-| `eth_newPendingTransactionFilter` | unsupported | — | — | — | Not implemented; returns -32601. |
-| `eth_protocolVersion` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `eth_maxPriorityFeePerGas` | supported | http, websocket | 0..0 | — | Local 1 Gwei priority-fee suggestion. |
+| `eth_newBlockFilter` | partial | http, websocket | 0..0 | — | New canonical block hashes after installation, in ascending height order. |
+| `eth_newFilter` | partial | http, websocket | 1..1 | log filter {fromBlock?,toBlock?,address?,topics?} | Live committed logs after installation; from/to restrict matching. No historical replay through changes; getFilterLogs queries original range. blockHash, pending and unknown criteria fields rejected. |
+| `eth_newPendingTransactionFilter` | partial | http, websocket | 0..0 | — | New local pool-admission hashes after installation, including queued entries; duplicates are suppressed by pool admission. No full-transaction option; existing pool entries are not replayed. |
+| `eth_protocolVersion` | supported | http, websocket | 0..0 | — | Native eth/68 protocol version. |
 | `eth_sendRawTransaction` | partial | http, websocket | 1..1 | signed transaction data | London legacy/type-1/type-2 only; pool admission is not finalization. |
 | `eth_sendTransaction` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_sign` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_signTransaction` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `eth_subscribe` | partial | websocket | 1..2 | newHeads \| logs \| newPendingTransactions, logs filter? | Connection-scoped, live only; pending emits hashes; no full-transaction subscription. Slow connections are closed. |
-| `eth_syncing` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `eth_uninstallFilter` | unsupported | — | — | — | Not implemented; returns -32601. |
+| `eth_syncing` | supported | http, websocket | 0..0 | — | False at the observed peer head; otherwise synchronization heights. This does not establish production-history completeness. |
+| `eth_uninstallFilter` | partial | http, websocket | 1..1 | filter id | Removes the node-scoped filter; false for unknown or expired IDs. IDs are shared by HTTP/WebSocket and invalid after node restart. |
 | `eth_unsubscribe` | supported | websocket | 1..1 | subscription id | Only affects subscriptions on this WebSocket. |
-| `net_listening` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `net_peerCount` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `net_version` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `net_listening` | supported | http, websocket | 0..0 | — | True while the RPC node is running. |
+| `net_peerCount` | supported | http, websocket | 0..0 | — | Current connected peer count as a quantity. |
+| `net_version` | supported | http, websocket | 0..0 | — | Configured network ID as a decimal string. |
 | `personal_unlockAccount` | unsupported | — | — | — | Not implemented; returns -32601. |
 | `qbft_discardValidatorVote` | conditional | http, websocket | 1..1 | validator address | Requires configured active validator and opt-in loopback vote administration. |
 | `qbft_getPendingVotes` | conditional | http, websocket | 0..0 | — | Requires configured active validator and opt-in loopback vote administration. |
@@ -77,11 +77,11 @@ Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS
 | `qtsos_rpcCapabilities` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
 | `qtsos_stateHistory` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
 | `qtsos_status` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
-| `rpc_modules` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `rpc_modules` | supported | http, websocket | 0..0 | — | Supported RPC namespace versions, including legacy consensus namespace names for compatibility. |
 | `trace_transaction` | unsupported | — | — | — | Not implemented; returns -32601. |
-| `txpool_content` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `txpool_status` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
-| `web3_clientVersion` | supported | http, websocket | 0..0 | — | eth_accounts returns []; local keys are not exposed by RPC. |
+| `txpool_content` | supported | http, websocket | 0..0 | — | Revalidated pending/queued transactions grouped by sender and nonce. |
+| `txpool_status` | supported | http, websocket | 0..0 | — | Revalidated pending and queued transaction counts. |
+| `web3_clientVersion` | supported | http, websocket | 0..0 | — | QTSOS client/version string. |
 | `web3_sha3` | supported | http, websocket | 1..1 | data | Keccak-256; at most 1 MiB input. |
 
 ## Errors and request limits
@@ -112,3 +112,12 @@ A missing account or slot returns a verifiable absence path and zero values. Emp
 Maximum storage keys: 256; maximum aggregate raw RLP proof bytes: 4194304. Limits return -32005 before a response is returned.
 Storage keys accept 0x-prefixed hex with 1..64 digits, including zero padding. Returned keys are 32-byte padded data; balance, nonce and storage values are quantities. Requested order and duplicate slots are preserved.
 Proofs authenticate against a trusted block state root; they do not themselves establish that the supplied block is canonical or finalized.
+
+## Polling filters
+
+Six polling-filter methods are available on HTTP and WebSocket. IDs are random node-scoped handles; they are not persisted. Install notifications allocate no filter.
+Changes start after installation. Explicit from/to bounds restrict new log matching; historical recovery uses getFilterLogs or bounded eth_getLogs queries.
+Successful ID lookup refreshes idle expiry; querying all logs does not drain changes. Failed result/scan/overrun queries never advance the cursor.
+Default limits: 1024 filters; 300 seconds idle; 8192 pending admission events; 4194304 result bytes and raw receipt bytes per scanned block.
+Fixed limits: 16384 criteria bytes; 2048 blocks per scan; 4096 results. Unknown/expired IDs use -32000; resource limits and pending-history overrun use -32005.
+See [Polling filter lifecycle and recovery](rpc-filters.md) for configuration, semantics and local tests.

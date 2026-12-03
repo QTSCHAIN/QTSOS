@@ -38,6 +38,7 @@ Command naming and existing-chain compatibility are documented in the [ShieldBFT
 | Networking | Native encrypted RLPx connections, eth/68 sessions, static peers, block synchronization, and transaction propagation |
 | Transaction pool | Admission checks, pending and queued transactions, fee-based replacement, resource limits, expiry, persistence, and restart revalidation |
 | Developer APIs | HTTP and WebSocket JSON-RPC; accounts, blocks, transactions, receipts, logs, read-only calls, gas estimation, and signed transaction submission |
+| Polling filters | Log, block and pending-transaction filters; incremental polling, full log queries, cancellation, idle expiry and bounded admission history |
 | Live subscriptions | `newHeads`, `logs`, `newPendingTransactions`, cancellation, and slow-connection limits |
 | Signing and operations | Encrypted keystores, offline transaction signing, an independent signer, double-sign protection, controlled handover, health checks, and Prometheus metrics |
 
@@ -132,6 +133,7 @@ English operational references:
 - [RPC compatibility matrix](docs/rpc-compatibility.md)
 - [Historical state, pruning and local format rollback](docs/state-history.md)
 - [Block receipts, transaction indices and state proofs](docs/rpc-proofs.md)
+- [Polling filter lifecycle, limits and recovery](docs/rpc-filters.md)
 - [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
 
 Additional detailed guides are available in Chinese:

@@ -20,6 +20,7 @@ use tokio::{
     net::TcpListener,
     sync::{watch, OwnedSemaphorePermit, Semaphore},
 };
+pub(crate) mod filters;
 mod queries;
 pub(crate) mod websocket;
 
@@ -68,6 +69,11 @@ impl RpcError {
 }
 impl From<Box<dyn std::error::Error + Send + Sync>> for RpcError {
     fn from(error: Box<dyn std::error::Error + Send + Sync>) -> Self {
+        if let Some(qtsos_chain::Error::LimitExceeded(message)) =
+            error.downcast_ref::<qtsos_chain::Error>()
+        {
+            return Self::new(-32005, message.clone());
+        }
         Self::new(-32000, error.to_string())
     }
 }
@@ -274,7 +280,7 @@ fn call_request(
     })
 }
 
-fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
+fn execute(node: &Node, method: &str, params: &[Value], reply: bool) -> RpcResult<Value> {
     if method == "qtsos_health" {
         if !params.is_empty() {
             return Err(RpcError::params());
@@ -304,9 +310,16 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
         chain,
         pool,
         consensus,
+        filters,
         ..
     } = &mut *state;
     match method {
+        "eth_newFilter"
+        | "eth_newBlockFilter"
+        | "eth_newPendingTransactionFilter"
+        | "eth_getFilterChanges"
+        | "eth_getFilterLogs"
+        | "eth_uninstallFilter" => filters.execute(method, params, chain, reply),
         "web3_clientVersion" => Ok(json!(concat!(
             "QTSOS/v",
             env!("CARGO_PKG_VERSION"),
@@ -598,7 +611,7 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
             pool.revalidate(chain)?;
             let net = node.network()?;
             Ok(
-                json!({"chain":chain.info()?,"stateHistory":chain.state_history(),"pool":pool.status(chain)?,"resources":node.resources,"gossipCacheBytes":node.gossip_bytes(),"networkId":net.network_id,"enode":net.enode,
+                json!({"chain":chain.info()?,"stateHistory":chain.state_history(),"rpcFilters":filters.status(),"pool":pool.status(chain)?,"resources":node.resources,"gossipCacheBytes":node.gossip_bytes(),"networkId":net.network_id,"enode":net.enode,
                 "peers":net.peers.values().cloned().collect::<Vec<_>>(),"syncCeiling":sync_ceiling,"validatorSigning":consensus.as_ref().is_some_and(|e|e.active(chain)),
                 "consensus":consensus.as_ref().map(|e|e.status(chain)).unwrap_or_else(||json!({"configured":false,"active":false})),"postQuantumImplemented":false}),
             )
@@ -611,8 +624,8 @@ fn execute(node: &Node, method: &str, params: &[Value]) -> RpcResult<Value> {
 }
 
 fn request(node: &Node, value: Value) -> Option<Value> {
-    request_with(node, value, |method, params, _| {
-        execute(node, method, params)
+    request_with(node, value, |method, params, reply| {
+        execute(node, method, params, reply)
     })
 }
 fn request_with(

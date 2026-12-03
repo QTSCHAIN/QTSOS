@@ -45,7 +45,7 @@ QBFT按块查询返回生成该块时的验证者；`qbft_getValidatorsByBlockNu
 
 eth_call和gas估算仅仿真，不改变账户、storage或链头；调用允许显式零gasPrice。估算不是入池或打包承诺，提交仍须通过余额/nonce/费用检查。RPC调用gas最多500万，feeHistory最多128块/20个percentile，日志查询最多2048块/4096条；gasPrice/priority费建议目前使用本地1 Gwei优先费策略。
 
-HTTP输入按 `2 × max_transaction_bytes + 65536` 限额（默认16 MiB加64 KiB）、批量32条、结果16 MiB、并发8，读取/处理有时限。入口在读取请求体前取得并发配额，过载429；慢请求会终止。执行工作即使HTTP超时也保留配额直到结束。WebSocket 与 HTTP 共用监听端口，支持 `/` 与 `/ws`、相同普通 RPC 方法、三类实时订阅及取消，见 [WebSocket 订阅](websocket-subscriptions.zh-CN.md)。没有 HTTP 轮询过滤器 ID、trace 或调试写接口。
+HTTP输入按 `2 × max_transaction_bytes + 65536` 限额（默认16 MiB加64 KiB）、批量32条、结果16 MiB、并发8，读取/处理有时限。入口在读取请求体前取得并发配额，过载429；慢请求会终止。执行工作即使HTTP超时也保留配额直到结束。WebSocket 与 HTTP 共用监听端口，支持 `/` 与 `/ws`、相同普通 RPC 方法、三类实时订阅及取消，见 [WebSocket 订阅](websocket-subscriptions.zh-CN.md)。HTTP 和 WebSocket 已支持日志、区块、待处理交易的轮询过滤器 ID、增量查询、全量日志查询和卸载，范围、过期与恢复见[轮询过滤器](rpc-filters.md)。trace 和调试写接口仍未实现。
 
 进程退出停止监听和peer任务，并等待已派发的执行工作结束；若等待超时会返回未释放数据库的错误。不要同时启动两个写同一chain目录的进程。运行期间应使用RPC，CLI打开数据库会与写锁冲突。
 

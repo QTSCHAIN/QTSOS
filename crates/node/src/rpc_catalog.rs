@@ -35,7 +35,8 @@ mod tests {
     fn catalog_matches_dispatch_and_documents_partial_support() {
         let source = concat!(
             include_str!("server.rs"),
-            include_str!("server/websocket.rs")
+            include_str!("server/websocket.rs"),
+            include_str!("server/filters.rs")
         );
         let matrix = matrix();
         let mut names = std::collections::BTreeSet::new();

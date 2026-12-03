@@ -75,6 +75,31 @@ impl From<WebSocketArgs> for qtsos_node::runtime::WebSocketConfig {
         }
     }
 }
+#[derive(Args)]
+struct FilterArgs {
+    /// Maximum active node-scoped polling filters.
+    #[arg(long, default_value_t = 1024)]
+    rpc_max_filters: usize,
+    /// Idle lifetime of a polling filter; successful ID lookup refreshes it.
+    #[arg(long, default_value_t = 300)]
+    rpc_filter_timeout_seconds: u64,
+    /// Maximum retained pool-admission hashes shared by pending filters.
+    #[arg(long, default_value_t = 8192)]
+    rpc_filter_pending_events: usize,
+    /// Maximum encoded result bytes and raw receipt bytes per scanned block.
+    #[arg(long, default_value_t = 4194304)]
+    rpc_filter_result_bytes: usize,
+}
+impl From<FilterArgs> for qtsos_node::runtime::FilterConfig {
+    fn from(args: FilterArgs) -> Self {
+        Self {
+            max_filters: args.rpc_max_filters,
+            idle_timeout: Duration::from_secs(args.rpc_filter_timeout_seconds),
+            pending_events: args.rpc_filter_pending_events,
+            max_result_bytes: args.rpc_filter_result_bytes,
+        }
+    }
+}
 #[cfg(feature = "storage-import")]
 #[derive(Args)]
 struct Data {
@@ -232,6 +257,8 @@ enum Command {
         cors_origins: Vec<String>,
         #[command(flatten)]
         websocket: Box<WebSocketArgs>,
+        #[command(flatten)]
+        filters: Box<FilterArgs>,
         #[command(flatten)]
         resources: Box<qtsos_node::resources::ResourceLimits>,
         /// Maximum finalized-head age accepted by readiness checks.
@@ -776,6 +803,7 @@ fn run(cli: Cli) -> Result<()> {
             max_peers,
             cors_origins,
             websocket,
+            filters,
             health_max_head_age_seconds,
             resources,
             max_sync_blocks,
@@ -806,6 +834,7 @@ fn run(cli: Cli) -> Result<()> {
             config.max_peers = max_peers;
             config.cors_origins = cors_origins;
             config.websocket = (*websocket).into();
+            config.filters = (*filters).into();
             config.pool.max_bytes = resources.pool_bytes;
             config.resources = *resources;
             config.health.max_head_age_seconds = health_max_head_age_seconds;
@@ -1090,7 +1119,7 @@ fn run(cli: Cli) -> Result<()> {
             )
         }
         Command::Capabilities => print(
-            json!({"client":"QTSOS","version":env!("CARGO_PKG_VERSION"),"consensus":qtsos_protocol::CONSENSUS_NAME,"consensus_implementation":qtsos_node::CONSENSUS_IMPLEMENTATION,"storage":{"primary":"QTSOS_CHAIN v2","historical_state_format":"QTSOS_CHAIN v3 (opt-in)","history_window_default":1,"history_window_max":qtsos_chain::MAX_HISTORY_WINDOW,"history_window_persistent":true,"archive_state":false,"bonsai_import_tools":cfg!(feature="storage-import")},"transports":{"rpc_execute_sync":true,"rpc_raw_block_bootstrap":true,"devp2p":true,"rlpx_eth68":true,"static_enode_peers":true,"udp_discovery":false},"signer":{"independent_process":true,"transport":"unix_domain_socket","fencing":"single_authority_epochs","rollback_protection":"separately_retained_anchor","hardware_monotonic_counter":false,"distributed_ha":false},"rpc_compatibility":{"full_ethereum_rpc":false,"matrix_method":"qtsos_rpcCapabilities","state_overrides":false,"historical_state_queries":true,"account_storage_proofs":true,"proof_storage_keys_max":qtsos_chain::MAX_PROOF_STORAGE_KEYS,"proof_raw_bytes_max":qtsos_chain::MAX_PROOF_BYTES,"block_receipts":true,"block_index_transactions":true},"services":{"takeover_preflight":true,"doctor_cli":true,"health_checks":true,"prometheus_metrics":true,"websocket_json_rpc":true,"websocket_subscriptions":["newHeads","logs","newPendingTransactions"],"http_json_rpc":true,"transaction_pool":true,"transaction_gossip":true,"wallet_cli":true,"offline_transaction_signing":true,"qbft_vote_rpc":true},"validation":{"parent_link":true,"qbft_commit_certificates":true,"validator_votes_and_epochs":true,"transaction_root":true,"transaction_authorization":true,"block_gas_used":true,"logs_bloom":true,"receipts_root":true,"full_block_execution_state_root":true},"execution":"REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers","database":{"atomic_block_state_receipts_validator_commit":true,"sync_wal":true,"incremental_mpt":true,"on_demand_state_reads":true,"fast_checkpoint_restart":true},"reserved_interfaces":["ConsensusVerifier","PostQuantumVerifier","AuthenticationPolicy"],"post_quantum_implemented":false,"validator_signing":true,"validator_mode_default":false,"production_validator_replacement_verified":false,"ai_security_claim":false}),
+            json!({"client":"QTSOS","version":env!("CARGO_PKG_VERSION"),"consensus":qtsos_protocol::CONSENSUS_NAME,"consensus_implementation":qtsos_node::CONSENSUS_IMPLEMENTATION,"storage":{"primary":"QTSOS_CHAIN v2","historical_state_format":"QTSOS_CHAIN v3 (opt-in)","history_window_default":1,"history_window_max":qtsos_chain::MAX_HISTORY_WINDOW,"history_window_persistent":true,"archive_state":false,"bonsai_import_tools":cfg!(feature="storage-import")},"transports":{"rpc_execute_sync":true,"rpc_raw_block_bootstrap":true,"devp2p":true,"rlpx_eth68":true,"static_enode_peers":true,"udp_discovery":false},"signer":{"independent_process":true,"transport":"unix_domain_socket","fencing":"single_authority_epochs","rollback_protection":"separately_retained_anchor","hardware_monotonic_counter":false,"distributed_ha":false},"rpc_compatibility":{"full_ethereum_rpc":false,"matrix_method":"qtsos_rpcCapabilities","state_overrides":false,"historical_state_queries":true,"account_storage_proofs":true,"proof_storage_keys_max":qtsos_chain::MAX_PROOF_STORAGE_KEYS,"proof_raw_bytes_max":qtsos_chain::MAX_PROOF_BYTES,"block_receipts":true,"block_index_transactions":true,"polling_filters":true,"polling_filter_defaults":qtsos_node::runtime::FilterConfig::default().limits()},"services":{"takeover_preflight":true,"doctor_cli":true,"health_checks":true,"prometheus_metrics":true,"websocket_json_rpc":true,"websocket_subscriptions":["newHeads","logs","newPendingTransactions"],"http_json_rpc":true,"transaction_pool":true,"transaction_gossip":true,"wallet_cli":true,"offline_transaction_signing":true,"qbft_vote_rpc":true},"validation":{"parent_link":true,"qbft_commit_certificates":true,"validator_votes_and_epochs":true,"transaction_root":true,"transaction_authorization":true,"block_gas_used":true,"logs_bloom":true,"receipts_root":true,"full_block_execution_state_root":true},"execution":"REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers","database":{"atomic_block_state_receipts_validator_commit":true,"sync_wal":true,"incremental_mpt":true,"on_demand_state_reads":true,"fast_checkpoint_restart":true},"reserved_interfaces":["ConsensusVerifier","PostQuantumVerifier","AuthenticationPolicy"],"post_quantum_implemented":false,"validator_signing":true,"validator_mode_default":false,"production_validator_replacement_verified":false,"ai_security_claim":false}),
         ),
     }
 }

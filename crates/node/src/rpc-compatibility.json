@@ -74,7 +74,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Current canonical finalized height."
     },
     {
       "method": "eth_call",
@@ -101,7 +101,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Configured EVM chain ID as a quantity."
     },
     {
       "method": "eth_createAccessList",
@@ -153,7 +153,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Head base fee plus the local 1 Gwei priority-fee suggestion."
     },
     {
       "method": "eth_getBalance",
@@ -180,7 +180,7 @@
         "websocket"
       ],
       "parameters": [
-        "block number/tag or hash",
+        "block hash",
         "fullTransactions bool"
       ],
       "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
@@ -195,7 +195,7 @@
         "websocket"
       ],
       "parameters": [
-        "block number/tag or hash",
+        "block number/tag",
         "fullTransactions bool"
       ],
       "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
@@ -224,7 +224,7 @@
         "websocket"
       ],
       "parameters": [
-        "block number/tag or hash"
+        "block hash"
       ],
       "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
     },
@@ -238,7 +238,7 @@
         "websocket"
       ],
       "parameters": [
-        "block number/tag or hash"
+        "block number/tag"
       ],
       "notes": "All canonical finalized blocks; unknown returns null; pending unavailable."
     },
@@ -259,21 +259,31 @@
     },
     {
       "method": "eth_getFilterChanges",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "filter id"
+      ],
+      "notes": "Returns and advances changes only on success. Unknown/expired ID: -32000; overrun/scan/result budget: -32005 with cursor unchanged."
     },
     {
       "method": "eth_getFilterLogs",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "log filter id"
+      ],
+      "notes": "Evaluates original log range at current head without advancing changes. Non-log/unknown/expired filter: -32000; invalid/future range: -32602; bounded query limits apply."
     },
     {
       "method": "eth_getLogs",
@@ -404,34 +414,45 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Local 1 Gwei priority-fee suggestion."
     },
     {
       "method": "eth_newBlockFilter",
-      "status": "unsupported",
+      "status": "partial",
       "minParams": 0,
       "maxParams": 0,
-      "transports": [],
+      "transports": [
+        "http",
+        "websocket"
+      ],
       "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "notes": "New canonical block hashes after installation, in ascending height order."
     },
     {
       "method": "eth_newFilter",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "log filter {fromBlock?,toBlock?,address?,topics?}"
+      ],
+      "notes": "Live committed logs after installation; from/to restrict matching. No historical replay through changes; getFilterLogs queries original range. blockHash, pending and unknown criteria fields rejected."
     },
     {
       "method": "eth_newPendingTransactionFilter",
-      "status": "unsupported",
+      "status": "partial",
       "minParams": 0,
       "maxParams": 0,
-      "transports": [],
+      "transports": [
+        "http",
+        "websocket"
+      ],
       "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "notes": "New local pool-admission hashes after installation, including queued entries; duplicates are suppressed by pool admission. No full-transaction option; existing pool entries are not replayed."
     },
     {
       "method": "eth_protocolVersion",
@@ -443,7 +464,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Native eth/68 protocol version."
     },
     {
       "method": "eth_sendRawTransaction",
@@ -510,16 +531,21 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "False at the observed peer head; otherwise synchronization heights. This does not establish production-history completeness."
     },
     {
       "method": "eth_uninstallFilter",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "filter id"
+      ],
+      "notes": "Removes the node-scoped filter; false for unknown or expired IDs. IDs are shared by HTTP/WebSocket and invalid after node restart."
     },
     {
       "method": "eth_unsubscribe",
@@ -544,7 +570,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "True while the RPC node is running."
     },
     {
       "method": "net_peerCount",
@@ -556,7 +582,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Current connected peer count as a quantity."
     },
     {
       "method": "net_version",
@@ -568,7 +594,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Configured network ID as a decimal string."
     },
     {
       "method": "personal_unlockAccount",
@@ -734,7 +760,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Supported RPC namespace versions, including legacy consensus namespace names for compatibility."
     },
     {
       "method": "trace_transaction",
@@ -755,7 +781,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Revalidated pending/queued transactions grouped by sender and nonce."
     },
     {
       "method": "txpool_status",
@@ -767,7 +793,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "Revalidated pending and queued transaction counts."
     },
     {
       "method": "web3_clientVersion",
@@ -779,7 +805,7 @@
         "websocket"
       ],
       "parameters": [],
-      "notes": "eth_accounts returns []; local keys are not exposed by RPC."
+      "notes": "QTSOS client/version string."
     },
     {
       "method": "web3_sha3",
@@ -801,5 +827,14 @@
     "maxRawNodeBytes": 4194304,
     "storageKeyResponse": "32-byte padded data",
     "retainedStateRequired": true
+  },
+  "filterDefaults": {
+    "maxFilters": 1024,
+    "idleTimeoutMillis": 300000,
+    "pendingEvents": 8192,
+    "maxResultBytes": 4194304,
+    "maxCriteriaBytes": 16384,
+    "maxQueryBlocks": 2048,
+    "maxResults": 4096
   }
 }

@@ -196,7 +196,7 @@ impl Session {
                 let id = super::string(&params[0])?;
                 Ok(json!(self.subscriptions.remove(id).is_some()))
             }
-            _ => execute(node, method, params),
+            _ => execute(node, method, params, reply),
         }
     }
     fn process(&mut self, node: &Node, body: &str) -> Option<Value> {

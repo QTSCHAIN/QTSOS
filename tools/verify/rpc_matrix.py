@@ -49,6 +49,14 @@ def render():
                   "Maximum storage keys: " + str(proof["maxStorageKeys"]) + "; maximum aggregate raw RLP proof bytes: " + str(proof["maxRawNodeBytes"]) + ". Limits return -32005 before a response is returned.",
                   "Storage keys accept 0x-prefixed hex with 1..64 digits, including zero padding. Returned keys are 32-byte padded data; balance, nonce and storage values are quantities. Requested order and duplicate slots are preserved.",
                   "Proofs authenticate against a trusted block state root; they do not themselves establish that the supplied block is canonical or finalized.", ""])
+    limits = matrix["filterDefaults"]
+    lines.extend(["## Polling filters", "",
+                  "Six polling-filter methods are available on HTTP and WebSocket. IDs are random node-scoped handles; they are not persisted. Install notifications allocate no filter.",
+                  "Changes start after installation. Explicit from/to bounds restrict new log matching; historical recovery uses getFilterLogs or bounded eth_getLogs queries.",
+                  "Successful ID lookup refreshes idle expiry; querying all logs does not drain changes. Failed result/scan/overrun queries never advance the cursor.",
+                  "Default limits: " + str(limits["maxFilters"]) + " filters; " + str(limits["idleTimeoutMillis"] // 1000) + " seconds idle; " + str(limits["pendingEvents"]) + " pending admission events; " + str(limits["maxResultBytes"]) + " result bytes and raw receipt bytes per scanned block.",
+                  "Fixed limits: " + str(limits["maxCriteriaBytes"]) + " criteria bytes; " + str(limits["maxQueryBlocks"]) + " blocks per scan; " + str(limits["maxResults"]) + " results. Unknown/expired IDs use -32000; resource limits and pending-history overrun use -32005.",
+                  "See [Polling filter lifecycle and recovery](rpc-filters.md) for configuration, semantics and local tests.", ""])
     return "\n".join(lines)
 
 
