@@ -1,5 +1,9 @@
 # 历史同步与差分验证
 
+当前开发仍仅使用本地隔离链，未授权重新连接现网。当前能力与后续顺序见[开发清单](../../docs/development-status.md)；本目录下历史同步命令仅为工具参考。
+
+访问列表验收：`python3 tools/verify/rpc_access_list_local.py` 使用已构建的默认客户端及 `interop-fixture`，仅启动 loopback 链 188868；可加 `--previous PATH` 检查旧可执行文件同库读取。格式检查运行 `python3 tools/verify/rpc_matrix.py --check` 与 `python3 tools/verify/development_status.py --check`。
+
 `sync_history.py`负责一个普通QTSOS进程的生命周期；`differential.py`只读查询两个HTTP RPC，不发送交易、签名或管理请求。Python3仅需标准库。实际现网验证需要用户提供的peer和独立Besu只读RPC；脚本没有预置生产地址或密钥。
 
 ## 全历史同步
@@ -38,7 +42,7 @@ python3 tools/verify/differential.py \
 
 每个成功批次原子保存区间末端高度/哈希。中断后用相同参数加 `--resume`；脚本重新向两端检查保存的锚点哈希，再继续。报告是本地可信运行记录，不是第三方签名证明；不要使用他人提供的报告代替自己验证。
 
-可重复 `--state-address 0x...` 核对余额、nonce及代码。当前QTSOS RPC只支持链头状态，所以这一步要求其本地高度在查询期间保持固定；脚本发现变化会失败，记录单独的stateHeight，不能把它冒充任意历史状态审计。slot级完整验证由区块执行后的stateRoot核对以及离线全状态audit覆盖。
+可重复 `--state-address 0x...` 核对余额、nonce及代码。该差分脚本仍使用链头查询，要求其本地高度在查询期间保持固定；脚本发现变化会失败，记录单独的stateHeight，不能把它冒充任意历史状态审计。客户端本身已支持保留窗口内的历史状态，详见[历史状态说明](../../docs/state-history.md)。slot级完整验证由区块执行后的stateRoot核对以及离线全状态audit覆盖。
 
 节点退出后可执行 `qtsos audit`，复核本地全部历史证书、存储收据及当前完整状态root。此命令不是重执行全部历史交易；完整执行发生于原生同步导入时。
 

@@ -105,12 +105,18 @@
     },
     {
       "method": "eth_createAccessList",
-      "status": "unsupported",
-      "minParams": 0,
-      "maxParams": 0,
-      "transports": [],
-      "parameters": [],
-      "notes": "Not implemented; returns -32601."
+      "status": "partial",
+      "minParams": 1,
+      "maxParams": 2,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "call object (optional nonce/type)",
+        "block?"
+      ],
+      "notes": "London opcode access discovery at retained state, with bounded fixed-point simulation. Sender/recipient/precompiles excluded unless storage is touched; seeds normalized and merged. gasUsed uses the returned list; EVM failure is returned in result.error. Explicit nonce uses a disposable overlay; valid type is ignored. No state/block overrides or pending state. Limits: 1024 account entries, 4096 keys, 8 passes, 5M gas, 128 KiB input."
     },
     {
       "method": "eth_estimateGas",
@@ -836,5 +842,12 @@
     "maxCriteriaBytes": 16384,
     "maxQueryBlocks": 2048,
     "maxResults": 4096
+  },
+  "accessListLimits": {
+    "maxAccounts": 1024,
+    "maxStorageKeys": 4096,
+    "maxIterations": 8,
+    "maxGas": 5000000,
+    "maxInputBytes": 131072
   }
 }

@@ -28,7 +28,7 @@ Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS
 | `eth_blockNumber` | supported | http, websocket | 0..0 | — | Current canonical finalized height. |
 | `eth_call` | partial | http, websocket | 1..2 | call object, block? | Retained London state and selected block environment; maximum 5,000,000 gas and 128 KiB input; no state/block overrides; pending unavailable. Allowed call fields: from,to,value,data,input,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,chainId,accessList. |
 | `eth_chainId` | supported | http, websocket | 0..0 | — | Configured EVM chain ID as a quantity. |
-| `eth_createAccessList` | unsupported | — | — | — | Not implemented; returns -32601. |
+| `eth_createAccessList` | partial | http, websocket | 1..2 | call object (optional nonce/type), block? | London opcode access discovery at retained state, with bounded fixed-point simulation. Sender/recipient/precompiles excluded unless storage is touched; seeds normalized and merged. gasUsed uses the returned list; EVM failure is returned in result.error. Explicit nonce uses a disposable overlay; valid type is ignored. No state/block overrides or pending state. Limits: 1024 account entries, 4096 keys, 8 passes, 5M gas, 128 KiB input. |
 | `eth_estimateGas` | partial | http, websocket | 1..2 | call object, block? | Retained London state and selected block environment; maximum 5,000,000 gas and 128 KiB input; no state/block overrides; pending unavailable. Allowed call fields: from,to,value,data,input,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,chainId,accessList. |
 | `eth_feeHistory` | partial | http, websocket | 2..3 | count quantity, newest block/tag, reward percentiles? | 1..128 blocks; at most 20 sorted percentiles; pending aliases latest. |
 | `eth_gasPrice` | supported | http, websocket | 0..0 | — | Head base fee plus the local 1 Gwei priority-fee suggestion. |
@@ -102,7 +102,7 @@ Only positional parameter arrays are accepted. Maximum batch size: 32. Notificat
 `eth_subscribe` and `eth_unsubscribe` require WebSocket; on HTTP, valid subscription requests return -32601.
 Unknown transactions/blocks return null for lookup methods; missing/pruned state returns -32001, never a fallback to latest.
 State-unavailable errors include hex `requestedBlock`, `earliestAvailableBlock`, and `latestAvailableBlock` when a numeric height is known.
-Simulation accepts only the listed call fields and at most two parameters. State overrides, block overrides, nonce/type fields, blob and authorization-list fields are rejected.
+Simulation accepts only the listed call fields and at most two parameters. State overrides, block overrides, blob and authorization-list fields are rejected. Only eth_createAccessList accepts nonce/type; eth_call and eth_estimateGas still reject them.
 Request byte limits are configurable with resource profiles. WebSocket connection/subscription/queue limits and timeouts are configurable separately.
 
 ## State proofs
@@ -112,6 +112,13 @@ A missing account or slot returns a verifiable absence path and zero values. Emp
 Maximum storage keys: 256; maximum aggregate raw RLP proof bytes: 4194304. Limits return -32005 before a response is returned.
 Storage keys accept 0x-prefixed hex with 1..64 digits, including zero padding. Returned keys are 32-byte padded data; balance, nonce and storage values are quantities. Requested order and duplicate slots are preserved.
 Proofs authenticate against a trusted block state root; they do not themselves establish that the supplied block is canonical or finalized.
+
+## Access list generation
+
+`eth_createAccessList` simulates at a retained state and discovers account/storage accesses through opcode callbacks, including reverted nested calls. Sender, top-level recipient/created address and active precompiles are excluded unless storage is accessed.
+The input list is normalized and merged. Each pass uses fresh disposable state. gasUsed comes from the execution using exactly the returned list; a list does not guarantee lower gas. EVM revert/halt is represented in result.error; malformed, unavailable-state and resource errors are JSON-RPC errors.
+Limits: 1024 accounts; 4096 storage keys; 8 passes; 5000000 gas per pass; 131072 input bytes. Nonconvergence returns -32005, never an incomplete success.
+See [Access list semantics and validation](rpc-access-list.md) for nonce, fee, historical state and failure behavior.
 
 ## Polling filters
 

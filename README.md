@@ -38,6 +38,7 @@ Command naming and existing-chain compatibility are documented in the [ShieldBFT
 | Networking | Native encrypted RLPx connections, eth/68 sessions, static peers, block synchronization, and transaction propagation |
 | Transaction pool | Admission checks, pending and queued transactions, fee-based replacement, resource limits, expiry, persistence, and restart revalidation |
 | Developer APIs | HTTP and WebSocket JSON-RPC; accounts, blocks, transactions, receipts, logs, read-only calls, gas estimation, and signed transaction submission |
+| Access lists | Bounded London opcode discovery at retained state; seeded lists, nested calls, creation, explicit failure reporting and gas measured with the returned list |
 | Polling filters | Log, block and pending-transaction filters; incremental polling, full log queries, cancellation, idle expiry and bounded admission history |
 | Live subscriptions | `newHeads`, `logs`, `newPendingTransactions`, cancellation, and slow-connection limits |
 | Signing and operations | Encrypted keystores, offline transaction signing, an independent signer, double-sign protection, controlled handover, health checks, and Prometheus metrics |
@@ -116,11 +117,14 @@ Historical balance, nonce, code, storage, account/storage proofs, calls and gas 
 
 Further work includes public performance benchmarks, sustained-load and fault testing, broader EVM fork support, archive state and broader RPC coverage, networking improvements, distributed signer availability, and post-quantum authentication. Production deployment and independent security review remain release milestones.
 
+The [development inventory](docs/development-status.md) separates missing features, partial implementations, reserved interfaces, rule decisions and validation gaps, and records the recommended implementation order. Its RPC counts are generated from the runtime catalog; no overall completion percentage is claimed.
+
 ## Build Checks
 
 ```sh
 cargo fmt --all --check
 python3 tools/verify/rpc_matrix.py --check
+python3 tools/verify/development_status.py --check
 cargo check -p qtsos-node --no-default-features --locked
 cargo clippy --workspace --all-targets --all-features --release --locked -- -D warnings
 cargo test --workspace --all-features --release --locked
@@ -131,9 +135,11 @@ cargo test --workspace --all-features --release --locked
 English operational references:
 
 - [RPC compatibility matrix](docs/rpc-compatibility.md)
+- [Development inventory and next acceptance milestones](docs/development-status.md)
 - [Historical state, pruning and local format rollback](docs/state-history.md)
 - [Block receipts, transaction indices and state proofs](docs/rpc-proofs.md)
 - [Polling filter lifecycle, limits and recovery](docs/rpc-filters.md)
+- [Access list generation, gas and simulation limits](docs/rpc-access-list.md)
 - [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
 
 Additional detailed guides are available in Chinese:

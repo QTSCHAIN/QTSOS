@@ -40,7 +40,7 @@ def render():
                   "`eth_subscribe` and `eth_unsubscribe` require WebSocket; on HTTP, valid subscription requests return -32601.",
                   "Unknown transactions/blocks return null for lookup methods; missing/pruned state returns -32001, never a fallback to latest.",
                   "State-unavailable errors include hex `requestedBlock`, `earliestAvailableBlock`, and `latestAvailableBlock` when a numeric height is known.",
-                  "Simulation accepts only the listed call fields and at most two parameters. State overrides, block overrides, nonce/type fields, blob and authorization-list fields are rejected.",
+                  "Simulation accepts only the listed call fields and at most two parameters. State overrides, block overrides, blob and authorization-list fields are rejected. Only eth_createAccessList accepts nonce/type; eth_call and eth_estimateGas still reject them.",
                   "Request byte limits are configurable with resource profiles. WebSocket connection/subscription/queue limits and timeouts are configurable separately.", ""])
     proof = matrix["proofLimits"]
     lines.extend(["## State proofs", "",
@@ -49,6 +49,12 @@ def render():
                   "Maximum storage keys: " + str(proof["maxStorageKeys"]) + "; maximum aggregate raw RLP proof bytes: " + str(proof["maxRawNodeBytes"]) + ". Limits return -32005 before a response is returned.",
                   "Storage keys accept 0x-prefixed hex with 1..64 digits, including zero padding. Returned keys are 32-byte padded data; balance, nonce and storage values are quantities. Requested order and duplicate slots are preserved.",
                   "Proofs authenticate against a trusted block state root; they do not themselves establish that the supplied block is canonical or finalized.", ""])
+    access = matrix["accessListLimits"]
+    lines.extend(["## Access list generation", "",
+                  "`eth_createAccessList` simulates at a retained state and discovers account/storage accesses through opcode callbacks, including reverted nested calls. Sender, top-level recipient/created address and active precompiles are excluded unless storage is accessed.",
+                  "The input list is normalized and merged. Each pass uses fresh disposable state. gasUsed comes from the execution using exactly the returned list; a list does not guarantee lower gas. EVM revert/halt is represented in result.error; malformed, unavailable-state and resource errors are JSON-RPC errors.",
+                  "Limits: " + str(access["maxAccounts"]) + " accounts; " + str(access["maxStorageKeys"]) + " storage keys; " + str(access["maxIterations"]) + " passes; " + str(access["maxGas"]) + " gas per pass; " + str(access["maxInputBytes"]) + " input bytes. Nonconvergence returns -32005, never an incomplete success.",
+                  "See [Access list semantics and validation](rpc-access-list.md) for nonce, fee, historical state and failure behavior.", ""])
     limits = matrix["filterDefaults"]
     lines.extend(["## Polling filters", "",
                   "Six polling-filter methods are available on HTTP and WebSocket. IDs are random node-scoped handles; they are not persisted. Install notifications allocate no filter.",

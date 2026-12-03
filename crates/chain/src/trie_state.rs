@@ -189,6 +189,14 @@ impl<'a> StateView<'a> {
             .get_mut(&address)
             .ok_or_else(|| invalid("state overlay account missing"))
     }
+    /// Read-only simulation overlay only; never changes the persisted account nonce.
+    pub(crate) fn simulation_nonce(&mut self, address: Address, nonce: u64) -> Result<()> {
+        self.load(address)?
+            .account
+            .get_or_insert_with(StateAccount::default)
+            .nonce = nonce;
+        Ok(())
+    }
     pub(crate) fn apply(&mut self, changes: EvmState) -> Result<()> {
         for (address, change) in changes {
             if !change.is_touched() {

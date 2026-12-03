@@ -1,0 +1,94 @@
+{
+  "format": "QTSOS_ACCESS_LIST_ACCEPTANCE_V1",
+  "historyWindow": 8,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-z_mb0v8i",
+  "cases": [
+    {
+      "name": "default capability and runtime catalog match bounded access-list execution",
+      "passed": true,
+      "blockHash": "0x5a51920c74f03a415f5e07d8024d817966174faf2ed844783788d946c88a2600",
+      "stateRoot": "0xb17666c1b3484068b9dfddf7f22ccf5a78f4be8f8418eca31f0f4259f9185f5a",
+      "result": {
+        "accessList": [
+          {
+            "address": "0x0000000000000000000000000000000000000060",
+            "storageKeys": [
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          }
+        ],
+        "gasUsed": "0x6747"
+      }
+    },
+    {
+      "name": "seeds normalize and retained genesis remains independently selectable",
+      "passed": true,
+      "currentGas": "0x6747",
+      "genesisGas": "0xb503"
+    },
+    {
+      "name": "revert results and explicit creation nonce are read-only simulations",
+      "passed": true,
+      "constructor": {
+        "accessList": [
+          {
+            "address": "0xcc4c548df31767a3da2d06dd6f7c4be112457e7e",
+            "storageKeys": [
+              "0x0000000000000000000000000000000000000000000000000000000000000000"
+            ]
+          }
+        ],
+        "gasUsed": "0x12e42"
+      },
+      "revertError": "execution reverted"
+    },
+    {
+      "name": "malformed, unavailable-state and budget failures leave canonical state unchanged",
+      "passed": true
+    },
+    {
+      "name": "prune/restart preserves lists and previous executable audits the same database",
+      "passed": true,
+      "previousClientDatabaseCompatible": true
+    }
+  ],
+  "passed": true,
+  "binarySha256": "082308386ee1b8e5c7db915bdb68177cf49cae9f229bdec676d41900781ae019",
+  "limits": {
+    "maxAccounts": 1024,
+    "maxGas": 5000000,
+    "maxInputBytes": 131072,
+    "maxIterations": 8,
+    "maxStorageKeys": 4096
+  },
+  "processes": [
+    {
+      "phase": "access-list-validator",
+      "pid": 81937,
+      "stdout": "/private/tmp/qtsos-shieldbft-z_mb0v8i/access-list-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-z_mb0v8i/access-list-validator.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "access-list-reader",
+      "pid": 81938,
+      "stdout": "/private/tmp/qtsos-shieldbft-z_mb0v8i/access-list-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-z_mb0v8i/access-list-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "access-list-reopened-reader",
+      "pid": 81944,
+      "stdout": "/private/tmp/qtsos-shieldbft-z_mb0v8i/access-list-reopened-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-z_mb0v8i/access-list-reopened-reader.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    64988,
+    64989
+  ]
+}

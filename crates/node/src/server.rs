@@ -551,6 +551,28 @@ fn execute(node: &Node, method: &str, params: &[Value], reply: bool) -> RpcResul
                 .saturating_add(U256::from(1_000_000_000u64)),
         )),
         "eth_maxPriorityFeePerGas" => Ok(model::quantity(1_000_000_000u64)),
+        "eth_createAccessList" => {
+            let state = state_at(params.get(1), chain)?;
+            let mut value = arg(params, 0)?.clone();
+            let fields = value.as_object_mut().ok_or_else(RpcError::params)?;
+            let nonce = fields
+                .remove("nonce")
+                .as_ref()
+                .map(numeric)
+                .transpose()?
+                .map(|n| u64::try_from(n).map_err(|_| RpcError::params()))
+                .transpose()?;
+            if nonce == Some(u64::MAX) {
+                return Err(RpcError::params());
+            }
+            if let Some(kind) = fields.remove("type") {
+                u8::try_from(numeric(&kind)?).map_err(|_| RpcError::params())?;
+            }
+            let request = call_request(&value, chain, state.header())?;
+            Ok(model::access_list(
+                state.create_access_list(&request, nonce)?,
+            ))
+        }
         "eth_call" | "eth_estimateGas" => {
             let state = state_at(params.get(1), chain)?;
             let mut request = call_request(arg(params, 0)?, chain, state.header())?;

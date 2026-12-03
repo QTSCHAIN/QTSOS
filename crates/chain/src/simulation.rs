@@ -5,6 +5,7 @@ use revm::{
     Evm,
 };
 
+#[derive(Clone)]
 pub struct CallRequest {
     pub from: Address,
     pub to: Option<Address>,
@@ -21,6 +22,7 @@ pub struct CallResult {
     pub gas_used: u64,
     pub output: Vec<u8>,
     pub out_of_gas: bool,
+    pub error: Option<String>,
 }
 
 impl Chain {
@@ -81,6 +83,19 @@ impl Chain {
 }
 impl crate::StateAt<'_> {
     pub fn call(&self, request: &CallRequest) -> Result<CallResult> {
+        self.inspect_call(request, None, revm::inspectors::NoOpInspector)
+            .map(|(result, _)| result)
+    }
+
+    pub(crate) fn inspect_call<I>(
+        &self,
+        request: &CallRequest,
+        nonce: Option<u64>,
+        inspector: I,
+    ) -> Result<(CallResult, I)>
+    where
+        I: for<'db> revm::Inspector<StateView<'db>>,
+    {
         if request.gas == 0 || request.gas > self.header.gas_limit {
             return Err(invalid("call gas outside block limit"));
         }
@@ -104,8 +119,13 @@ impl crate::StateAt<'_> {
                 .collect(),
             ..Default::default()
         };
-        let result = Evm::builder()
-            .with_db(StateView::new(&self.chain.store, self.header.state_root))
+        let mut view = StateView::new(&self.chain.store, self.header.state_root);
+        if let Some(nonce) = nonce {
+            view.simulation_nonce(request.from, nonce)?;
+        }
+        let mut evm = Evm::builder()
+            .with_db(view)
+            .with_external_context(inspector)
             .with_spec_id(SpecId::LONDON)
             .modify_cfg_env(|cfg| {
                 cfg.chain_id = self.chain.chain_id();
@@ -129,10 +149,22 @@ impl crate::StateAt<'_> {
                 env.prevrandao = None;
             })
             .with_tx_env(tx)
-            .build()
+            .append_handler_register(revm::inspector_handle_register)
+            .build();
+        let result = evm
             .transact()
             .map_err(|e| invalid(format!("call validation: {e:?}")))?
             .result;
+        let inspector = evm.context.external;
+        let error = match &result {
+            revm::primitives::ExecutionResult::Success { .. } => None,
+            revm::primitives::ExecutionResult::Revert { .. } => {
+                Some("execution reverted".to_owned())
+            }
+            revm::primitives::ExecutionResult::Halt { reason, .. } => {
+                Some(format!("execution halted: {reason:?}"))
+            }
+        };
         let out_of_gas = matches!(
             &result,
             revm::primitives::ExecutionResult::Halt {
@@ -140,14 +172,18 @@ impl crate::StateAt<'_> {
                 ..
             }
         );
-        Ok(CallResult {
-            success: result.is_success(),
-            gas_used: result.gas_used(),
-            output: result
-                .output()
-                .map(|bytes| bytes.to_vec())
-                .unwrap_or_default(),
-            out_of_gas,
-        })
+        Ok((
+            CallResult {
+                success: result.is_success(),
+                gas_used: result.gas_used(),
+                output: result
+                    .output()
+                    .map(|bytes| bytes.to_vec())
+                    .unwrap_or_default(),
+                out_of_gas,
+                error,
+            },
+            inspector,
+        ))
     }
 }

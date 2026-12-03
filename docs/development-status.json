@@ -1,0 +1,242 @@
+{
+  "format": "QTSOS_DEVELOPMENT_INVENTORY_V1",
+  "asOf": "2026-12-03",
+  "scope": "QTSOS client only; current development preview; all new validation is local, production connections remain disabled, and explorer work is excluded.",
+  "intentionallyDisabledRpc": [
+    "eth_sendTransaction",
+    "eth_sign",
+    "eth_signTransaction",
+    "personal_unlockAccount"
+  ],
+  "custodyPolicy": "This is a deliberate non-custodial node policy, not a request to enable remote wallet access. Encrypted local keystores, offline transaction signing, eth_sendRawTransaction and the independent validator signer already exist.",
+  "implementedFoundation": [
+    "Independent database, full London block execution and verification of state/receipt/transaction roots, gas and logs; atomic commits and restart/audit controls.",
+    "Native encrypted static-peer P2P sync and transaction propagation; active ShieldBFT proposal/vote/round-change processing and validator membership voting.",
+    "Persistent pending/queued transaction pool, local encrypted wallets and offline signing; independent signer, fencing, backup/restore and controlled handover.",
+    "HTTP/WebSocket RPC, three subscription types, polling filters, receipts, indexed transactions, state proofs and a configurable retained history window.",
+    "Local replacement, rollback, partitions, large-message transport and differential test systems already exist. Their reports retain the original tested binary and scope.",
+    "Access-list generation is implemented in this increment, with bounded fixed-point opcode tracing and no persistent state changes."
+  ],
+  "workItems": [
+    {
+      "id": "RPC-01",
+      "priority": "P1",
+      "area": "Call tracing",
+      "status": "not_implemented",
+      "gap": "debug_traceCall and structured call-frame output are absent.",
+      "nextAcceptance": "Implement a bounded call tracer with nested call/create/revert/error semantics at retained state; compare local reference traces.",
+      "evidence": [
+        "crates/node/src/rpc-compatibility.json",
+        "crates/chain/src/access_list.rs"
+      ]
+    },
+    {
+      "id": "RPC-02",
+      "priority": "P1",
+      "area": "Historical transaction tracing",
+      "status": "not_implemented",
+      "gap": "debug_traceTransaction and trace_transaction are absent; post-block state alone cannot reconstruct a transaction pre-state.",
+      "nextAcceptance": "Replay from a retained parent state through earlier transactions in the same block; fail explicitly when parent state is unavailable.",
+      "evidence": [
+        "crates/node/src/rpc-compatibility.json",
+        "crates/chain/src/simulation.rs"
+      ]
+    },
+    {
+      "id": "RPC-03",
+      "priority": "P1",
+      "area": "Peer inspection",
+      "status": "not_implemented",
+      "gap": "admin_peers is absent; peer counts do not provide per-peer diagnosis.",
+      "nextAcceptance": "Expose a bounded read-only peer view with capability/session/sync diagnostics and local connect/disconnect tests.",
+      "evidence": [
+        "crates/node/src/rpc-compatibility.json",
+        "crates/node/src/network/session.rs"
+      ]
+    },
+    {
+      "id": "RPC-04",
+      "priority": "P2",
+      "area": "Simulation overrides",
+      "status": "not_implemented",
+      "gap": "State/block overrides and a broader shared call-object schema are absent; nonce/type are currently specific to access-list generation.",
+      "nextAcceptance": "Specify supported overrides, reject unknown fields, and prove no persistent state or consensus effects.",
+      "evidence": [
+        "crates/node/src/server.rs",
+        "docs/rpc-access-list.md"
+      ]
+    },
+    {
+      "id": "RPC-05",
+      "priority": "P2",
+      "area": "Pending state",
+      "status": "not_implemented",
+      "gap": "There is no executed pending-state overlay; pending pool nonce is not a complete pending state or block.",
+      "nextAcceptance": "Define deterministic pool ordering and shared pending block/state semantics before enabling pending simulations.",
+      "evidence": [
+        "crates/node/src/server.rs",
+        "crates/node/src/pool.rs"
+      ]
+    },
+    {
+      "id": "EVM-01",
+      "priority": "P3",
+      "area": "Fork schedule",
+      "status": "not_implemented",
+      "gap": "Execution is restricted to the Berlin/London profile and transaction types 0/1/2; later fork rules and activation scheduling are absent.",
+      "nextAcceptance": "Choose the target profile and versioned activation, then run official fork-boundary vectors and local reference execution.",
+      "evidence": [
+        "crates/protocol/src/spec.rs",
+        "crates/protocol/src/transaction.rs",
+        "crates/chain/src/simulation.rs"
+      ]
+    },
+    {
+      "id": "NET-01",
+      "priority": "P2",
+      "area": "Peer discovery",
+      "status": "not_implemented",
+      "gap": "Native static-peer networking exists; UDP discovery and automatic NAT traversal are absent.",
+      "nextAcceptance": "Add bounded authenticated discovery, peer diversity/backoff policy, and local hostile/slow-peer scenarios.",
+      "evidence": [
+        "crates/node/src/network/mod.rs",
+        "crates/node/src/network/session.rs",
+        "crates/node/src/main.rs"
+      ]
+    },
+    {
+      "id": "NET-02",
+      "priority": "P2",
+      "area": "Fast synchronization",
+      "status": "not_implemented",
+      "gap": "Native sync re-executes downloaded history; verified state snapshot/checkpoint bootstrap and snap sync are absent. Snappy frame compression is not state snap synchronization.",
+      "nextAcceptance": "Specify checkpoint trust, authenticate state roots and downloaded trie data, and reject corrupt/incomplete snapshots before activation.",
+      "evidence": [
+        "crates/node/src/network/session.rs",
+        "crates/node/src/sync.rs",
+        "crates/chain/src/lib.rs"
+      ]
+    },
+    {
+      "id": "STORE-01",
+      "priority": "P1",
+      "area": "Storage lifecycle",
+      "status": "partial",
+      "gap": "Incremental trie storage, pruning and a persisted state window exist; block-body/receipt retention, full archive mode and long-run capacity validation remain incomplete.",
+      "nextAcceptance": "Define explicit archive/pruning policies, RPC availability errors and recovery; measure disk growth and crash behavior locally before deleting stored history.",
+      "evidence": [
+        "docs/state-history.md",
+        "crates/chain/src/lib.rs",
+        "docs/test-results/state-history-validation.json"
+      ]
+    },
+    {
+      "id": "SIGN-01",
+      "priority": "P2",
+      "area": "Signer availability",
+      "status": "partial",
+      "gap": "An independent Unix-socket signer, single-authority fencing and retained anchors exist; authenticated cross-server transport, distributed HA and hardware rollback protection are absent.",
+      "nextAcceptance": "Design authenticated ownership and failover, preserve one signing authority per validator, and test copied/rolled-back journals and network partitions.",
+      "evidence": [
+        "docs/independent-signer.zh-CN.md",
+        "docs/test-results/signer-validation.json",
+        "crates/node/src/main.rs"
+      ]
+    },
+    {
+      "id": "CONS-01",
+      "priority": "P3",
+      "area": "Multiple consensus engines",
+      "status": "reserved",
+      "gap": "ConsensusVerifier is a seam; the selector has only one implemented engine. Renaming ShieldBFT does not create another consensus algorithm.",
+      "nextAcceptance": "Specify a second protocol, safety/liveness assumptions, genesis identity and activation rules; validate in a separate local chain before any migration.",
+      "evidence": [
+        "crates/protocol/src/shieldbft.rs",
+        "docs/shieldbft-compatibility.md"
+      ]
+    },
+    {
+      "id": "AUTH-01",
+      "priority": "P3",
+      "area": "Hybrid post-quantum authorization",
+      "status": "reserved",
+      "gap": "PostQuantumVerifier and policy/context types exist; concrete signing/verifying, registered key binding, key rotation and mandatory hybrid consensus/asset verification are absent.",
+      "nextAcceptance": "Select an algorithm suite and domain-separated encoding, add key lifecycle and wallet/consensus enforcement, then test activation/downgrade/replay/size costs.",
+      "evidence": [
+        "crates/protocol/src/auth.rs",
+        "README.md"
+      ]
+    },
+    {
+      "id": "PUBLIC-01",
+      "priority": "P3",
+      "area": "Public network rules",
+      "status": "decision_required",
+      "gap": "Public validator admission, governance, incentives and accountability have no approved network specification. Existing validator voting is not open membership.",
+      "nextAcceptance": "Choose the trust and admission model, emergency governance and economics; staking/rewards/slashing are design options rather than mandatory assumptions.",
+      "evidence": [
+        "crates/protocol/src/spec.rs",
+        "crates/protocol/src/shieldbft.rs",
+        "README.md"
+      ]
+    },
+    {
+      "id": "QA-01",
+      "priority": "P1",
+      "area": "Sustained load and capacity",
+      "status": "not_verified",
+      "gap": "Local functional and large-message tests exist; public reproducible TPS/latency, sustained disk growth and multi-host adversarial-load targets are not established.",
+      "nextAcceptance": "Define hardware/workload/quorum assumptions and pass/fail thresholds; run local bounded-duration soak, memory/disk and slow-peer/pool/RPC stress with immutable reports.",
+      "evidence": [
+        "docs/test-results/large-transport-validation.json",
+        "README.md"
+      ]
+    },
+    {
+      "id": "QA-02",
+      "priority": "P2",
+      "area": "Independent security review",
+      "status": "not_verified",
+      "gap": "No independent production security review is established for consensus, storage recovery, signer fencing or public RPC exposure.",
+      "nextAcceptance": "Freeze a release candidate, resolve findings and repeat deterministic fault/recovery checks with external review evidence.",
+      "evidence": [
+        "README.md",
+        "docs/independent-signer.zh-CN.md"
+      ]
+    },
+    {
+      "id": "QA-03",
+      "priority": "P1",
+      "area": "Latest complete local handover",
+      "status": "not_verified",
+      "gap": "Five-validator replacement/rollback acceptance already exists for earlier builds; it has not been repeated for every later RPC increment.",
+      "nextAcceptance": "After the next core milestone, pin the latest default binary and rerun the full local five-reference-to-five-QTSOS handover, receipts/state differential, partition and signer recovery suite.",
+      "evidence": [
+        "docs/test-results/health-validation.json",
+        "docs/test-results/signer-takeover-local.json",
+        "tools/interop/takeover.py"
+      ]
+    },
+    {
+      "id": "RELEASE-01",
+      "priority": "P4",
+      "area": "Production handover",
+      "status": "deferred",
+      "gap": "Full production history and real-server validator replacement remain unverified and outside the current local-only authorization.",
+      "nextAcceptance": "Keep production connections disabled; require a separately authorized fixed checkpoint/history audit, operator plan and rollback rehearsal when that scope is reopened.",
+      "evidence": [
+        "README.md",
+        "docs/test-results/health-validation.json"
+      ]
+    }
+  ],
+  "nextOrder": [
+    "Complete bounded debug_traceCall first, then historical transaction replay/tracing; these make contract failures and explorer internal calls diagnosable.",
+    "Add peer inspection and reproducible sustained-load/storage measurements, then rerun the complete local five-validator handover with the pinned latest binary.",
+    "Develop explicit storage retention and verified synchronization improvements, followed by discovery, pending-state/override support and signer availability as needed.",
+    "Define public-network rules before choosing additional consensus engines or later EVM forks; implement each through explicit versioned activation.",
+    "Implement and independently review hybrid post-quantum authorization as a concrete protocol change; do not claim resistance from interfaces or branding.",
+    "Consider production replay and staged replacement only under a new explicit authorization; all current work stays local."
+  ],
+  "currentIncrement": "eth_createAccessList moved from unsupported to partial. It supports retained historical state, seeded/normalized access lists, explicit creation nonce, nested calls/reverts and measured gas for the returned list. It rejects unsupported fields, over-budget execution and nonconvergence. Consensus and database formats are unchanged."
+}

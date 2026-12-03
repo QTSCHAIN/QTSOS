@@ -1,4 +1,9 @@
 //! QTSOS-owned chain storage and execute-then-commit import. No Besu database dependency.
+mod access_list;
+pub use access_list::{
+    AccessListResult, MAX_ACCESS_LIST_ACCOUNTS, MAX_ACCESS_LIST_GAS, MAX_ACCESS_LIST_INPUT_BYTES,
+    MAX_ACCESS_LIST_ITERATIONS, MAX_ACCESS_LIST_STORAGE_KEYS,
+};
 mod execution;
 mod history;
 pub use history::{StateAt, StateHistoryInfo, MAX_HISTORY_WINDOW};

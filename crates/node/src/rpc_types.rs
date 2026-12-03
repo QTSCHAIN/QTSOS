@@ -209,3 +209,11 @@ pub(crate) fn proof(value: qtsos_chain::AccountProof) -> Value {
         "accountProof":nodes(&value.account_proof),
         "storageProof":value.storage_proof.iter().map(|slot|json!({"key":data(&slot.key.to_be_bytes::<32>()),"value":quantity(slot.value),"proof":nodes(&slot.proof)})).collect::<Vec<_>>()})
 }
+
+pub(crate) fn access_list(result: qtsos_chain::AccessListResult) -> Value {
+    let mut output = json!({"accessList":result.access_list.iter().map(|(address,keys)|json!({"address":address,"storageKeys":keys})).collect::<Vec<_>>(),"gasUsed":quantity(result.gas_used)});
+    if let Some(error) = result.error {
+        output["error"] = json!(error);
+    }
+    output
+}

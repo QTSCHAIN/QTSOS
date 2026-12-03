@@ -1,0 +1,218 @@
+{
+  "format": "QTSOS_ACCESS_LIST_VALIDATION_V1",
+  "generatedAt": "2026-12-03T15:52:30.884993+00:00",
+  "scope": "Local synthetic chains and loopback HTTP/WebSocket only; public test keys; no production chain connections; browser excluded.",
+  "baseCommit": "af8e0e68d4530284561c32fa85c3d167789bc2ca",
+  "passed": true,
+  "checks": [
+    {
+      "command": "cargo clippy --workspace --all-targets --all-features --release --locked --offline -- -D warnings",
+      "passed": true
+    },
+    {
+      "command": "cargo test --workspace --all-features --release --locked --offline",
+      "passed": true,
+      "tests": 136
+    },
+    {
+      "command": "cargo fmt --all --check",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/rpc_matrix.py --check",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/development_status.py --check",
+      "passed": true
+    },
+    {
+      "command": "cargo build -p qtsos-node --no-default-features --release --locked --offline --bin qtsos --example interop-fixture --example shieldbft-fixture",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/rpc_access_list_local.py --previous .local/access-list/qtsos-before-access-list",
+      "passed": true
+    },
+    {
+      "command": "git diff --check",
+      "passed": true
+    }
+  ],
+  "newMethods": [
+    "eth_createAccessList"
+  ],
+  "coverage": [
+    "Literal London gas totals and independent re-execution with the final returned access list.",
+    "SLOAD/SSTORE, account balance and EXTCODE accesses, CALL/CALLCODE/DELEGATECALL/STATICCALL, reverted children, SELFDESTRUCT and London coinbase/precompile treatment.",
+    "Contract creation with explicit nonce in disposable state; canonical nonce/type parsing; valid type ignored without activating new forks.",
+    "Retained historical state selectors, EIP-1898 objects, pruning, restart and explicit unavailable-state errors.",
+    "HTTP/WebSocket batch parity, malformed/unsupported requests, seed normalization and subsequent healthy calls.",
+    "Input and runtime account/key/gas/byte budgets and deliberately gas-dependent nonconvergence return explicit failures.",
+    "Simulation writes, revert, creation and self-destruct do not mutate persisted nonce, code, storage, balance or canonical state roots.",
+    "Actual default binary performs local validator execution, read-only generation, pruning/restart and previous-executable same-database audit."
+  ],
+  "accessListLimits": {
+    "maxAccounts": 1024,
+    "maxStorageKeys": 4096,
+    "maxIterations": 8,
+    "maxGas": 5000000,
+    "maxInputBytes": 131072
+  },
+  "rpcMatrixStatuses": {
+    "unsupported": 8,
+    "supported": 26,
+    "partial": 25,
+    "conditional": 3
+  },
+  "developmentInventory": {
+    "workItems": 17,
+    "statuses": {
+      "not_implemented": 8,
+      "partial": 2,
+      "reserved": 2,
+      "decision_required": 1,
+      "not_verified": 3,
+      "deferred": 1
+    },
+    "intentionallyDisabledRpc": [
+      "eth_sendTransaction",
+      "eth_sign",
+      "eth_signTransaction",
+      "personal_unlockAccount"
+    ]
+  },
+  "localAcceptance": {
+    "passed": true,
+    "cases": 5,
+    "ownedProcesses": 3,
+    "ownedPorts": 2,
+    "allOwnedProcessesExited": true,
+    "allOwnedPortsClosed": true
+  },
+  "compatibility": {
+    "databaseFormatChanged": false,
+    "runtimeConsensusRulesChanged": false,
+    "previousClientDatabaseAuditPassed": true
+  },
+  "binaries": {
+    "releaseSha256": "082308386ee1b8e5c7db915bdb68177cf49cae9f229bdec676d41900781ae019",
+    "debugCompatibilitySha256": "082308386ee1b8e5c7db915bdb68177cf49cae9f229bdec676d41900781ae019",
+    "previousSha256": "a8152615e052032c7ae4ffc6174765bb6e8f69507e24fb7733fc306f61b17501"
+  },
+  "defaultCapabilities": {
+    "ai_security_claim": false,
+    "client": "QTSOS",
+    "consensus": "ShieldBFT",
+    "consensus_implementation": "QTSOS ShieldBFT / London",
+    "database": {
+      "atomic_block_state_receipts_validator_commit": true,
+      "fast_checkpoint_restart": true,
+      "incremental_mpt": true,
+      "on_demand_state_reads": true,
+      "sync_wal": true
+    },
+    "execution": "REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers",
+    "post_quantum_implemented": false,
+    "production_validator_replacement_verified": false,
+    "reserved_interfaces": [
+      "ConsensusVerifier",
+      "PostQuantumVerifier",
+      "AuthenticationPolicy"
+    ],
+    "rpc_compatibility": {
+      "access_list_generation": true,
+      "access_list_limits": {
+        "maxAccounts": 1024,
+        "maxGas": 5000000,
+        "maxInputBytes": 131072,
+        "maxIterations": 8,
+        "maxStorageKeys": 4096
+      },
+      "account_storage_proofs": true,
+      "block_index_transactions": true,
+      "block_receipts": true,
+      "full_ethereum_rpc": false,
+      "historical_state_queries": true,
+      "matrix_method": "qtsos_rpcCapabilities",
+      "polling_filter_defaults": {
+        "idleTimeoutMillis": 300000,
+        "maxCriteriaBytes": 16384,
+        "maxFilters": 1024,
+        "maxQueryBlocks": 2048,
+        "maxResultBytes": 4194304,
+        "maxResults": 4096,
+        "pendingEvents": 8192
+      },
+      "polling_filters": true,
+      "proof_raw_bytes_max": 4194304,
+      "proof_storage_keys_max": 256,
+      "state_overrides": false
+    },
+    "services": {
+      "doctor_cli": true,
+      "health_checks": true,
+      "http_json_rpc": true,
+      "offline_transaction_signing": true,
+      "prometheus_metrics": true,
+      "qbft_vote_rpc": true,
+      "takeover_preflight": true,
+      "transaction_gossip": true,
+      "transaction_pool": true,
+      "wallet_cli": true,
+      "websocket_json_rpc": true,
+      "websocket_subscriptions": [
+        "newHeads",
+        "logs",
+        "newPendingTransactions"
+      ]
+    },
+    "signer": {
+      "distributed_ha": false,
+      "fencing": "single_authority_epochs",
+      "hardware_monotonic_counter": false,
+      "independent_process": true,
+      "rollback_protection": "separately_retained_anchor",
+      "transport": "unix_domain_socket"
+    },
+    "storage": {
+      "archive_state": false,
+      "bonsai_import_tools": false,
+      "historical_state_format": "QTSOS_CHAIN v3 (opt-in)",
+      "history_window_default": 1,
+      "history_window_max": 100000,
+      "history_window_persistent": true,
+      "primary": "QTSOS_CHAIN v2"
+    },
+    "transports": {
+      "devp2p": true,
+      "rlpx_eth68": true,
+      "rpc_execute_sync": true,
+      "rpc_raw_block_bootstrap": true,
+      "static_enode_peers": true,
+      "udp_discovery": false
+    },
+    "validation": {
+      "block_gas_used": true,
+      "full_block_execution_state_root": true,
+      "logs_bloom": true,
+      "parent_link": true,
+      "qbft_commit_certificates": true,
+      "receipts_root": true,
+      "transaction_authorization": true,
+      "transaction_root": true,
+      "validator_votes_and_epochs": true
+    },
+    "validator_mode_default": false,
+    "validator_signing": true,
+    "version": "0.5.0"
+  },
+  "limitations": [
+    "Local validation is not production-chain acceptance or a new complete mixed-validator handover run.",
+    "No fresh reference-client access-list differential or independent security review is claimed.",
+    "Access lists can increase gas; result.error denotes failed EVM execution, while unavailable state, invalid inputs and resource limits are JSON-RPC errors.",
+    "The access-list API is London-only and uses the shared read-only simulator fee policy; it does not prove gas affordability or pool admission.",
+    "Whole-process memory and latency guarantees, pending-state execution, state/block overrides and later-fork transactions remain outside this increment.",
+    "Multiple consensus engines, concrete post-quantum authorization and AI attack-resistance are not implemented."
+  ]
+}
