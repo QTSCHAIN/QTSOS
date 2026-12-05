@@ -1,4 +1,5 @@
 //! Process-isolated QBFT signing authority with durable fencing and an independent rollback anchor.
+mod hybrid;
 mod store;
 mod transport;
 mod validation;
@@ -30,6 +31,13 @@ pub struct Paths {
     #[arg(long)]
     pub genesis: PathBuf,
 }
+#[derive(Args)]
+pub struct PqKeyArgs {
+    #[arg(long, requires = "pq_password_file")]
+    pub pq_keystore: Option<PathBuf>,
+    #[arg(long, requires = "pq_keystore")]
+    pub pq_password_file: Option<PathBuf>,
+}
 #[derive(Subcommand)]
 pub enum Command {
     /// Initialize a NEW authority and a separately retained rollback anchor.
@@ -40,6 +48,8 @@ pub enum Command {
         keystore: PathBuf,
         #[arg(long)]
         password_file: PathBuf,
+        #[command(flatten)]
+        pq: PqKeyArgs,
         #[arg(long)]
         admin_token_out: PathBuf,
     },
@@ -51,6 +61,8 @@ pub enum Command {
         keystore: PathBuf,
         #[arg(long)]
         password_file: PathBuf,
+        #[command(flatten)]
+        pq: PqKeyArgs,
     },
     /// Inspect the authority's durable epoch and high-water mark.
     Status {
@@ -106,6 +118,8 @@ pub(super) struct Owner {
 #[derive(Clone, Serialize, Deserialize)]
 pub(super) struct AuthorityState {
     format: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hybrid_registry: Option<String>,
     authority: B256,
     identity: Identity,
     revision: u64,
@@ -155,7 +169,7 @@ fn status(state: &AuthorityState) -> Value {
         "epoch":state.epoch,"revision":state.revision,"instance":state.owner.as_ref().map(|o|&o.instance),
         "sessionAttached":state.owner.as_ref().is_some_and(|o|o.session_hash.is_some()),
         "height":state.journal.height,"round":state.journal.round,"preparedRound":state.journal.prepared.as_ref().map(|p|p.round),
-        "chainId":state.identity.chain_id,"genesisHash":state.identity.genesis,"privateKeyExported":false})
+        "chainId":state.identity.chain_id,"genesisHash":state.identity.genesis,"privateKeyExported":false,"hybridConsensus":state.hybrid_registry.is_some(),"pqKeyEpoch":hybrid::public_epoch(state)})
 }
 pub fn execute(command: Command) -> Result<Value> {
     match command {
@@ -163,6 +177,7 @@ pub fn execute(command: Command) -> Result<Value> {
             paths,
             keystore,
             password_file,
+            pq,
             admin_token_out,
         } => {
             let spec = spec(&paths)?;
@@ -174,7 +189,13 @@ pub fn execute(command: Command) -> Result<Value> {
             }
             let token = hex::encode(random());
             let state = AuthorityState {
-                format: "QTSOS_SIGNER_V1".into(),
+                format: if hybrid::enabled(&spec) {
+                    "QTSOS_SIGNER_V2"
+                } else {
+                    "QTSOS_SIGNER_V1"
+                }
+                .into(),
+                hybrid_registry: hybrid::initial_registry(&spec)?,
                 authority: random(),
                 identity: identity(
                     &spec,
@@ -191,7 +212,12 @@ pub fn execute(command: Command) -> Result<Value> {
                 validators: ValidatorSnapshot::genesis(&spec.genesis)?,
                 approved: None,
                 journal: State {
-                    format: "QTSOS_QBFT_SIGNER_V1".into(),
+                    format: if hybrid::enabled(&spec) {
+                        "QTSOS_SHIELDBFT_HYBRID_SIGNER_V1"
+                    } else {
+                        "QTSOS_QBFT_SIGNER_V1"
+                    }
+                    .into(),
                     genesis: spec.genesis.hash()?,
                     chain_id: spec.chain_id,
                     signer: wallet::address(&key),
@@ -203,6 +229,8 @@ pub fn execute(command: Command) -> Result<Value> {
                     votes: Default::default(),
                 },
             };
+            let pq_key = hybrid::load_key(&spec, &pq)?;
+            hybrid::check_key(&state, &spec, pq_key.as_ref())?;
             wallet::write_private(&admin_token_out, token.as_bytes())?;
             let store = store::Store::create(&paths, state)?;
             Ok(status(&store.state))
@@ -211,7 +239,8 @@ pub fn execute(command: Command) -> Result<Value> {
             paths,
             keystore,
             password_file,
-        } => transport::serve_command(paths, keystore, password_file),
+            pq,
+        } => transport::serve_command(paths, keystore, password_file, pq),
         Command::Status {
             socket,
             admin_token_file,

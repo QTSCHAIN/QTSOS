@@ -42,7 +42,7 @@ Command naming and existing-chain compatibility are documented in the [ShieldBFT
 | Polling filters | Log, block and pending-transaction filters; incremental polling, full log queries, cancellation, idle expiry and bounded admission history |
 | Live subscriptions | `newHeads`, `logs`, `newPendingTransactions`, cancellation, and slow-connection limits |
 | Signing and operations | Encrypted keystores, offline transaction signing, an independent signer, double-sign protection, controlled handover, health checks, and Prometheus metrics |
-| Experimental hybrid authentication | ML-DSA-65 witnesses preserving classical authorization; encrypted PQ keys and key rotation; opt-in loopback chain profile with header-committed registry, mandatory transaction admission and persistent witnesses |
+| Experimental hybrid authentication | ML-DSA-65 witnesses preserving classical authorization; encrypted PQ keys and key rotation; opt-in loopback transaction and consensus profiles with committed registry, mandatory witnesses, independent hybrid signing and anchored recovery |
 
 High throughput and fast confirmation are engineering goals. Public TPS, latency, and capacity benchmarks have not yet been established; results depend on workload, hardware, network topology, and configuration.
 
@@ -61,7 +61,9 @@ The roadmap includes:
 
 **Current status:** [QTS Hybrid Authentication v1](docs/hybrid-authentication.md) implements ML-DSA-65 signing/verification, encrypted independent keys and authenticated binding/rotation. [QTS Hybrid Transactions v1](docs/hybrid-chain.md) adds a distinct, opt-in local genesis profile: header-committed key history and transaction witnesses, paid enrollment/rotation, mandatory pool/import verification, crash-safe witness persistence and native P2P block re-execution. Original raw transaction bytes and hashes remain unchanged. The default legacy profile retains its existing rules and database compatibility.
 
-Hybrid consensus signing, independent-signer PQ integration, pending-witness gossip, contract-level wallet/permit migration and existing-chain activation remain incomplete. Submit local-profile envelopes directly to a validator; read-only RPC nodes do not forward them. This profile is restricted to loopback and finite laboratory resource limits. `capabilities` reports each scope separately; `post_quantum_implemented` remains false for whole-system protection. No independent production security review or whole-network or AI attack-resistance claim is made.
+[QTS Hybrid Consensus v1](docs/hybrid-consensus.md) adds mandatory hybrid Proposal/Prepare/Commit/RoundChange authentication, authenticated embedded proofs and self-contained PQ commit certificates under a second distinct local genesis profile. Classical and PQ keys remain in the independent signer; complete hybrid messages are persisted to its primary/anchor before release. Fencing, prepared locks, backup recovery and rollback refusal continue to apply. Nodes revalidate hybrid finality during block synchronization.
+
+Pending-witness gossip, contract-level wallet/permit migration and existing-chain activation remain incomplete. Submit local-profile envelopes directly to a validator; read-only RPC nodes do not forward them. Both profiles are restricted to loopback and finite laboratory resource limits. `capabilities` reports each scope separately; `post_quantum_implemented` remains false for whole-system protection. No independent production security review or whole-network or AI attack-resistance claim is made.
 
 ## Getting Started
 
@@ -145,6 +147,7 @@ English operational references:
 - [Access list generation, gas and simulation limits](docs/rpc-access-list.md)
 - [Hybrid authentication protocol, keys, rotation and activation limits](docs/hybrid-authentication.md)
 - [Local hybrid transaction chain, registry, admission and transport limits](docs/hybrid-chain.md)
+- [Hybrid consensus, independent signing and anchored recovery](docs/hybrid-consensus.md)
 - [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
 
 Additional detailed guides are available in Chinese:

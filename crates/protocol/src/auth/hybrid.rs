@@ -21,6 +21,7 @@ pub enum Purpose {
     Prepare,
     Commit,
     RoundChange,
+    CommitSeal,
 }
 impl Purpose {
     pub fn id(self) -> u8 {
@@ -30,6 +31,7 @@ impl Purpose {
             Self::Prepare => 3,
             Self::Commit => 4,
             Self::RoundChange => 5,
+            Self::CommitSeal => 6,
         }
     }
     pub fn from_id(id: u8) -> Result<Self> {
@@ -39,6 +41,7 @@ impl Purpose {
             3 => Ok(Self::Prepare),
             4 => Ok(Self::Commit),
             5 => Ok(Self::RoundChange),
+            6 => Ok(Self::CommitSeal),
             _ => Err(Error::Unsupported(
                 "unknown hybrid authentication purpose".into(),
             )),

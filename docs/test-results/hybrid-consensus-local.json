@@ -1,0 +1,272 @@
+{
+  "format": "QTSOS_HYBRID_CONSENSUS_LOCAL_V1",
+  "historyWindow": null,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-d8amedyc",
+  "cases": [
+    {
+      "name": "five validators finalize using independent hybrid signers",
+      "passed": true,
+      "genesisHash": "0x674e527ddfafbfe81fd27aee27301244a87e51774e204223068b183e5167906e",
+      "validators": 5,
+      "requiredCommits": 4
+    },
+    {
+      "name": "hybrid consensus commits a hybrid EVM transaction and a native reader re-executes it",
+      "passed": true,
+      "transaction": "0x607b37d7f613f5a69db1a61549b3753f6869b88a52a2858183bf0fcc5de20112",
+      "receiptBlock": "0x6"
+    },
+    {
+      "name": "four of five validators continue through hybrid round-change certificates",
+      "passed": true,
+      "offlineValidator": 2,
+      "observedRounds": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "five databases match the reader on every block and receipt and audit offline",
+      "passed": true,
+      "lastComparedBlock": 15,
+      "comparedDatabases": 6,
+      "transactionCount": 1,
+      "comparison": "all canonical RPC block fields and complete receipts; per-node certificate bytes and raw size may differ; certificates audited separately"
+    },
+    {
+      "name": "retained anchor rejects stale backup, restores a new primary and resumes five-validator finality",
+      "passed": true,
+      "restoredPrimary": true,
+      "originalPrimaryRetained": true,
+      "resumedThroughBlock": 18,
+      "postRecoveryAuditedDatabases": 6
+    }
+  ],
+  "passed": true,
+  "binarySha256": "88e1bfa8f04e22e28d7fcd82862423e284022035a2cf8a4ebe85b78bc85cdc8c",
+  "previousClientRejectsNewProfile": true,
+  "capabilities": {
+    "algorithm": "ML-DSA-65",
+    "algorithm_implemented": true,
+    "block_header_witness_transport": true,
+    "chain_registry_anchored": true,
+    "consensus_enforcement": true,
+    "consensus_profile": {
+      "activation_supported": true,
+      "database_versions": [
+        6,
+        7
+      ],
+      "genesis_version": 2,
+      "loopback_only": true,
+      "max_transaction_bytes_per_block": 393216,
+      "name": "QTS Hybrid Consensus v1",
+      "requires_independent_signer": true
+    },
+    "consensus_purposes": [
+      "proposal",
+      "prepare",
+      "commit",
+      "round_change",
+      "commit_seal"
+    ],
+    "default_profile": "legacy",
+    "encrypted_key_generation": true,
+    "hybrid_verification": true,
+    "independent_signer_integration": true,
+    "key_binding_and_rotation": true,
+    "local_profile": {
+      "activation_supported": true,
+      "database_versions": [
+        4,
+        5
+      ],
+      "loopback_only": true,
+      "max_block_auth_bytes": 65536,
+      "max_block_witnesses": 16,
+      "max_registrations_per_block": 8,
+      "max_transactions_per_block": 64,
+      "name": "QTS Hybrid Transactions v1"
+    },
+    "max_payload_bytes": 1048576,
+    "max_registry_bytes": 8388608,
+    "network_activation": false,
+    "p2p_sidecars": false,
+    "protocol": "QTS Hybrid Authentication v1",
+    "registry_digest": "SHA3-384",
+    "scope": "offline witnesses and opt-in loopback transaction/consensus profiles",
+    "suite": 1,
+    "transaction_enforcement": true,
+    "transaction_types": [
+      0,
+      1,
+      2
+    ],
+    "transaction_witness_gossip": false
+  },
+  "processes": [
+    {
+      "phase": "signer-0-initial",
+      "pid": 73836,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-0-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-0-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "signer-1-initial",
+      "pid": 73856,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-1-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-1-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "signer-2-initial",
+      "pid": 73885,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-2-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-2-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "signer-3-initial",
+      "pid": 73904,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-3-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-3-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "signer-4-initial",
+      "pid": 73933,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-4-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-4-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "hybrid-consensus-reader",
+      "pid": 73943,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/hybrid-consensus-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/hybrid-consensus-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-0-initial",
+      "pid": 73946,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-0-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-0-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-1-initial",
+      "pid": 73949,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-1-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-1-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-2-initial",
+      "pid": 73952,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-3-initial",
+      "pid": 73955,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-3-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-3-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-4-initial",
+      "pid": 73958,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-4-initial.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-4-initial.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-2-rejoined",
+      "pid": 74205,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-rejoined.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-rejoined.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-2-observer",
+      "pid": 74223,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-observer.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-observer.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-4-observer",
+      "pid": 74224,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-4-observer.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-4-observer.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "signer-0-restored",
+      "pid": 74241,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-0-restored.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/signer-0-restored.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-0-after-recovery",
+      "pid": 74253,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-0-after-recovery.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-0-after-recovery.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-1-after-recovery",
+      "pid": 74256,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-1-after-recovery.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-1-after-recovery.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-2-after-recovery",
+      "pid": 74268,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-after-recovery.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-2-after-recovery.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-3-after-recovery",
+      "pid": 74271,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-3-after-recovery.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-3-after-recovery.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "validator-4-after-recovery",
+      "pid": 74274,
+      "stdout": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-4-after-recovery.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-d8amedyc/validator-4-after-recovery.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    53534,
+    53535,
+    53536,
+    53537,
+    53538,
+    53539,
+    53540,
+    53541,
+    53542,
+    53543,
+    53544,
+    53545
+  ],
+  "allOwnedSignerSocketsRemoved": true
+}

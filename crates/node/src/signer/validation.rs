@@ -13,6 +13,7 @@ fn verifier(
 ) -> Result<(QbftVerifier, Header, Vec<Address>)> {
     let mut verifier = QbftVerifier::new(spec.clone())?;
     verifier.snapshot = state.validators.clone();
+    verifier.registry = super::hybrid::registry(state, spec)?;
     let parent = Header::decode(&hex::decode(&state.head)?)?;
     let validators = state.validators.validators.iter().copied().collect();
     Ok((verifier, parent, validators))
@@ -46,7 +47,7 @@ fn prepared(state: &AuthorityState, spec: &ChainSpec, pc: &Prepared) -> Result<(
     let votes = pc
         .prepares
         .iter()
-        .map(|raw| Ok(codec::decode(PREPARE, &hex::decode(raw)?, &validators)?.signed))
+        .map(|raw| Ok(decode(state, spec, PREPARE, &hex::decode(raw)?, &validators)?.signed))
         .collect::<Result<Vec<_>>>()?;
     prepares(state, pc.round, pc.hash, &votes)
 }
@@ -151,7 +152,11 @@ pub(super) fn approve(state: &AuthorityState, spec: &ChainSpec, raw: &[u8]) -> R
         .iter()
         .copied()
         .collect::<Vec<_>>();
-    proposal(state, spec, &codec::decode(PROPOSAL, raw, &validators)?)
+    proposal(
+        state,
+        spec,
+        &decode(state, spec, PROPOSAL, raw, &validators)?,
+    )
 }
 pub(super) fn message(
     state: &AuthorityState,
@@ -159,6 +164,7 @@ pub(super) fn message(
     key: &SecretKey,
     code: u8,
     template: &[u8],
+    pq: Option<&qtsos_protocol::auth::Mldsa65Secret>,
 ) -> Result<(Vec<u8>, Vec<u8>)> {
     if !matches!(code, PROPOSAL | PREPARE | COMMIT | ROUND_CHANGE) {
         return Err(error("only typed ShieldBFT messages may be signed"));
@@ -201,7 +207,14 @@ pub(super) fn message(
     } else {
         original.clone()
     };
-    let signed = codec::encode_signed(code, &payload, key);
+    let signed = super::hybrid::sign(
+        state,
+        spec,
+        code,
+        &payload,
+        codec::encode_signed(code, &payload, key),
+        pq,
+    )?;
     let raw = if matches!(code, PROPOSAL | ROUND_CHANGE) {
         let mut fields = vec![signed];
         fields.extend(outer[1..].iter().map(|v| v.raw.to_vec()));
@@ -215,7 +228,7 @@ pub(super) fn message(
         .iter()
         .copied()
         .collect::<Vec<_>>();
-    let message = codec::decode(code, &raw, &validators)?;
+    let message = decode(state, spec, code, &raw, &validators)?;
     match code {
         PROPOSAL => {
             proposal(state, spec, &message)?;
@@ -241,9 +254,15 @@ pub(super) fn message(
                     .records
                     .get(&id)
                     .ok_or_else(|| error("commit requires own durable prepare"))?;
-                if codec::decode(PREPARE, &hex::decode(&own.message)?, &validators)?
-                    .signed
-                    .digest
+                if decode(
+                    state,
+                    spec,
+                    PREPARE,
+                    &hex::decode(&own.message)?,
+                    &validators,
+                )?
+                .signed
+                .digest
                     != message.signed.digest
                 {
                     return Err(error("commit differs from own prepare"));
@@ -280,4 +299,20 @@ pub(super) fn message(
         _ => return Err(error("unsupported signer message")),
     }
     Ok((original, raw))
+}
+
+fn decode(
+    state: &AuthorityState,
+    spec: &ChainSpec,
+    code: u8,
+    raw: &[u8],
+    validators: &[Address],
+) -> Result<MessageData> {
+    codec::decode_for(
+        spec,
+        super::hybrid::registry(state, spec)?.as_ref(),
+        code,
+        raw,
+        validators,
+    )
 }

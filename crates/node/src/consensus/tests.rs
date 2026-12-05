@@ -312,3 +312,59 @@ fn invalid_proposals_are_rejected_before_any_local_signature() {
         .unwrap();
     assert!(!collect(actions, PREPARE).is_empty());
 }
+
+#[test]
+fn hybrid_activation_accepts_legacy_votes_only_before_the_committed_height() {
+    let (root, mut chain, key, _pq) = codec::hybrid_protocol_tests::fixture(2);
+    let journal = Journal::open(
+        &root.path().join("observer"),
+        &chain,
+        Address::with_last_byte(0xee),
+    )
+    .unwrap();
+    let mut engine = Engine::from_journal(&chain, journal, None, false).unwrap();
+    let block = chain
+        .build_proposal(wallet::address(&key), 0, 3, None, vec![])
+        .unwrap();
+    let hash = block.header.commit_digest().unwrap();
+    let proposal = codec::proposal(
+        &codec::encode_signed(PROPOSAL, &codec::proposal_payload(1, 0, &block), &key),
+        &[],
+        &[],
+    );
+    engine.receive(&chain, PROPOSAL, &proposal, 3).unwrap();
+    engine
+        .receive(
+            &chain,
+            PREPARE,
+            &codec::encode_signed(PREPARE, &codec::prepare_payload(1, 0, hash), &key),
+            3,
+        )
+        .unwrap();
+    let actions = engine
+        .receive(
+            &chain,
+            COMMIT,
+            &codec::encode_signed(COMMIT, &codec::commit_payload(1, 0, hash, &key), &key),
+            3,
+        )
+        .unwrap();
+    let finalized = actions
+        .into_iter()
+        .find_map(|a| match a {
+            Action::Finalize(b) => Some(b),
+            _ => None,
+        })
+        .unwrap();
+    chain.import(&finalized).unwrap();
+    engine.synchronize(&chain).unwrap();
+    let block = chain
+        .build_proposal(wallet::address(&key), 0, 6, None, vec![])
+        .unwrap();
+    let proposal = codec::proposal(
+        &codec::encode_signed(PROPOSAL, &codec::proposal_payload(2, 0, &block), &key),
+        &[],
+        &[],
+    );
+    assert!(engine.receive(&chain, PROPOSAL, &proposal, 6).is_err());
+}

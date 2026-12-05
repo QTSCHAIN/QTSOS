@@ -22,6 +22,7 @@ pub struct ExtraData {
     pub round: u64,
     pub seals: Vec<Vec<u8>>,
     pub hybrid: Option<Vec<u8>>,
+    pub consensus_seals: Option<Vec<crate::auth::ConsensusSeal>>,
 }
 impl ExtraData {
     pub fn decode(raw: &[u8]) -> Result<Self> {
@@ -30,8 +31,8 @@ impl ExtraData {
         }
         let root = r::decode(raw)?;
         let v = root.list()?;
-        if !matches!(v.len(), 5 | 6) {
-            return Err(invalid("ShieldBFT extraData requires 5 fields"));
+        if !matches!(v.len(), 5..=7) {
+            return Err(invalid("ShieldBFT extraData field count is unsupported"));
         }
         let validators = v[1].list()?;
         if validators.len() > 1024 {
@@ -82,7 +83,12 @@ impl ExtraData {
             vote,
             round,
             seals,
-            hybrid: if v.len() == 6 {
+            consensus_seals: if v.len() == 7 {
+                Some(crate::auth::ConsensusSeal::decode_list(&v[6])?)
+            } else {
+                None
+            },
+            hybrid: if v.len() >= 6 {
                 Some(v[5].bytes()?.to_vec())
             } else {
                 None
@@ -114,6 +120,9 @@ impl ExtraData {
         ];
         if let Some(bytes) = &self.hybrid {
             fields.push(r::bytes(bytes));
+        }
+        if let Some(seals) = &self.consensus_seals {
+            fields.push(crate::auth::ConsensusSeal::encode_list(seals));
         }
         r::list(&fields)
     }
@@ -224,6 +233,7 @@ pub struct QbftVerifier {
     pub spec: ChainSpec,
     pub snapshot: ValidatorSnapshot,
     pub authentication: AuthenticationPolicy,
+    pub registry: Option<crate::auth::KeyRegistry>,
 }
 impl QbftVerifier {
     pub fn new(spec: ChainSpec) -> Result<Self> {
@@ -234,10 +244,44 @@ impl QbftVerifier {
             _ => return Err(invalid("genesis authentication profile mismatch")),
         }
         let snapshot = ValidatorSnapshot::genesis(&spec.genesis)?;
+        let consensus = spec
+            .hybrid
+            .as_ref()
+            .and_then(|p| p.consensus_activation_height);
+        let extra = ExtraData::decode(&spec.genesis.extra_data)?;
+        if extra.consensus_seals.as_ref().map(|v| v.len()) != consensus.map(|_| 0) {
+            return Err(invalid("genesis consensus certificate profile mismatch"));
+        }
+        let registry = spec
+            .hybrid
+            .as_ref()
+            .map(|p| {
+                crate::auth::KeyRegistry::from_genesis(
+                    crate::auth::ChainIdentity {
+                        chain_id: spec.chain_id,
+                        genesis_hash: spec.genesis.hash()?,
+                    },
+                    p.genesis_keys.clone(),
+                )
+            })
+            .transpose()?;
+        if consensus.is_some() {
+            if snapshot.validators.len() > 128 {
+                return Err(invalid("hybrid consensus validator limit exceeded"));
+            }
+            for validator in &snapshot.validators {
+                registry
+                    .as_ref()
+                    .ok_or_else(|| invalid("missing consensus registry"))?
+                    .key_at(*validator, 1)?;
+            }
+        }
+
         Ok(Self {
             spec,
             snapshot,
             authentication: AuthenticationPolicy::Legacy,
+            registry,
         })
     }
     pub fn verify_header(&mut self, parent: &Header, header: &Header) -> Result<ValidationReport> {
@@ -261,6 +305,41 @@ impl QbftVerifier {
                 signers.len()
             )));
         }
+        if let Some(activation) = self
+            .spec
+            .hybrid
+            .as_ref()
+            .and_then(|p| p.consensus_activation_height)
+        {
+            let registry = self
+                .registry
+                .as_ref()
+                .ok_or_else(|| invalid("consensus registry missing"))?;
+            let parent_root = if parent.number == 0 {
+                crate::auth::KeyRegistry::from_genesis(
+                    registry.identity().clone(),
+                    self.spec
+                        .hybrid
+                        .as_ref()
+                        .ok_or_else(|| invalid("profile missing"))?
+                        .genesis_keys
+                        .clone(),
+                )?
+                .digest()?
+            } else {
+                crate::auth::BlockAuthentication::decode(
+                    ExtraData::decode(&parent.extra_data)?
+                        .hybrid
+                        .as_deref()
+                        .ok_or_else(|| invalid("parent registry root missing"))?,
+                )?
+                .registry_root
+            };
+            if registry.digest()? != parent_root {
+                return Err(invalid("consensus registry is not anchored to parent"));
+            }
+            crate::auth::verify_commit_certificate(header, &extra, registry, activation)?;
+        }
         let report = ValidationReport {
             number: header.number,
             hash: header.hash()?,
@@ -275,8 +354,39 @@ impl QbftVerifier {
     /// Header/body validation for an uncommitted proposal; never changes the validator snapshot.
     pub fn verify_proposal(&self, parent: &Header, block: &Block) -> Result<()> {
         let extra = self.verify_header_fields(parent, &block.header)?;
-        if !extra.seals.is_empty() {
+        if !extra.seals.is_empty()
+            || extra
+                .consensus_seals
+                .as_ref()
+                .is_some_and(|v| !v.is_empty())
+        {
             return Err(invalid("uncommitted proposal contains commit seals"));
+        }
+        if self
+            .spec
+            .hybrid
+            .as_ref()
+            .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            let registry = crate::auth::verify_registry_block(
+                &self.spec,
+                self.registry
+                    .as_ref()
+                    .ok_or_else(|| invalid("consensus registry missing"))?,
+                block,
+            )?;
+            let mut snapshot = self.snapshot.clone();
+            snapshot.apply(&block.header, &extra, self.spec.epoch_length);
+            for validator in &snapshot.validators {
+                registry.key_at(
+                    *validator,
+                    block
+                        .header
+                        .number
+                        .checked_add(1)
+                        .ok_or_else(|| invalid("height overflow"))?,
+                )?;
+            }
         }
         block.verify_body()
     }
@@ -320,6 +430,17 @@ impl QbftVerifier {
                 ))
             }
         }
+        if extra.consensus_seals.is_some()
+            != self
+                .spec
+                .hybrid
+                .as_ref()
+                .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            return Err(invalid(
+                "consensus certificate extension does not match profile",
+            ));
+        }
         if extra.vanity.len() != 32 || header.nonce != [0; 8] {
             return Err(invalid(
                 "ShieldBFT requires 32-byte vanity and zero header nonce",
@@ -338,7 +459,14 @@ impl QbftVerifier {
 }
 impl ConsensusVerifier for QbftVerifier {
     fn engine_id(&self) -> &'static str {
-        if self.spec.hybrid.is_some() {
+        if self
+            .spec
+            .hybrid
+            .as_ref()
+            .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            "qtsos-shieldbft-hybrid-consensus-v1"
+        } else if self.spec.hybrid.is_some() {
             "qtsos-shieldbft-hybrid-transactions-v1"
         } else {
             "besu-26.2-qbft-london-v1"
@@ -346,7 +474,38 @@ impl ConsensusVerifier for QbftVerifier {
     }
     fn verify_next(&mut self, parent: &Header, block: &Block) -> Result<ValidationReport> {
         block.verify_body()?;
-        let mut report = self.verify_header(parent, &block.header)?;
+        let registry = self
+            .registry
+            .as_ref()
+            .map(|r| crate::auth::verify_registry_block(&self.spec, r, block))
+            .transpose()?;
+        let mut next = self.clone();
+        let mut report = next.verify_header(parent, &block.header)?;
+        if self
+            .spec
+            .hybrid
+            .as_ref()
+            .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            if next.snapshot.validators.len() > 128 {
+                return Err(invalid("hybrid consensus validator limit exceeded"));
+            }
+            for validator in &next.snapshot.validators {
+                registry
+                    .as_ref()
+                    .ok_or_else(|| invalid("missing consensus registry"))?
+                    .key_at(
+                        *validator,
+                        block
+                            .header
+                            .number
+                            .checked_add(1)
+                            .ok_or_else(|| invalid("height overflow"))?,
+                    )?;
+            }
+        }
+        next.registry = registry;
+        *self = next;
         report.scope = "qbft_header_certificate_and_transaction_root;execution_not_verified";
         Ok(report)
     }

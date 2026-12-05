@@ -92,16 +92,25 @@ impl Header {
         }
         let mut extra = crate::shieldbft::ExtraData::decode(&self.extra_data)?;
         extra.seals.clear();
+        if let Some(seals) = &mut extra.consensus_seals {
+            seals.clear();
+        }
         extra.round = 0;
         Ok(keccak256(self.with_extra(&extra.encode())))
     }
-    pub fn commit_digest(&self) -> Result<B256> {
+    pub fn commit_preimage(&self) -> Result<Vec<u8>> {
         if self.number == 0 {
-            return Ok(keccak256(&self.raw));
+            return Ok(self.raw.clone());
         }
         let mut extra = crate::shieldbft::ExtraData::decode(&self.extra_data)?;
         extra.seals.clear();
-        Ok(keccak256(self.with_extra(&extra.encode())))
+        if let Some(seals) = &mut extra.consensus_seals {
+            seals.clear();
+        }
+        Ok(self.with_extra(&extra.encode()))
+    }
+    pub fn commit_digest(&self) -> Result<B256> {
+        Ok(keccak256(self.commit_preimage()?))
     }
     pub fn summary(&self) -> Result<HeaderSummary> {
         Ok(HeaderSummary {

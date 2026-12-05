@@ -46,7 +46,8 @@ class HybridChainCheck(Check):
         current = self.args.current
         caps = self.cli(current, "capabilities")
         assert caps["post_quantum"]["local_profile"]["activation_supported"]
-        assert not caps["post_quantum"]["consensus_enforcement"]
+        assert caps["post_quantum"]["consensus_enforcement"]
+        assert caps["post_quantum"]["default_profile"] == "legacy"
         self.report["format"] = "QTSOS_HYBRID_CHAIN_LOCAL_V1"
         self.report["binarySha256"] = hashlib.sha256(current.read_bytes()).hexdigest()
         fixture = self.root / "fixture"
@@ -157,11 +158,21 @@ class HybridChainCheck(Check):
         self.stop(reader); self.stop(validator)
         for item in [actor, reader]:
             self.cli(current, "audit", "--genesis", self.genesis, "--chain-dir", item["chain"])
+        previous_supports_profile = False
         if self.args.previous:
+            previous_caps = self.cli(self.args.previous, "capabilities")
+            previous_supports_profile = previous_caps.get("post_quantum", {}).get("local_profile", {}).get("activation_supported", False)
             result = subprocess.run([str(self.args.previous), "status", *map(str, chain_args)], capture_output=True, timeout=30)
-            assert result.returncode != 0
+            if previous_supports_profile:
+                assert result.returncode == 0
+                assert json.loads(result.stdout) == self.cli(current, "status", *chain_args)
+                self.cli(self.args.previous, "audit", *chain_args)
+            else:
+                assert result.returncode != 0
         self.record("native peer re-execution agrees on every block and receipt; stopped databases audit",
-                    lastComparedBlock=target, transactions=transactions, previousClientRejectsNewProfile=bool(self.args.previous))
+                    lastComparedBlock=target, transactions=transactions,
+                    previousClientRejectsNewProfile=bool(self.args.previous) and not previous_supports_profile,
+                    previousClientHybridDatabaseCompatible=bool(self.args.previous) and previous_supports_profile)
 
         self.genesis = original_genesis
         legacy = self.start("legacy", current, "hybrid-legacy-compatibility", validator=True)

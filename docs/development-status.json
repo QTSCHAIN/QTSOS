@@ -1,6 +1,6 @@
 {
   "format": "QTSOS_DEVELOPMENT_INVENTORY_V1",
-  "asOf": "2026-12-05",
+  "asOf": "2026-12-06",
   "scope": "QTSOS client only; current development preview; all new validation is local, production connections remain disabled, and explorer work is excluded.",
   "intentionallyDisabledRpc": [
     "eth_sendTransaction",
@@ -16,7 +16,7 @@
     "HTTP/WebSocket RPC, three subscription types, polling filters, receipts, indexed transactions, state proofs and a configurable retained history window.",
     "Local replacement, rollback, partitions, large-message transport and differential test systems already exist. Their reports retain the original tested binary and scope.",
     "Access-list generation uses bounded fixed-point opcode tracing at retained state with no persistent changes.",
-    "Experimental ML-DSA-65 hybrid authentication, independent encrypted PQ keys, binding and prior-key rotation; a distinct loopback-only genesis profile now commits keys/witnesses in headers and enforces transaction pool/import checks with durable witnesses and native block re-execution. Consensus signatures remain classical; pending-witness gossip and existing-chain activation are absent."
+    "Experimental ML-DSA-65 hybrid authentication with encrypted independent PQ keys and authenticated rotation; distinct loopback transaction and consensus genesis profiles commit registry/witnesses, enforce pool/import checks, persist witnesses and synchronize native blocks. The independent signer now durably produces hybrid consensus messages and commit certificates with fencing, prepared locks and anchored recovery. Pending-witness gossip, contract authorization migration and existing-chain activation remain absent."
   ],
   "workItems": [
     {
@@ -141,7 +141,8 @@
       "evidence": [
         "docs/independent-signer.zh-CN.md",
         "docs/test-results/signer-validation.json",
-        "crates/node/src/main.rs"
+        "crates/node/src/main.rs",
+        "docs/hybrid-consensus.md"
       ]
     },
     {
@@ -161,8 +162,8 @@
       "priority": "P1",
       "area": "Hybrid post-quantum authorization",
       "status": "partial",
-      "gap": "ML-DSA-65 and a distinct local transaction profile now implement header-committed key history/witnesses, paid enrollment/rotation, mandatory pool/import enforcement, persistence and native block sync. Hybrid consensus signatures, independent-signer PQ integration, pending-witness gossip, scalable registry storage, contract wallet/permit migration and existing-chain activation remain absent.",
-      "nextAcceptance": "Integrate hybrid validator messages with the independent signer and anti-double-sign journal, specify bounded pending-witness transport, and validate stripping/replay/rotation, copied signer state and quorum faults locally; require separate account/contract migration and existing-chain activation specifications.",
+      "gap": "Distinct local profiles implement mandatory transaction authentication and independent-signer-backed hybrid consensus messages/finality, authenticated key history, rotation and anchored recovery. Pending-witness gossip, scalable registry storage, wallet/contract permit migration, transport PQ confidentiality and existing-chain activation remain absent.",
+      "nextAcceptance": "Specify bounded authenticated pending-witness transport and wallet signing flows; validate equivocation/replay/expiry/rotation, hostile peers and resource exhaustion locally. Define contract authorization migration and an explicit existing-chain activation specification before any live upgrade.",
       "evidence": [
         "crates/protocol/src/auth.rs",
         "crates/protocol/src/auth/hybrid.rs",
@@ -172,7 +173,11 @@
         "crates/protocol/src/auth/chain.rs",
         "crates/chain/src/auth.rs",
         "docs/hybrid-chain.md",
-        "docs/test-results/hybrid-chain-validation.json"
+        "docs/test-results/hybrid-chain-validation.json",
+        "crates/protocol/src/auth/consensus.rs",
+        "crates/node/src/signer/hybrid.rs",
+        "docs/hybrid-consensus.md",
+        "docs/test-results/hybrid-consensus-validation.json"
       ]
     },
     {
@@ -239,14 +244,14 @@
     }
   ],
   "nextOrder": [
-    "Continue the requested hybrid direction with independent-signer-backed consensus authentication and pending-witness gossip. The distinct local transaction profile is implemented; classical consensus, contract authorizations and existing networks are not upgraded by it.",
+    "Continue the hybrid direction with bounded pending-witness gossip, wallet workflows and contract authorization migration. Local independent-signer-backed consensus and transaction enforcement are implemented under distinct profiles; existing networks remain unchanged.",
     "Complete bounded debug_traceCall first, then historical transaction replay/tracing; these make contract failures and explorer internal calls diagnosable.",
     "Add peer inspection and reproducible sustained-load/storage measurements, then rerun the complete local five-validator handover with the pinned latest binary.",
     "Develop explicit storage retention and verified synchronization improvements, followed by discovery, pending-state/override support and signer availability as needed.",
     "Define public-network rules before choosing additional consensus engines or later EVM forks; implement each through explicit versioned activation.",
-    "Independently review both implemented hybrid layers and the next consensus increment, including first-enrollment trust, wallet/permit migration, scalable registry storage and transport/verification costs; require explicit existing-chain migration before any network-wide protection claim.",
+    "Independently review implemented hybrid transaction/consensus authentication, first-enrollment trust, signer recovery and transport costs; develop scalable registry storage and cost metering, and require explicit existing-chain migration before any network-wide protection claim.",
     "Consider production replay and staged replacement only under a new explicit authorization; all current work stays local."
   ],
-  "currentIncrement": "QTS Hybrid Transactions v1 adds a distinct loopback-only genesis profile with genesis-bound bootstrap keys, SHA3-384 header registry commitments, compact ML-DSA-65 transaction witnesses, paid full-transaction-authorized enrollment/rotation, mandatory pool/import checks, atomic schema-4/5 persistence, witness journal recovery and native block re-execution. Legacy rules and schemas 2/3 remain compatible. Consensus signatures, pending-witness gossip, contract permits and existing-chain activation remain outside implemented protection.",
-  "currentValidation": "hybrid-chain-validation.json"
+  "currentIncrement": "QTS Hybrid Consensus v1 adds a distinct version-2 loopback genesis profile, mandatory hybrid Proposal/Prepare/Commit/RoundChange messages and embedded certificates, separate commit-seal witnesses and self-contained finalized PQ certificates. The independent signer persists complete hybrid messages and authenticated registry checkpoints to its anchor and primary before release, retaining fencing, prepared locks, exact retries, backup restore and rollback protection. Native block sync validates hybrid finality; schemas 6/7 remain separate from transaction-only 4/5 and legacy 2/3. Contract authorization, pending-witness gossip and existing-chain activation remain unfinished.",
+  "currentValidation": "hybrid-consensus-validation.json"
 }

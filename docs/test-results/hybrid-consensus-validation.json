@@ -1,0 +1,478 @@
+{
+  "format": "QTSOS_HYBRID_CONSENSUS_VALIDATION_V1",
+  "generatedAt": "2026-12-05T17:34:19.690772+00:00",
+  "scope": "Local synthetic protocol/execution fixtures and loopback-only QTSOS hybrid chain 188868, independent Unix-socket signing authorities and a separate transaction-profile regression chain; no production blockchain connections; explorer excluded.",
+  "baseCommit": "d3027d3883546a70ab66fd49209bb5f666120827",
+  "passed": true,
+  "checks": [
+    {
+      "command": "cargo test --workspace --all-features --release --locked --offline",
+      "passed": true,
+      "tests": 164,
+      "topLevelTargetPassedCounts": [
+        7,
+        4,
+        4,
+        4,
+        2,
+        9,
+        3,
+        14,
+        2,
+        2,
+        4,
+        2,
+        5,
+        3,
+        2,
+        4,
+        5,
+        6,
+        3,
+        2,
+        9,
+        10,
+        2,
+        8,
+        3,
+        8,
+        4,
+        6,
+        2,
+        15,
+        3,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "command": "cargo test -p qtsos-node -p qtsos-chain --all-features --release --locked --offline --lib --test signer --test hybrid_consensus",
+      "passed": true,
+      "tests": 33,
+      "newTests": 10
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --all-features --release --locked --offline -- -D warnings",
+      "passed": true
+    },
+    {
+      "command": "cargo fmt --all --check",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/rpc_matrix.py --check",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/development_status.py --check",
+      "passed": true
+    },
+    {
+      "command": "cargo build -p qtsos-node --no-default-features --release --locked --offline --bin qtsos --example interop-fixture --example shieldbft-fixture",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/hybrid_consensus_local.py --current .local/hybrid-consensus/qtsos-under-test --fixture .local/hybrid-consensus/shieldbft-fixture --previous .local/hybrid-consensus/qtsos-before-consensus",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/verify/hybrid_chain_local.py --current .local/hybrid-consensus/qtsos-under-test --fixture .local/hybrid-consensus/interop-fixture --previous .local/hybrid-consensus/qtsos-before-consensus --output docs/test-results/hybrid-consensus-transaction-regression.json",
+      "passed": true
+    },
+    {
+      "command": "git diff --check",
+      "passed": true
+    }
+  ],
+  "implementation": {
+    "profile": "QTS Hybrid Consensus v1",
+    "genesisProfileVersion": 2,
+    "algorithm": "ML-DSA-65",
+    "backend": "fips204 0.5.0",
+    "defaultProfile": "legacy",
+    "loopbackOnly": true,
+    "consensusMessagePurposes": [
+      "proposal",
+      "prepare",
+      "commit",
+      "round_change"
+    ],
+    "finalityPurpose": "commit_seal",
+    "finalityPurposeId": 6,
+    "mandatoryMessageAndEmbeddedProofVerification": true,
+    "selfContainedHybridBlockCommitCertificate": true,
+    "nativeBlockSynchronization": true,
+    "independentSignerOnly": true,
+    "classicalAndPqKeysRemainInSigner": true,
+    "completeHybridMessagesPersistedBeforeRelease": true,
+    "exactPersistedRetryBytes": true,
+    "crossInstanceFencing": true,
+    "preparedLocksPreserved": true,
+    "anchorFirstSyncWal": true,
+    "authenticatedFinalizedBlockRegistryAdvancement": true,
+    "headerOnlyRegistryUpdateRefused": true,
+    "pqKeyRotationAndRestart": true,
+    "authorityFormat": "QTSOS_SIGNER_V2",
+    "backupFormat": "QTSOS_SIGNER_BACKUP_V2",
+    "chainDatabaseVersions": [
+      6,
+      7
+    ],
+    "legacyDatabaseFormatsPreserved": true,
+    "transactionOnlyProfileFormatsPreserved": true,
+    "originalTransactionBytesAndHashesPreserved": true,
+    "classicalOnlyFallback": false,
+    "contractAuthorizationPq": false,
+    "pendingWitnessGossip": false,
+    "existingChainActivation": false,
+    "postQuantumTransportConfidentiality": false
+  },
+  "coverage": [
+    "All four consensus phases require matching original classical authorization and an ML-DSA-65 witness; cross-chain, corrupt, stripped and substituted proofs fail.",
+    "Embedded Prepare/RoundChange proofs cannot downgrade; Commit message and finalized CommitSeal witnesses have distinct purposes.",
+    "A full classical quorum cannot finalize without matching PQ proofs; wrong epoch, reordered proof and height replay fail without mutating chain state.",
+    "Genesis-bound activation, next-height registered validator keys, schema-6/7 history conversion and rotated-key verifier restart/audit.",
+    "Both private keys stay in the typed independent authority; missing or wrong PQ material and local-key fallback are refused.",
+    "Fenced old sessions/copies, conflicting signatures, exact byte retries, forced signer crash/restart and prepared-lock inheritance remain enforced.",
+    "Stale/tampered backup, old or missing anchor, stale/missing primary and rollback chain behavior retain the existing refusal/repair semantics under hybrid state.",
+    "Full finalized block sync authenticates registration/rotation; header-only or invalid-PQ updates fail, old loaded key stops signing, current backup and new key resume at the new epoch.",
+    "Five real validator processes with five independent signers finalize and execute a hybrid transaction; four remaining validators exercise positive-round recovery.",
+    "Every canonical block field and full receipt through the frozen target agrees across five validator databases plus one native reader; all databases audit after anchored recovery and resumption.",
+    "Separate transaction-only profile regression covers enrollment, rotation, persistence/native sync and previous-client same-database audit; previous client rejects the new consensus profile."
+  ],
+  "localAcceptance": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "five validators finalize using independent hybrid signers",
+        "passed": true,
+        "genesisHash": "0x674e527ddfafbfe81fd27aee27301244a87e51774e204223068b183e5167906e",
+        "validators": 5,
+        "requiredCommits": 4
+      },
+      {
+        "name": "hybrid consensus commits a hybrid EVM transaction and a native reader re-executes it",
+        "passed": true,
+        "transaction": "0x607b37d7f613f5a69db1a61549b3753f6869b88a52a2858183bf0fcc5de20112",
+        "receiptBlock": "0x6"
+      },
+      {
+        "name": "four of five validators continue through hybrid round-change certificates",
+        "passed": true,
+        "offlineValidator": 2,
+        "observedRounds": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "five databases match the reader on every block and receipt and audit offline",
+        "passed": true,
+        "lastComparedBlock": 15,
+        "comparedDatabases": 6,
+        "transactionCount": 1,
+        "comparison": "all canonical RPC block fields and complete receipts; per-node certificate bytes and raw size may differ; certificates audited separately"
+      },
+      {
+        "name": "retained anchor rejects stale backup, restores a new primary and resumes five-validator finality",
+        "passed": true,
+        "restoredPrimary": true,
+        "originalPrimaryRetained": true,
+        "resumedThroughBlock": 18,
+        "postRecoveryAuditedDatabases": 6
+      }
+    ],
+    "ownedProcesses": 20,
+    "ownedPorts": 12,
+    "allOwnedProcessesExited": true,
+    "allOwnedPortsClosed": true
+  },
+  "allOwnedSignerSocketsRemoved": true,
+  "transactionProfileRegression": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "committed genesis profile, mandatory admission and persisted witness recovery work",
+        "passed": true,
+        "genesisHash": "0x793ba5eb80862edff0dee1cb495ba1752f075303f62f7741e032fa797e5f13c3",
+        "schema": 4,
+        "transaction": "0xfc55694d801b05bea2ffe54a3d7d9949d14cb64492aeb32b45dc3b398eba1b11",
+        "block": "0x1"
+      },
+      {
+        "name": "paid first enrollment is chain-committed and its key authorizes later transactions",
+        "passed": true,
+        "enrollment": "0xa85489275e5c29fee192f78612b64e16093b177043cbf89dd9148a63ffdb379e",
+        "gasUsed": "0x2ff18",
+        "effectiveHeight": 13,
+        "registryRoot": "0xf118b246e444d505055ae865b018b9bd1aa65ab07b73b6a189b83983c7f9990c7cf84c93e703ba6b2397dfdf51fef876"
+      },
+      {
+        "name": "rotation requires old-key approval and the complete transaction witness; old epochs expire",
+        "passed": true,
+        "rotation": "0x037fd95e6066df44127a3a193ca4807db07c1d4273a91a12f8c49284b4ed10b5",
+        "newEffectiveHeight": 26,
+        "registryRoot": "0xf32983e5188d7fc4687ab7959bc74c96beeeddbdb485b7109cc8d56217d4d766ec52917841ec36d27eeb5586f5e4029a",
+        "unchangedTransactionHash": "0x9a9d85496076f37bcdded668c9d76af8fe2c7a28c9852f059b6962fcfc93846a"
+      },
+      {
+        "name": "native peer re-execution agrees on every block and receipt; stopped databases audit",
+        "passed": true,
+        "lastComparedBlock": 27,
+        "transactions": 5,
+        "previousClientRejectsNewProfile": false,
+        "previousClientHybridDatabaseCompatible": true
+      },
+      {
+        "name": "legacy genesis retains original admission and old-client database compatibility",
+        "passed": true,
+        "previousClientDatabaseCompatible": true
+      }
+    ],
+    "ownedProcesses": 6,
+    "ownedPorts": 6,
+    "allOwnedProcessesExited": true,
+    "allOwnedPortsClosed": true
+  },
+  "rpcMatrixStatuses": {
+    "unsupported": 8,
+    "supported": 26,
+    "partial": 25,
+    "conditional": 5
+  },
+  "developmentInventory": {
+    "workItems": 17,
+    "statuses": {
+      "not_implemented": 8,
+      "partial": 3,
+      "reserved": 1,
+      "decision_required": 1,
+      "not_verified": 3,
+      "deferred": 1
+    }
+  },
+  "binaries": {
+    "releaseSha256": "88e1bfa8f04e22e28d7fcd82862423e284022035a2cf8a4ebe85b78bc85cdc8c",
+    "debugCompatibilitySha256": "88e1bfa8f04e22e28d7fcd82862423e284022035a2cf8a4ebe85b78bc85cdc8c",
+    "previousSha256": "425e5f63d9494bd9809e3cd74750f7c002a434099badb694324982e6af91001f"
+  },
+  "defaultCapabilities": {
+    "ai_security_claim": false,
+    "client": "QTSOS",
+    "consensus": "ShieldBFT",
+    "consensus_implementation": "QTSOS ShieldBFT / London",
+    "database": {
+      "atomic_block_state_receipts_validator_commit": true,
+      "fast_checkpoint_restart": true,
+      "incremental_mpt": true,
+      "on_demand_state_reads": true,
+      "sync_wal": true
+    },
+    "execution": "REVM London legacy/type-1/type-2 execute-then-commit; ShieldBFT zero block reward; empty ommers",
+    "post_quantum": {
+      "algorithm": "ML-DSA-65",
+      "algorithm_implemented": true,
+      "block_header_witness_transport": true,
+      "chain_registry_anchored": true,
+      "consensus_enforcement": true,
+      "consensus_profile": {
+        "activation_supported": true,
+        "database_versions": [
+          6,
+          7
+        ],
+        "genesis_version": 2,
+        "loopback_only": true,
+        "max_transaction_bytes_per_block": 393216,
+        "name": "QTS Hybrid Consensus v1",
+        "requires_independent_signer": true
+      },
+      "consensus_purposes": [
+        "proposal",
+        "prepare",
+        "commit",
+        "round_change",
+        "commit_seal"
+      ],
+      "default_profile": "legacy",
+      "encrypted_key_generation": true,
+      "hybrid_verification": true,
+      "independent_signer_integration": true,
+      "key_binding_and_rotation": true,
+      "local_profile": {
+        "activation_supported": true,
+        "database_versions": [
+          4,
+          5
+        ],
+        "loopback_only": true,
+        "max_block_auth_bytes": 65536,
+        "max_block_witnesses": 16,
+        "max_registrations_per_block": 8,
+        "max_transactions_per_block": 64,
+        "name": "QTS Hybrid Transactions v1"
+      },
+      "max_payload_bytes": 1048576,
+      "max_registry_bytes": 8388608,
+      "network_activation": false,
+      "p2p_sidecars": false,
+      "protocol": "QTS Hybrid Authentication v1",
+      "registry_digest": "SHA3-384",
+      "scope": "offline witnesses and opt-in loopback transaction/consensus profiles",
+      "suite": 1,
+      "transaction_enforcement": true,
+      "transaction_types": [
+        0,
+        1,
+        2
+      ],
+      "transaction_witness_gossip": false
+    },
+    "post_quantum_implemented": false,
+    "production_validator_replacement_verified": false,
+    "reserved_interfaces": [
+      "ConsensusVerifier",
+      "AuthenticationPolicy"
+    ],
+    "rpc_compatibility": {
+      "access_list_generation": true,
+      "access_list_limits": {
+        "maxAccounts": 1024,
+        "maxGas": 5000000,
+        "maxInputBytes": 131072,
+        "maxIterations": 8,
+        "maxStorageKeys": 4096
+      },
+      "account_storage_proofs": true,
+      "block_index_transactions": true,
+      "block_receipts": true,
+      "full_ethereum_rpc": false,
+      "historical_state_queries": true,
+      "matrix_method": "qtsos_rpcCapabilities",
+      "polling_filter_defaults": {
+        "idleTimeoutMillis": 300000,
+        "maxCriteriaBytes": 16384,
+        "maxFilters": 1024,
+        "maxQueryBlocks": 2048,
+        "maxResultBytes": 4194304,
+        "maxResults": 4096,
+        "pendingEvents": 8192
+      },
+      "polling_filters": true,
+      "proof_raw_bytes_max": 4194304,
+      "proof_storage_keys_max": 256,
+      "state_overrides": false
+    },
+    "services": {
+      "doctor_cli": true,
+      "health_checks": true,
+      "http_json_rpc": true,
+      "offline_transaction_signing": true,
+      "prometheus_metrics": true,
+      "qbft_vote_rpc": true,
+      "takeover_preflight": true,
+      "transaction_gossip": true,
+      "transaction_pool": true,
+      "wallet_cli": true,
+      "websocket_json_rpc": true,
+      "websocket_subscriptions": [
+        "newHeads",
+        "logs",
+        "newPendingTransactions"
+      ]
+    },
+    "signer": {
+      "distributed_ha": false,
+      "fencing": "single_authority_epochs",
+      "hardware_monotonic_counter": false,
+      "hybrid_consensus": true,
+      "hybrid_signatures_persisted_before_release": true,
+      "independent_process": true,
+      "rollback_protection": "separately_retained_anchor",
+      "transport": "unix_domain_socket"
+    },
+    "storage": {
+      "archive_state": false,
+      "bonsai_import_tools": false,
+      "historical_state_format": "QTSOS_CHAIN v3 (opt-in)",
+      "history_window_default": 1,
+      "history_window_max": 100000,
+      "history_window_persistent": true,
+      "primary": "QTSOS_CHAIN v2"
+    },
+    "transports": {
+      "devp2p": true,
+      "rlpx_eth68": true,
+      "rpc_execute_sync": true,
+      "rpc_raw_block_bootstrap": true,
+      "static_enode_peers": true,
+      "udp_discovery": false
+    },
+    "validation": {
+      "block_gas_used": true,
+      "full_block_execution_state_root": true,
+      "logs_bloom": true,
+      "parent_link": true,
+      "qbft_commit_certificates": true,
+      "receipts_root": true,
+      "transaction_authorization": true,
+      "transaction_root": true,
+      "validator_votes_and_epochs": true
+    },
+    "validator_mode_default": false,
+    "validator_signing": true,
+    "version": "0.5.0"
+  },
+  "sourceSha256": {
+    "Cargo.lock": "ac97a6703dc10811657140644d006bd134620fd9bed94239a6fabb5ccd71ffee",
+    "crates/chain/src/auth.rs": "120d98e592c2190db2b6ddbcf5065117b616e718b8d6ec6e00b185e9bdd8dc9b",
+    "crates/chain/src/history.rs": "6fc3e46db712fc0af51a97ea2bc646db7eaa263580f0ac29f29a04d2e1daeb31",
+    "crates/chain/src/lib.rs": "c3d52b2f6db825d23d877152a79ba1b7b052bdb27928c0701552929dfd2b3527",
+    "crates/chain/src/proposal.rs": "53e51ce5fbe4bcdd7f453052dd1c1dc7772855ae0b6605e7c31a3dcb750ac240",
+    "crates/chain/src/store.rs": "81c1de1c20a6566b352aabcca23c7db288c751c69d08c8f12c8bbfc75b52c525",
+    "crates/chain/tests/hybrid_consensus.rs": "dc14a112114808d604f7e620451c9d672907a96ae1969a9b661fdf162aaf12c9",
+    "crates/node/src/auth.rs": "420842551c571cfbebc4b5f20d471e4ff697030cc51990144bcbce967df05fe0",
+    "crates/node/src/consensus/codec.rs": "bf6750a43e7466022785a91a245fe837725dc76e8a213330857daa383e4b31b4",
+    "crates/node/src/consensus/engine.rs": "3c2ccda574a7b37a8b30c4c4ecdefaf2898c05b4346c205d72bf001a282a8a64",
+    "crates/node/src/consensus/tests.rs": "0a6d2ced4715c4ad772268ba8acfe87734a39501d3aa9265dc800b31095f570c",
+    "crates/node/src/main.rs": "2a10b694e5140cfab07ed9e729187318225ebce00bf42b10dbb33d9f43cd1aa6",
+    "crates/node/src/signer/hybrid.rs": "5838372240febb8a1e8cf41582b6038a7e720e1f53fab13aa820115040cb571d",
+    "crates/node/src/signer/mod.rs": "10a488faff575e75f78f622c1546c8f5458d6cff5546053b8cd39584ab90074a",
+    "crates/node/src/signer/store.rs": "7cdc5cca34b304da28f8598b48f34dada6e005fd7fb87f0c2d915f4a8e6b30c6",
+    "crates/node/src/signer/transport.rs": "78d3059a06026c33dbab25117862d0ca86885dc0105e6ac98d21392f1506cf2d",
+    "crates/node/src/signer/validation.rs": "657c378d597e78324fb3a5dff2d3172dad8f85c7aa5a4e7883b6e23f2846e33f",
+    "crates/node/tests/signer.rs": "50b892c0e7ca4a4a00f278307bcd7542c649c7be218d47a42519a4bd09f52a68",
+    "crates/protocol/src/auth.rs": "cd53373e9456035b5faeb3d643a1403d638b1aaae217ef5fba2eea1a542eb322",
+    "crates/protocol/src/auth/chain.rs": "5ddfdf60c1d5cef5b26bf5825b6b44d4f1c32268f8efb656d3d0af6266eea620",
+    "crates/protocol/src/auth/consensus.rs": "4b93ef9548348a4f59e2b77ab24548a99b90e5504fb1f7bfa7a31bd7b271b8ca",
+    "crates/protocol/src/auth/hybrid.rs": "c2ba03f10694683c8e31824fad5474029d273bdb04569ec157511c1ab81133a3",
+    "crates/protocol/src/block.rs": "382826319a49832f208809cbe41620b352ba96b99b40364470b1001d68f3ca0b",
+    "crates/protocol/src/shieldbft.rs": "9910c1a7d21098e9891aac6eaafbebaa76fd049c89e787641061c875c1971c78",
+    "crates/protocol/src/spec.rs": "694ec6485b18a4c7c99b8943eb9dc84411737cbcd31f70de45544ff27e1c20e7",
+    "tests/common/hybrid_chain.rs": "70d69b6fa264b110e119413aed7c2a47df6c1bc59f0df5842ae2074bf7b02868",
+    "tests/common/mod.rs": "b99847041321d595994ce48bf3b17a79f32cb01c5462853b77c0ee3fc69a575a",
+    "tools/verify/README.md": "e41a34e3ad24d192b6360b8d7eb8f682bdbec69919594577ce184669d85978ad",
+    "tools/verify/hybrid_auth_local.py": "f7a231418f9ca4ad9244fd59d5101020feb764d73de699de8b1c75febe2b101a",
+    "tools/verify/hybrid_chain_local.py": "386f4393e68160af4e2520ee91b9993316a68a7de70dda19a401be92ad858158",
+    "tools/verify/hybrid_consensus_local.py": "ebbfc455078bbc711c38a99603d3c6833ca0e10c7f69f2fa9d8d97663d27c0f0"
+  },
+  "limitations": [
+    "A distinct local genesis profile does not migrate or activate the existing chain. Legacy and transaction-only profiles keep their original consensus rules.",
+    "This is a local five-QTSOS hybrid cohort, not a newly repeated five-reference-client replacement or production handover.",
+    "Pending transaction witnesses do not gossip; submit directly to validators. Contract ecrecover/permits and wallet migration remain unfinished.",
+    "The signer validates finality/body roots and registry transitions but does not execute the EVM; full state validation remains the node responsibility.",
+    "Initial enrollment assumes a trusted classical owner. Lost PQ keys have no classical-only reset. Both encrypted keys and the retained anchor need separate recovery custody.",
+    "Key use outside the authority, or copying and independently rolling back both complete authority and anchor, is outside its software-only protection. Distributed HA, HSM counters and PQ transport encryption remain absent.",
+    "Laboratory limits include 384 KiB aggregate original transaction bytes and a finite registry; sustained throughput, transport metering and larger workloads are unverified.",
+    "No independent production security review, FIPS module validation, fresh external reference-client differential or AI attack-resistance claim."
+  ]
+}

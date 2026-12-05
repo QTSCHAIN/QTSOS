@@ -45,6 +45,7 @@ pub struct Signed {
     pub digest: Option<B256>,
     pub seal: Option<Vec<u8>>,
     pub prepared: Option<(u32, B256)>,
+    pub commit_hybrid: Option<qtsos_protocol::auth::ConsensusSeal>,
 }
 #[derive(Clone, Debug)]
 pub struct MessageData {
@@ -53,8 +54,11 @@ pub struct MessageData {
     pub changes: Vec<Signed>,
     pub prepares: Vec<Signed>,
 }
+pub fn signature_preimage(code: u8, payload: &[u8]) -> Vec<u8> {
+    r::list(&[r::number(u64::from(code)), payload.to_vec()])
+}
 pub fn signature_hash(code: u8, payload: &[u8]) -> B256 {
-    keccak256(r::list(&[r::number(u64::from(code)), payload.to_vec()]))
+    keccak256(signature_preimage(code, payload))
 }
 pub fn encode_signed(code: u8, payload: &[u8], key: &SecretKey) -> Vec<u8> {
     r::list(&[
@@ -96,7 +100,7 @@ fn digest(item: &r::Item<'_>) -> Result<B256> {
 }
 fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed> {
     let f = item.list()?;
-    if f.len() != 2 {
+    if !matches!(f.len(), 2 | 4) {
         return Err(error("ShieldBFT signed payload requires two fields"));
     }
     let author = recover(signature_hash(code, f[0].raw), f[1].bytes()?, true)?;
@@ -123,6 +127,7 @@ fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed
         digest: None,
         seal: None,
         prepared: None,
+        commit_hybrid: None,
     };
     match code {
         PROPOSAL => {
@@ -158,6 +163,36 @@ fn signed(code: u8, item: &r::Item<'_>, validators: &[Address]) -> Result<Signed
             }
         }
         _ => return Err(error("unsupported ShieldBFT message")),
+    }
+    if f.len() == 4 {
+        let e = qtsos_protocol::auth::HybridEnvelope::decode(f[2].bytes()?)?;
+        if e.payload != signature_preimage(code, f[0].raw)
+            || e.classical_signature != f[1].bytes()?
+            || e.context.height != height
+            || e.context.round != u64::from(target)
+            || e.context.signer != author
+            || e.context.purpose != purpose(code)?.id()
+        {
+            return Err(error("hybrid consensus witness context mismatch"));
+        }
+        if code == COMMIT {
+            let seal = qtsos_protocol::auth::HybridEnvelope::decode(f[3].bytes()?)?;
+            if Some(keccak256(&seal.payload)) != out.digest
+                || Some(&seal.classical_signature) != out.seal.as_ref()
+                || seal.context.height != height
+                || seal.context.round != u64::from(target)
+                || seal.context.signer != author
+                || seal.context.purpose != qtsos_protocol::auth::Purpose::CommitSeal.id()
+            {
+                return Err(error("hybrid commit-seal witness mismatch"));
+            }
+            out.commit_hybrid = Some(qtsos_protocol::auth::ConsensusSeal {
+                epoch: seal.context.key_epoch,
+                signature: seal.pq_signature,
+            });
+        } else if !f[3].bytes()?.is_empty() {
+            return Err(error("unexpected commit-seal witness"));
+        }
     }
     Ok(out)
 }
@@ -283,4 +318,322 @@ pub fn change(signed: &[u8], block: Option<&Block>, prepares: &[Signed]) -> Vec<
         r::bytes(&[]),
         r::list(&prepares.iter().map(|m| m.raw.clone()).collect::<Vec<_>>()),
     ])
+}
+
+pub fn purpose(code: u8) -> Result<qtsos_protocol::auth::Purpose> {
+    use qtsos_protocol::auth::Purpose;
+    match code {
+        PROPOSAL => Ok(Purpose::Proposal),
+        PREPARE => Ok(Purpose::Prepare),
+        COMMIT => Ok(Purpose::Commit),
+        ROUND_CHANGE => Ok(Purpose::RoundChange),
+        _ => Err(error("unsupported consensus purpose")),
+    }
+}
+/// Every acceptance path, including embedded prepared/round-change proofs, crosses this interface.
+pub fn decode_for(
+    spec: &qtsos_protocol::ChainSpec,
+    registry: Option<&qtsos_protocol::auth::KeyRegistry>,
+    code: u8,
+    raw: &[u8],
+    validators: &[Address],
+) -> Result<MessageData> {
+    use qtsos_protocol::auth::{HybridEnvelope, HybridPolicy, ML_DSA_65_SUITE};
+    let out = decode(code, raw, validators)?;
+    let activation = spec
+        .hybrid
+        .as_ref()
+        .and_then(|p| p.consensus_activation_height);
+    for signed in std::iter::once(&out.signed)
+        .chain(&out.changes)
+        .chain(&out.prepares)
+    {
+        let root = r::decode(&signed.raw)?;
+        let fields = root.list()?;
+        match (activation, fields.len()) {
+            (None, 2) => {}
+            (None, _) => {
+                return Err(error(
+                    "hybrid consensus witnesses are outside this chain profile",
+                ))
+            }
+            (Some(height), 2) if signed.height < height => {}
+            (Some(_), 4) => {
+                let registry =
+                    registry.ok_or_else(|| error("missing trusted consensus registry"))?;
+                HybridEnvelope::decode(fields[2].bytes()?)?.verify_at(
+                    registry,
+                    HybridPolicy {
+                        activation_height: 0,
+                        suite_id: ML_DSA_65_SUITE,
+                    },
+                    signed.height,
+                    purpose(signed.code)?,
+                    u64::from(signed.round),
+                )?;
+                if signed.code == COMMIT {
+                    HybridEnvelope::decode(fields[3].bytes()?)?.verify_at(
+                        registry,
+                        HybridPolicy {
+                            activation_height: 0,
+                            suite_id: ML_DSA_65_SUITE,
+                        },
+                        signed.height,
+                        qtsos_protocol::auth::Purpose::CommitSeal,
+                        u64::from(signed.round),
+                    )?;
+                }
+            }
+            _ => return Err(error("mandatory hybrid consensus witness missing")),
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+pub(crate) mod hybrid_protocol_tests {
+    use super::*;
+    use qtsos_protocol::{auth::*, shieldbft::ExtraData, ChainSpec};
+    use serde_json::{json, Value};
+    pub(crate) fn fixture(
+        activation: u64,
+    ) -> (
+        tempfile::TempDir,
+        qtsos_chain::Chain,
+        SecretKey,
+        Mldsa65Secret,
+    ) {
+        let keys = crate::test_support::keys(1);
+        let pq = Mldsa65Secret::from_seed(&[11; 32]);
+        let mut value: Value =
+            serde_json::from_slice(&crate::test_support::genesis_json(&keys, json!({}), 3))
+                .unwrap();
+        let profile = HybridConfig {
+            version: 2,
+            suite: 1,
+            activation_height: 1,
+            consensus_activation_height: Some(activation),
+            genesis_keys: vec![GenesisKey {
+                signer: crate::test_support::address(&keys[0]),
+                public_key: pq.public_key(),
+            }],
+        };
+        let mut extra = ExtraData::decode(
+            &hex::decode(
+                value["extraData"]
+                    .as_str()
+                    .unwrap()
+                    .trim_start_matches("0x"),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        extra.hybrid = Some(profile.genesis_extension().unwrap());
+        extra.consensus_seals = Some(vec![]);
+        value["extraData"] = json!(format!("0x{}", hex::encode(extra.encode())));
+        value["config"]["qtsHybrid"] = serde_json::to_value(profile).unwrap();
+        let spec = ChainSpec::from_json(&serde_json::to_vec(&value).unwrap()).unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let chain = qtsos_chain::Chain::open(root.path(), spec).unwrap();
+        (root, chain, SecretKey::from_slice(&[1; 32]).unwrap(), pq)
+    }
+    fn sign(
+        chain: &qtsos_chain::Chain,
+        key: &SecretKey,
+        pq: &Mldsa65Secret,
+        code: u8,
+        payload: &[u8],
+        commit: &[u8],
+    ) -> Vec<u8> {
+        let signed = encode_signed(code, payload, key);
+        let root = r::decode(&signed).unwrap();
+        let fields = root.list().unwrap();
+        let p = r::decode(payload).unwrap();
+        let p = p.list().unwrap();
+        let e = sign_consensus(
+            chain.hybrid_registry().unwrap(),
+            wallet::address(key),
+            p[0].u64().unwrap(),
+            p[1].u64().unwrap(),
+            purpose(code).unwrap(),
+            signature_preimage(code, payload),
+            fields[1].bytes().unwrap().to_vec(),
+            pq,
+        )
+        .unwrap()
+        .encode()
+        .unwrap();
+        r::list(&[
+            payload.to_vec(),
+            fields[1].raw.to_vec(),
+            r::bytes(&e),
+            r::bytes(commit),
+        ])
+    }
+    fn wrap(code: u8, signed: &[u8]) -> Vec<u8> {
+        match code {
+            PROPOSAL => proposal(signed, &[], &[]),
+            ROUND_CHANGE => change(signed, None, &[]),
+            _ => signed.to_vec(),
+        }
+    }
+    #[test]
+    fn every_consensus_phase_requires_both_signatures_and_commit_seals_have_a_separate_domain() {
+        let (_root, chain, key, pq) = fixture(1);
+        let block = chain
+            .build_proposal(wallet::address(&key), 0, 3, None, vec![])
+            .unwrap();
+        let hash = block.header.commit_digest().unwrap();
+        let seal = wallet::sign_digest(&key, hash);
+        let commit = sign_consensus(
+            chain.hybrid_registry().unwrap(),
+            wallet::address(&key),
+            1,
+            0,
+            Purpose::CommitSeal,
+            block.header.commit_preimage().unwrap(),
+            seal,
+            &pq,
+        )
+        .unwrap()
+        .encode()
+        .unwrap();
+        for (code, payload) in [
+            (PROPOSAL, proposal_payload(1, 0, &block)),
+            (PREPARE, prepare_payload(1, 0, hash)),
+            (COMMIT, commit_payload(1, 0, hash, &key)),
+            (ROUND_CHANGE, change_payload(1, 1, None)),
+        ] {
+            let signed = sign(
+                &chain,
+                &key,
+                &pq,
+                code,
+                &payload,
+                if code == COMMIT { &commit } else { &[] },
+            );
+            let check = |raw: &[u8]| {
+                decode_for(
+                    chain.spec(),
+                    chain.hybrid_registry(),
+                    code,
+                    raw,
+                    &chain.pending_validators(),
+                )
+            };
+            assert!(check(&wrap(code, &signed)).is_ok());
+            let root = r::decode(&signed).unwrap();
+            let f = root.list().unwrap();
+            let bare = r::list(&[f[0].raw.to_vec(), f[1].raw.to_vec()]);
+            assert!(check(&wrap(code, &bare)).is_err());
+            let mut damaged = f[2].bytes().unwrap().to_vec();
+            *damaged.last_mut().unwrap() ^= 1;
+            let corrupt = r::list(&[
+                f[0].raw.to_vec(),
+                f[1].raw.to_vec(),
+                r::bytes(&damaged),
+                f[3].raw.to_vec(),
+            ]);
+            assert!(decode(code, &wrap(code, &corrupt), &chain.pending_validators()).is_ok());
+            assert!(check(&wrap(code, &corrupt)).is_err());
+            if code == COMMIT {
+                let wrong = r::list(&[
+                    f[0].raw.to_vec(),
+                    f[1].raw.to_vec(),
+                    f[2].raw.to_vec(),
+                    f[2].raw.to_vec(),
+                ]);
+                assert!(check(&wrong).is_err());
+            }
+            let mut identity = chain.hybrid_registry().unwrap().identity().clone();
+            identity.chain_id += 1;
+            let other = KeyRegistry::from_genesis(
+                identity,
+                chain.spec().hybrid.as_ref().unwrap().genesis_keys.clone(),
+            )
+            .unwrap();
+            assert!(decode_for(
+                chain.spec(),
+                Some(&other),
+                code,
+                &wrap(code, &signed),
+                &chain.pending_validators()
+            )
+            .is_err());
+        }
+    }
+    #[test]
+    fn embedded_prepare_and_round_change_proofs_cannot_downgrade_to_classical_authorization() {
+        let (_root, chain, key, pq) = fixture(1);
+        let block = chain
+            .build_proposal(wallet::address(&key), 0, 3, None, vec![])
+            .unwrap();
+        let prep = sign(
+            &chain,
+            &key,
+            &pq,
+            PREPARE,
+            &prepare_payload(1, 0, block.header.commit_digest().unwrap()),
+            &[],
+        );
+        let primary = sign(
+            &chain,
+            &key,
+            &pq,
+            PROPOSAL,
+            &proposal_payload(1, 0, &block),
+            &[],
+        );
+        let p = decode(PREPARE, &prep, &chain.pending_validators())
+            .unwrap()
+            .signed;
+        let valid = proposal(&primary, &[], &[p]);
+        assert!(decode_for(
+            chain.spec(),
+            chain.hybrid_registry(),
+            PROPOSAL,
+            &valid,
+            &chain.pending_validators()
+        )
+        .is_ok());
+        let bare = decode(
+            PREPARE,
+            &encode_signed(
+                PREPARE,
+                &prepare_payload(1, 0, block.header.commit_digest().unwrap()),
+                &key,
+            ),
+            &chain.pending_validators(),
+        )
+        .unwrap()
+        .signed;
+        assert!(decode_for(
+            chain.spec(),
+            chain.hybrid_registry(),
+            PROPOSAL,
+            &proposal(&primary, &[], &[bare]),
+            &chain.pending_validators()
+        )
+        .is_err());
+        let rc = decode(
+            ROUND_CHANGE,
+            &change(
+                &encode_signed(ROUND_CHANGE, &change_payload(1, 1, None), &key),
+                None,
+                &[],
+            ),
+            &chain.pending_validators(),
+        )
+        .unwrap()
+        .signed;
+        assert!(decode_for(
+            chain.spec(),
+            chain.hybrid_registry(),
+            PROPOSAL,
+            &proposal(&primary, &[rc], &[]),
+            &chain.pending_validators()
+        )
+        .is_err());
+    }
 }

@@ -18,6 +18,7 @@ pub fn genesis(activation: u64) -> Vec<u8> {
     v["config"]["qbft"]["requesttimeoutseconds"] = json!(2);
     let config = HybridConfig {
         version: 1,
+        consensus_activation_height: None,
         suite: 1,
         activation_height: activation,
         genesis_keys: vec![GenesisKey {
@@ -109,4 +110,101 @@ pub fn recipient() -> Address {
 }
 pub fn funded() -> U256 {
     U256::from(10u64).pow(U256::from(24))
+}
+/// Public deterministic keys are only for isolated protocol fixtures.
+pub fn consensus_spec(count: usize, activation: u64) -> ChainSpec {
+    let keys = common::keys(count as u8);
+    let mut value: Value = serde_json::from_slice(&common::genesis_json(
+        &keys,
+        json!({address(1).to_string():{"balance":"1000000000000000000000000"}}),
+        3,
+    ))
+    .unwrap();
+    value["config"]["chainId"] = json!(188869);
+    value["config"]["qbft"]["blockperiodseconds"] = json!(1);
+    value["config"]["qbft"]["requesttimeoutseconds"] = json!(1);
+    let mut genesis_keys = (1..=count)
+        .map(|i| GenesisKey {
+            signer: address(i as u8),
+            public_key: pq(i as u8 + 10).public_key(),
+        })
+        .collect::<Vec<_>>();
+    genesis_keys.sort_by_key(|k| k.signer);
+    let profile = HybridConfig {
+        version: 2,
+        suite: 1,
+        activation_height: 1,
+        consensus_activation_height: Some(activation),
+        genesis_keys,
+    };
+    let mut extra = ExtraData::decode(
+        &hex::decode(
+            value["extraData"]
+                .as_str()
+                .unwrap()
+                .trim_start_matches("0x"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    extra.hybrid = Some(profile.genesis_extension().unwrap());
+    extra.consensus_seals = Some(vec![]);
+    value["extraData"] = json!(format!("0x{}", hex::encode(extra.encode())));
+    value["config"]["qtsHybrid"] = serde_json::to_value(profile).unwrap();
+    ChainSpec::from_json(&serde_json::to_vec(&value).unwrap()).unwrap()
+}
+pub fn consensus_finalize(
+    spec: &ChainSpec,
+    registry: &KeyRegistry,
+    block: &qtsos_protocol::Block,
+    count: usize,
+) -> qtsos_protocol::Block {
+    let mut extra = ExtraData::decode(&block.header.extra_data).unwrap();
+    let mut classic = vec![];
+    let mut proofs = vec![];
+    for i in 1..=count {
+        let (sig, id) = classical(i as u8)
+            .sign_prehash_recoverable(block.header.commit_digest().unwrap().as_slice())
+            .unwrap();
+        let mut seal = sig.to_bytes().to_vec();
+        seal.push(id.to_byte());
+        let e = sign_consensus(
+            registry,
+            address(i as u8),
+            block.header.number,
+            extra.round,
+            Purpose::CommitSeal,
+            block.header.commit_preimage().unwrap(),
+            seal.clone(),
+            &pq(i as u8 + 10),
+        )
+        .unwrap();
+        classic.push(seal);
+        proofs.push(ConsensusSeal {
+            epoch: e.context.key_epoch,
+            signature: e.pq_signature,
+        });
+    }
+    extra.seals = classic;
+    extra.consensus_seals = Some(proofs);
+    let raw = r::list(&[
+        block.header.with_extra(&extra.encode()),
+        r::list(
+            &block
+                .transactions
+                .iter()
+                .map(|t| {
+                    if matches!(t.first(), Some(1 | 2)) {
+                        r::bytes(t)
+                    } else {
+                        t.clone()
+                    }
+                })
+                .collect::<Vec<_>>(),
+        ),
+        r::list(&[]),
+    ]);
+    let out = qtsos_protocol::Block::decode(&raw).unwrap();
+    assert_eq!(spec.chain_id, registry.identity().chain_id);
+    out
 }

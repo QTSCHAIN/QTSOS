@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 pub fn capabilities() -> Value {
-    json!({"protocol":"QTS Hybrid Authentication v1","scope":"offline witnesses and opt-in loopback QTS Hybrid Transactions v1","algorithm":"ML-DSA-65","suite":ML_DSA_65_SUITE,"algorithm_implemented":true,"hybrid_verification":true,"encrypted_key_generation":true,"key_binding_and_rotation":true,"registry_digest":"SHA3-384","transaction_types":[0,1,2],"consensus_purposes":["proposal","prepare","commit","round_change"],"max_payload_bytes":MAX_PAYLOAD_BYTES,"max_registry_bytes":MAX_REGISTRY_BYTES,"chain_registry_anchored":true,"consensus_enforcement":false,"transaction_enforcement":true,"p2p_sidecars":false,"block_header_witness_transport":true,"transaction_witness_gossip":false,"independent_signer_integration":false,"network_activation":false,"default_profile":"legacy","local_profile":{"name":"QTS Hybrid Transactions v1","activation_supported":true,"loopback_only":true,"database_versions":[4,5],"max_block_witnesses":qtsos_protocol::auth::MAX_BLOCK_WITNESSES,"max_block_auth_bytes":qtsos_protocol::auth::MAX_BLOCK_AUTH_BYTES,"max_registrations_per_block":qtsos_protocol::auth::MAX_REGISTRATIONS_PER_BLOCK,"max_transactions_per_block":qtsos_protocol::auth::MAX_HYBRID_TRANSACTIONS}})
+    json!({"protocol":"QTS Hybrid Authentication v1","scope":"offline witnesses and opt-in loopback transaction/consensus profiles","algorithm":"ML-DSA-65","suite":ML_DSA_65_SUITE,"algorithm_implemented":true,"hybrid_verification":true,"encrypted_key_generation":true,"key_binding_and_rotation":true,"registry_digest":"SHA3-384","transaction_types":[0,1,2],"consensus_purposes":["proposal","prepare","commit","round_change","commit_seal"],"max_payload_bytes":MAX_PAYLOAD_BYTES,"max_registry_bytes":MAX_REGISTRY_BYTES,"chain_registry_anchored":true,"consensus_enforcement":true,"transaction_enforcement":true,"p2p_sidecars":false,"block_header_witness_transport":true,"transaction_witness_gossip":false,"independent_signer_integration":true,"network_activation":false,"default_profile":"legacy","consensus_profile":{"name":"QTS Hybrid Consensus v1","genesis_version":2,"activation_supported":true,"loopback_only":true,"requires_independent_signer":true,"database_versions":[6,7],"max_transaction_bytes_per_block":qtsos_protocol::auth::MAX_CONSENSUS_TRANSACTION_BYTES},"local_profile":{"name":"QTS Hybrid Transactions v1","activation_supported":true,"loopback_only":true,"database_versions":[4,5],"max_block_witnesses":qtsos_protocol::auth::MAX_BLOCK_WITNESSES,"max_block_auth_bytes":qtsos_protocol::auth::MAX_BLOCK_AUTH_BYTES,"max_registrations_per_block":qtsos_protocol::auth::MAX_REGISTRATIONS_PER_BLOCK,"max_transactions_per_block":qtsos_protocol::auth::MAX_HYBRID_TRANSACTIONS}})
 }
 
 #[derive(Args)]
@@ -63,6 +63,7 @@ pub enum Phase {
     Prepare,
     Commit,
     RoundChange,
+    CommitSeal,
 }
 impl From<Phase> for Purpose {
     fn from(p: Phase) -> Self {
@@ -72,6 +73,7 @@ impl From<Phase> for Purpose {
             Phase::Prepare => Self::Prepare,
             Phase::Commit => Self::Commit,
             Phase::RoundChange => Self::RoundChange,
+            Phase::CommitSeal => Self::CommitSeal,
         }
     }
 }
@@ -126,6 +128,8 @@ pub enum Command {
         genesis_keys: PathBuf,
         #[arg(long)]
         activation_height: u64,
+        #[arg(long)]
+        consensus_activation_height: Option<u64>,
         #[arg(long)]
         out: PathBuf,
     },
@@ -216,6 +220,7 @@ pub fn run(command: Command) -> Result<Value> {
             genesis,
             genesis_keys,
             activation_height,
+            consensus_activation_height,
             out,
         } => {
             let mut value: Value =
@@ -224,9 +229,14 @@ pub fn run(command: Command) -> Result<Value> {
                 serde_json::from_slice(&crate::read_bounded(&genesis_keys, 128 * 1024)?)?;
             keys.sort_by_key(|k| k.signer);
             let profile = qtsos_protocol::auth::HybridConfig {
-                version: 1,
+                version: if consensus_activation_height.is_some() {
+                    2
+                } else {
+                    1
+                },
                 suite: 1,
                 activation_height,
+                consensus_activation_height,
                 genesis_keys: keys,
             };
             let extra = value["extraData"]
@@ -236,13 +246,14 @@ pub fn run(command: Command) -> Result<Value> {
                 &qtsos_protocol::decode_hex(extra, 1024 * 1024)?,
             )?;
             extra.hybrid = Some(profile.genesis_extension()?);
+            extra.consensus_seals = consensus_activation_height.map(|_| vec![]);
             value["extraData"] = json!(format!("0x{}", hex::encode(extra.encode())));
             value["config"]["qtsHybrid"] = serde_json::to_value(profile)?;
             let bytes = serde_json::to_vec_pretty(&value)?;
             let spec = ChainSpec::from_json(&bytes)?;
             wallet::write_private(&out, &bytes)?;
             Ok(
-                json!({"genesis":out,"chainId":spec.chain_id,"genesisHash":spec.genesis.hash()?,"profile":"QTS Hybrid Transactions v1","loopbackOnly":true,"activationHeight":activation_height,"existingChainModified":false}),
+                json!({"genesis":out,"chainId":spec.chain_id,"genesisHash":spec.genesis.hash()?,"profile":if consensus_activation_height.is_some() {"QTS Hybrid Consensus v1"} else {"QTS Hybrid Transactions v1"},"consensusActivationHeight":consensus_activation_height,"loopbackOnly":true,"activationHeight":activation_height,"existingChainModified":false}),
             )
         }
         Command::ExportRegistry {

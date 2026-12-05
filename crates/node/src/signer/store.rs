@@ -110,11 +110,17 @@ impl Store {
         }
         let anchor = DB::open(&options(), paths.anchor_dir.join("guard.db"))?;
         let state = read(&anchor)?.ok_or_else(|| error("signer anchor state missing"))?;
-        if state.format != "QTSOS_SIGNER_V1"
+        if state.format
+            != if super::hybrid::enabled(spec) {
+                "QTSOS_SIGNER_V2"
+            } else {
+                "QTSOS_SIGNER_V1"
+            }
             || state.identity != identity(spec, state.identity.public_key.clone())?
         {
             return Err(error("signer chain/profile identity mismatch"));
         }
+        super::hybrid::registry(&state, spec)?;
         marker(&paths.anchor_dir, &state, "anchor", false)?;
         private_directory(&paths.signer_dir, true)?;
         disjoint(paths)?;
@@ -174,14 +180,19 @@ impl Store {
         self.healthy()?;
         let data = serde_json::to_value(&self.state)?;
         Ok(
-            serde_json::json!({"format":"QTSOS_SIGNER_BACKUP_V1","checksum":keccak256(serde_json::to_vec(&data)?),"state":data}),
+            serde_json::json!({"format":if self.state.hybrid_registry.is_some() {"QTSOS_SIGNER_BACKUP_V2"} else {"QTSOS_SIGNER_BACKUP_V1"},"checksum":keccak256(serde_json::to_vec(&data)?),"state":data}),
         )
     }
     pub fn restore(&mut self, backup: &Path) -> Result<()> {
         let value: serde_json::Value =
             serde_json::from_slice(&crate::read_bounded(backup, MAX_STATE + 4096)?)?;
         let data = &value["state"];
-        if value["format"] != "QTSOS_SIGNER_BACKUP_V1"
+        if value["format"]
+            != if self.state.hybrid_registry.is_some() {
+                "QTSOS_SIGNER_BACKUP_V2"
+            } else {
+                "QTSOS_SIGNER_BACKUP_V1"
+            }
             || value["checksum"] != serde_json::to_value(keccak256(serde_json::to_vec(data)?))?
             || data != &serde_json::to_value(&self.state)?
         {

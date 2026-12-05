@@ -2,7 +2,9 @@
 
 当前开发仍仅使用本地隔离链，未授权重新连接现网。当前能力与后续顺序见[开发清单](../../docs/development-status.md)；本目录下历史同步命令仅为工具参考。
 
-混合认证验收：`python3 tools/verify/hybrid_auth_local.py` 验证离线密钥、绑定、见证与普通链兼容性。第二阶段使用 `python3 tools/verify/hybrid_chain_local.py --previous PATH`：仅在 loopback 独立创世链验证强制交易见证、付费登记/轮换、见证池恢复、原生 P2P 区块重执行及旧版本普通链同库审计；程序结束会关闭自有服务并检查端口。新链的共识签名仍为传统签名，待处理见证不广播，需直接提交到验证者；不代表现网启用。见[链规则与限制](../../docs/hybrid-chain.md)和[离线协议](../../docs/hybrid-authentication.md)。
+混合认证验收：`python3 tools/verify/hybrid_auth_local.py` 验证离线密钥、绑定、见证与普通链兼容性。第二阶段使用 `python3 tools/verify/hybrid_chain_local.py --previous PATH`：仅在 loopback 独立创世链验证强制交易见证、付费登记/轮换、见证池恢复、原生 P2P 区块重执行及旧版本普通链同库审计；程序结束会关闭自有服务并检查端口。第二阶段交易配置的共识签名仍为传统签名，待处理见证不广播，需直接提交到验证者；不代表现网启用。见[链规则与限制](../../docs/hybrid-chain.md)和[离线协议](../../docs/hybrid-authentication.md)。
+
+混合共识验收：`python3 tools/verify/hybrid_consensus_local.py --previous PATH` 使用独立新创世、五个本地验证者、五个独立签名器和一个原生同步节点，验证双重认证出块、交易执行、离线一个验证者时的轮次切换、六库区块/收据一致及锚点恢复后继续出块。签名器和节点均纳入退出清理，浏览器不参与；详见[共识配置与恢复](../../docs/hybrid-consensus.md)。
 
 访问列表验收：`python3 tools/verify/rpc_access_list_local.py` 使用已构建的默认客户端及 `interop-fixture`，仅启动 loopback 链 188868；可加 `--previous PATH` 检查旧可执行文件同库读取。格式检查运行 `python3 tools/verify/rpc_matrix.py --check` 与 `python3 tools/verify/development_status.py --check`。
 

@@ -199,13 +199,27 @@ impl Client {
             ));
         }
         while head.number < chain.head().number {
-            let end = chain.head().number.min(head.number + 64);
-            let headers = (head.number + 1..=end)
-                .map(|n| Ok(hex::encode(chain.block(n)?.header.raw)))
+            let hybrid = super::hybrid::enabled(chain.spec());
+            let end = chain
+                .head()
+                .number
+                .min(head.number + if hybrid { 4 } else { 64 });
+            let values = (head.number + 1..=end)
+                .map(|n| {
+                    let block = chain.block(n)?;
+                    Ok(hex::encode(if hybrid {
+                        block.raw
+                    } else {
+                        block.header.raw
+                    }))
+                })
                 .collect::<Result<Vec<_>>>()?;
-            *state = serde_json::from_value(
-                self.call(json!({"op":"sync","revision":state.revision,"headers":headers}))?,
-            )?;
+            let op = if hybrid {
+                json!({"op":"sync","revision":state.revision,"blocks":values})
+            } else {
+                json!({"op":"sync","revision":state.revision,"headers":values})
+            };
+            *state = serde_json::from_value(self.call(op)?)?;
             head = Header::decode(&hex::decode(&state.head)?)?;
         }
         Ok(state.journal.clone())
@@ -231,6 +245,7 @@ fn dispatch(
     spec: &ChainSpec,
     key: &SecretKey,
     request: Value,
+    pq: Option<&qtsos_protocol::auth::Mldsa65Secret>,
 ) -> Result<Value> {
     store.healthy()?;
     if request["version"] != 1 {
@@ -349,25 +364,58 @@ fn dispatch(
     let mut next = store.state.clone();
     match name {
         "sync" => {
-            let headers = op["headers"]
-                .as_array()
-                .ok_or_else(|| error("invalid finalized header batch"))?;
-            if headers.is_empty() || headers.len() > 64 {
-                return Err(error("signer header batch limit"));
-            }
             let mut verifier = QbftVerifier::new(spec.clone())?;
             verifier.snapshot = next.validators.clone();
+            verifier.registry = super::hybrid::registry(&next, spec)?;
             let mut parent = Header::decode(&hex::decode(&next.head)?)?;
-            for value in headers {
-                let raw = value
-                    .as_str()
-                    .ok_or_else(|| error("invalid signer header"))?;
-                if raw.len() > 2 * 1024 * 1024 {
-                    return Err(error("signer header resource limit"));
+            if super::hybrid::enabled(spec) {
+                if op.get("headers").is_some() {
+                    return Err(error(
+                        "hybrid signer requires finalized blocks, not header-only registry updates",
+                    ));
                 }
-                let header = Header::decode(&hex::decode(raw)?)?;
-                verifier.verify_header(&parent, &header)?;
-                parent = header;
+                let blocks = op["blocks"]
+                    .as_array()
+                    .ok_or_else(|| error("missing finalized block batch"))?;
+                if blocks.is_empty() || blocks.len() > 4 {
+                    return Err(error("hybrid signer block batch limit"));
+                }
+                for value in blocks {
+                    let raw = value
+                        .as_str()
+                        .ok_or_else(|| error("invalid finalized block"))?;
+                    if raw.len() > 2 * codec::MAX_MESSAGE {
+                        return Err(error("finalized block resource limit"));
+                    }
+                    let block = qtsos_protocol::Block::decode(&hex::decode(raw)?)?;
+                    qtsos_protocol::ConsensusVerifier::verify_next(&mut verifier, &parent, &block)?;
+                    parent = block.header;
+                }
+                next.hybrid_registry = Some(String::from_utf8(
+                    verifier
+                        .registry
+                        .as_ref()
+                        .ok_or_else(|| error("missing finalized registry"))?
+                        .to_json()?,
+                )?);
+            } else {
+                let headers = op["headers"]
+                    .as_array()
+                    .ok_or_else(|| error("invalid finalized header batch"))?;
+                if headers.is_empty() || headers.len() > 64 {
+                    return Err(error("signer header batch limit"));
+                }
+                for value in headers {
+                    let raw = value
+                        .as_str()
+                        .ok_or_else(|| error("invalid signer header"))?;
+                    if raw.len() > 2 * 1024 * 1024 {
+                        return Err(error("signer header resource limit"));
+                    }
+                    let header = Header::decode(&hex::decode(raw)?)?;
+                    verifier.verify_header(&parent, &header)?;
+                    parent = header;
+                }
             }
             next.head = hex::encode(&parent.raw);
             next.validators = verifier.snapshot;
@@ -415,7 +463,7 @@ fn dispatch(
                 return Err(error("signer template resource limit"));
             }
             let template = hex::decode(raw)?;
-            let (payload, message) = validation::message(&next, spec, key, code, &template)?;
+            let (payload, message) = validation::message(&next, spec, key, code, &template, pq)?;
             if code == codec::PROPOSAL {
                 let hash = validation::approve(&next, spec, &message)?;
                 if next
@@ -453,7 +501,12 @@ fn dispatch(
     store.commit(next)?;
     Ok(serde_json::to_value(snapshot(&store.state))?)
 }
-pub(super) fn serve_command(paths: Paths, key: PathBuf, password: PathBuf) -> Result<Value> {
+pub(super) fn serve_command(
+    paths: Paths,
+    key: PathBuf,
+    password: PathBuf,
+    pq_args: PqKeyArgs,
+) -> Result<Value> {
     let spec = spec(&paths)?;
     let key = wallet::load(&key, &wallet::password(&password)?)?;
     let mut store = store::Store::open(&paths, &spec)?;
@@ -465,6 +518,8 @@ pub(super) fn serve_command(paths: Paths, key: PathBuf, password: PathBuf) -> Re
     {
         return Err(error("signer key identity mismatch"));
     }
+    let pq = super::hybrid::load_key(&spec, &pq_args)?;
+    super::hybrid::check_key(&store.state, &spec, pq.as_ref())?;
     let socket = paths.signer_dir.join("control.sock");
     if socket.exists() {
         if !fs::symlink_metadata(&socket)?.file_type().is_socket()
@@ -499,8 +554,8 @@ pub(super) fn serve_command(paths: Paths, key: PathBuf, password: PathBuf) -> Re
                     stream.set_nonblocking(false)?;
                     stream.set_read_timeout(Some(Duration::from_secs(3)))?;
                     stream.set_write_timeout(Some(Duration::from_secs(3)))?;
-                    let value =
-                        read_frame(&mut stream).and_then(|v| dispatch(&mut store, &spec, &key, v));
+                    let value = read_frame(&mut stream)
+                        .and_then(|v| dispatch(&mut store, &spec, &key, v, pq.as_ref()));
                     let response = match value {
                         Ok(v) => json!({"result":v}),
                         Err(e) => json!({"error":e.to_string()}),

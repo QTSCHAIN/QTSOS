@@ -15,7 +15,7 @@ mod simulation;
 mod state;
 mod store;
 mod trie_state;
-pub use proposal::replace_round;
+pub use proposal::{replace_round, with_consensus_seals};
 pub use simulation::{CallRequest, CallResult};
 pub use trie_state::StateAccount;
 #[cfg(test)]
@@ -172,6 +172,7 @@ impl Chain {
                 ));
             }
         }
+        verifier.registry = hybrid_registry.clone();
         store.ensure_indexes(metadata.head_number)?;
         Ok(Self {
             hybrid_registry,

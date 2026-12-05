@@ -362,6 +362,14 @@ impl ChainSpec {
                 ))
             }
         }
+        if genesis_extra.consensus_seals.as_ref().map(|v| v.len())
+            != hybrid
+                .as_ref()
+                .and_then(|p| p.consensus_activation_height)
+                .map(|_| 0)
+        {
+            return Err(invalid("genesis consensus extension profile mismatch"));
+        }
         if hybrid.is_some()
             && genesis_alloc
                 .get(&crate::auth::REGISTRY_ADDRESS)

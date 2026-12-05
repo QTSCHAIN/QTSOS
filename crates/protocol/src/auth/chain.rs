@@ -1,7 +1,7 @@
 //! Experimental transaction-authentication profile. The exact profile is committed in genesis.
 use super::{
-    AuthenticationContext, GenesisKey, HybridEnvelope, KeyBinding, ML_DSA_65_SIGNATURE_BYTES,
-    ML_DSA_65_SUITE,
+    AuthenticationContext, GenesisKey, HybridEnvelope, KeyBinding, MAX_PAYLOAD_BYTES,
+    ML_DSA_65_SIGNATURE_BYTES, ML_DSA_65_SUITE,
 };
 use crate::{invalid, safe_rlp as r, transaction::SignedTransaction, Address, Result};
 use serde::{Deserialize, Serialize};
@@ -12,6 +12,7 @@ pub const MAX_BLOCK_AUTH_BYTES: usize = 64 * 1024;
 pub const MAX_BLOCK_WITNESSES: usize = 16;
 pub const MAX_REGISTRATIONS_PER_BLOCK: usize = 8;
 pub const MAX_HYBRID_TRANSACTIONS: usize = 64;
+pub const MAX_CONSENSUS_TRANSACTION_BYTES: usize = 384 * 1024;
 const GENESIS_MAGIC: &[u8] = b"QTSHG001";
 const BLOCK_MAGIC: &[u8] = b"QTSHB001";
 const REG_MAGIC: &[u8] = b"QTSKEY01";
@@ -21,12 +22,16 @@ pub struct HybridConfig {
     pub version: u16,
     pub suite: u16,
     pub activation_height: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consensus_activation_height: Option<u64>,
     pub genesis_keys: Vec<GenesisKey>,
 }
 impl HybridConfig {
     pub fn validate(&self) -> Result<()> {
-        if self.version != 1
-            || self.suite != ML_DSA_65_SUITE
+        if !matches!(
+            (self.version, self.consensus_activation_height),
+            (1, None) | (2, Some(1..))
+        ) || self.suite != ML_DSA_65_SUITE
             || self.activation_height == 0
             || self.genesis_keys.is_empty()
             || self.genesis_keys.len() > 16
@@ -44,7 +49,7 @@ impl HybridConfig {
     }
     pub fn genesis_extension(&self) -> Result<Vec<u8>> {
         self.validate()?;
-        Ok(r::list(&[
+        let mut fields = vec![
             r::bytes(GENESIS_MAGIC),
             r::number(u64::from(self.version)),
             r::number(u64::from(self.suite)),
@@ -56,7 +61,11 @@ impl HybridConfig {
                     .map(|k| r::list(&[r::bytes(k.signer.as_slice()), r::bytes(&k.public_key)]))
                     .collect::<Vec<_>>(),
             ),
-        ]))
+        ];
+        if let Some(height) = self.consensus_activation_height {
+            fields.push(r::number(height));
+        }
+        Ok(r::list(&fields))
     }
 }
 #[derive(Clone, Debug)]
@@ -259,4 +268,96 @@ pub fn verify_transaction_witness(
         epoch,
         &public,
     )
+}
+
+pub fn transition_registry(
+    spec: &crate::ChainSpec,
+    parent: &super::KeyRegistry,
+    number: u64,
+    transactions: &[Vec<u8>],
+    witnesses: &[CompactWitness],
+) -> crate::Result<super::KeyRegistry> {
+    let profile = spec
+        .hybrid
+        .as_ref()
+        .ok_or_else(|| invalid("hybrid profile is not configured"))?;
+    if (profile.consensus_activation_height.is_some()
+        && transactions
+            .iter()
+            .try_fold(0usize, |n, tx| n.checked_add(tx.len()))
+            .is_none_or(|n| n > MAX_CONSENSUS_TRANSACTION_BYTES))
+        || transactions.len() > MAX_HYBRID_TRANSACTIONS
+        || transactions.iter().any(|raw| raw.len() > MAX_PAYLOAD_BYTES)
+        || witnesses.len() > MAX_BLOCK_WITNESSES
+        || witnesses.windows(2).any(|p| p[0].index >= p[1].index)
+        || witnesses
+            .iter()
+            .any(|w| w.index >= transactions.len() as u64)
+    {
+        return Err(invalid(
+            "hybrid block transaction/witness budget or ordering violation",
+        ));
+    }
+    let mut next = parent.clone();
+    let mut registrations = 0;
+    let mut index = 0;
+    for (n, raw) in transactions.iter().enumerate() {
+        let tx = SignedTransaction::decode(raw, spec.chain_id)?;
+        if tx.chain_id != Some(spec.chain_id) {
+            return Err(invalid(
+                "hybrid profile requires chain-protected transactions",
+            ));
+        }
+        let witness = witnesses.get(index).filter(|w| w.index == n as u64);
+        if witness.is_some() {
+            index += 1;
+        }
+        if let Some(w) = witness {
+            verify_transaction_witness(
+                parent,
+                &w.envelope(raw.clone(), parent.identity().clone())?,
+                number,
+            )?;
+        }
+        if let Some(binding) = registration_binding(&tx)? {
+            registrations += 1;
+            if registrations > MAX_REGISTRATIONS_PER_BLOCK
+                || witness.is_none()
+                || binding.effective_height <= number
+            {
+                return Err(invalid("registration requires a future effective height, a complete transaction witness and a bounded count"));
+            }
+            next.apply(binding, number)?;
+        } else if number >= profile.activation_height && witness.is_none() {
+            return Err(invalid("mandatory hybrid transaction witness missing"));
+        }
+    }
+    Ok(next)
+}
+pub fn verify_registry_block(
+    spec: &crate::ChainSpec,
+    parent: &super::KeyRegistry,
+    block: &crate::Block,
+) -> crate::Result<super::KeyRegistry> {
+    let extra = crate::shieldbft::ExtraData::decode(&block.header.extra_data)?;
+    let auth = BlockAuthentication::decode(
+        extra
+            .hybrid
+            .as_deref()
+            .ok_or_else(|| invalid("hybrid header extension missing"))?,
+    )?;
+    if auth.parent_root != parent.digest()? {
+        return Err(invalid("parent registry root mismatch"));
+    }
+    let next = transition_registry(
+        spec,
+        parent,
+        block.header.number,
+        &block.transactions,
+        &auth.witnesses,
+    )?;
+    if auth.registry_root != next.digest()? {
+        return Err(invalid("post-block registry root mismatch"));
+    }
+    Ok(next)
 }

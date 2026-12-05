@@ -48,11 +48,19 @@ pub(crate) struct Metadata {
 
 fn rules_hash(spec: &ChainSpec) -> Result<B256> {
     Ok(keccak256(r::list(&[
-        r::bytes(if spec.hybrid.is_some() {
-            b"qtsos-london-shieldbft-hybrid-v1"
-        } else {
-            b"qtsos-london-qbft-v1"
-        }),
+        r::bytes(
+            if spec
+                .hybrid
+                .as_ref()
+                .is_some_and(|p| p.consensus_activation_height.is_some())
+            {
+                b"qtsos-london-shieldbft-hybrid-consensus-v1"
+            } else if spec.hybrid.is_some() {
+                b"qtsos-london-shieldbft-hybrid-v1"
+            } else {
+                b"qtsos-london-qbft-v1"
+            },
+        ),
         r::number(spec.chain_id),
         r::bytes(spec.genesis.hash()?.as_slice()),
         r::number(spec.block_period),
@@ -81,7 +89,17 @@ impl Metadata {
         Ok(Self {
             hybrid_registry,
             format: FORMAT.into(),
-            version: if spec.hybrid.is_some() { 4 } else { VERSION },
+            version: if spec
+                .hybrid
+                .as_ref()
+                .is_some_and(|p| p.consensus_activation_height.is_some())
+            {
+                6
+            } else if spec.hybrid.is_some() {
+                4
+            } else {
+                VERSION
+            },
             chain_id: spec.chain_id,
             genesis_hash: hash,
             rules_hash: rules_hash(spec)?,
@@ -95,16 +113,21 @@ impl Metadata {
     }
     fn validate(&self, spec: &ChainSpec) -> Result<()> {
         if self.format != FORMAT
-            || !matches!(self.version, 1..=5)
+            || !matches!(self.version, 1..=7)
             || ((self.version >= 4) != spec.hybrid.is_some())
+            || ((self.version >= 6)
+                != spec
+                    .hybrid
+                    .as_ref()
+                    .is_some_and(|p| p.consensus_activation_height.is_some()))
         {
             return Err(invalid(
                 "unknown QTSOS database format/version; no automatic migration",
             ));
         }
         match (&self.state_history, self.version) {
-            (None, 1 | 2 | 4) => {}
-            (Some(policy), 3 | 5)
+            (None, 1 | 2 | 4 | 6) => {}
+            (Some(policy), 3 | 5 | 7)
                 if (2..=crate::MAX_HISTORY_WINDOW).contains(&policy.window)
                     && policy.earliest <= self.head_number
                     && policy.earliest >= self.head_number.saturating_sub(policy.window - 1) => {}

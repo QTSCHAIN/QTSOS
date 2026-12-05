@@ -2,12 +2,15 @@
 use crate::{Address, Error, Result, B256};
 use serde::{Deserialize, Serialize};
 mod chain;
+mod consensus;
 mod hybrid;
+pub use consensus::{sign_consensus, verify_commit_certificate, ConsensusSeal};
 mod mldsa;
 mod registry;
 pub use chain::{
-    registration_binding, registration_input, transaction_key, verify_transaction_witness,
-    BlockAuthentication, CompactWitness, HybridConfig, MAX_BLOCK_AUTH_BYTES, MAX_BLOCK_WITNESSES,
+    registration_binding, registration_input, transaction_key, transition_registry,
+    verify_registry_block, verify_transaction_witness, BlockAuthentication, CompactWitness,
+    HybridConfig, MAX_BLOCK_AUTH_BYTES, MAX_BLOCK_WITNESSES, MAX_CONSENSUS_TRANSACTION_BYTES,
     MAX_HYBRID_TRANSACTIONS, MAX_REGISTRATIONS_PER_BLOCK, REGISTRY_ADDRESS,
 };
 pub use hybrid::{
@@ -53,7 +56,7 @@ pub enum AuthenticationPolicy {
 }
 impl AuthenticationPolicy {
     pub fn ensure_supported(&self, height: u64) -> Result<()> {
-        match self { Self::Legacy=>Ok(()),Self::HybridRequired{activation_height,..} if height<*activation_height=>Ok(()),_=>Err(Error::Unsupported("mandatory PQ consensus enforcement is not implemented; transaction-only profiles do not authorize classical-only consensus fallback".into())) }
+        match self { Self::Legacy=>Ok(()),Self::HybridRequired{activation_height,..} if height<*activation_height=>Ok(()),_=>Err(Error::Unsupported("this standalone authentication policy cannot activate a chain; use an explicitly committed hybrid consensus profile".into())) }
     }
 }
 

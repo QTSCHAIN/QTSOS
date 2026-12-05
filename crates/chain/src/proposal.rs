@@ -95,6 +95,12 @@ impl Chain {
             None
         };
         let extra = ExtraData {
+            consensus_seals: self
+                .spec()
+                .hybrid
+                .as_ref()
+                .and_then(|p| p.consensus_activation_height)
+                .map(|_| vec![]),
             hybrid,
             vanity: vec![0; 32],
             validators: self.pending_validators(),
@@ -157,6 +163,26 @@ pub fn replace_round(block: &Block, round: u64, seals: Vec<Vec<u8>>) -> Result<B
     let mut extra = ExtraData::decode(&block.header.extra_data)?;
     extra.round = round;
     extra.seals = seals;
+    if let Some(seals) = &mut extra.consensus_seals {
+        seals.clear();
+    }
     let header = Header::decode(&block.header.with_extra(&extra.encode()))?;
     assemble(header.raw, &block.transactions)
+}
+
+pub fn with_consensus_seals(
+    block: &Block,
+    seals: Vec<qtsos_protocol::auth::ConsensusSeal>,
+) -> Result<Block> {
+    let mut extra = ExtraData::decode(&block.header.extra_data)?;
+    if extra.consensus_seals.is_none() {
+        return Err(invalid(
+            "consensus certificate requires the hybrid consensus profile",
+        ));
+    }
+    extra.consensus_seals = Some(seals);
+    assemble(
+        block.header.with_extra(&extra.encode()),
+        &block.transactions,
+    )
 }

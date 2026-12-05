@@ -54,7 +54,18 @@ impl Chain {
         }
         self.store.validate_root(self.head.state_root)?;
         let mut meta = self.metadata.clone();
-        meta.version = if self.spec().hybrid.is_some() {
+        meta.version = if self
+            .spec()
+            .hybrid
+            .as_ref()
+            .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            if window == 1 {
+                6
+            } else {
+                7
+            }
+        } else if self.spec().hybrid.is_some() {
             if window == 1 {
                 4
             } else {

@@ -1,0 +1,160 @@
+{
+  "format": "QTSOS_HYBRID_CHAIN_LOCAL_V1",
+  "historyWindow": null,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-54s9lpoq",
+  "cases": [
+    {
+      "name": "committed genesis profile, mandatory admission and persisted witness recovery work",
+      "passed": true,
+      "genesisHash": "0x793ba5eb80862edff0dee1cb495ba1752f075303f62f7741e032fa797e5f13c3",
+      "schema": 4,
+      "transaction": "0xfc55694d801b05bea2ffe54a3d7d9949d14cb64492aeb32b45dc3b398eba1b11",
+      "block": "0x1"
+    },
+    {
+      "name": "paid first enrollment is chain-committed and its key authorizes later transactions",
+      "passed": true,
+      "enrollment": "0xa85489275e5c29fee192f78612b64e16093b177043cbf89dd9148a63ffdb379e",
+      "gasUsed": "0x2ff18",
+      "effectiveHeight": 13,
+      "registryRoot": "0xf118b246e444d505055ae865b018b9bd1aa65ab07b73b6a189b83983c7f9990c7cf84c93e703ba6b2397dfdf51fef876"
+    },
+    {
+      "name": "rotation requires old-key approval and the complete transaction witness; old epochs expire",
+      "passed": true,
+      "rotation": "0x037fd95e6066df44127a3a193ca4807db07c1d4273a91a12f8c49284b4ed10b5",
+      "newEffectiveHeight": 26,
+      "registryRoot": "0xf32983e5188d7fc4687ab7959bc74c96beeeddbdb485b7109cc8d56217d4d766ec52917841ec36d27eeb5586f5e4029a",
+      "unchangedTransactionHash": "0x9a9d85496076f37bcdded668c9d76af8fe2c7a28c9852f059b6962fcfc93846a"
+    },
+    {
+      "name": "native peer re-execution agrees on every block and receipt; stopped databases audit",
+      "passed": true,
+      "lastComparedBlock": 27,
+      "transactions": 5,
+      "previousClientRejectsNewProfile": false,
+      "previousClientHybridDatabaseCompatible": true
+    },
+    {
+      "name": "legacy genesis retains original admission and old-client database compatibility",
+      "passed": true,
+      "previousClientDatabaseCompatible": true
+    }
+  ],
+  "passed": true,
+  "binarySha256": "88e1bfa8f04e22e28d7fcd82862423e284022035a2cf8a4ebe85b78bc85cdc8c",
+  "capabilities": {
+    "algorithm": "ML-DSA-65",
+    "algorithm_implemented": true,
+    "block_header_witness_transport": true,
+    "chain_registry_anchored": true,
+    "consensus_enforcement": true,
+    "consensus_profile": {
+      "activation_supported": true,
+      "database_versions": [
+        6,
+        7
+      ],
+      "genesis_version": 2,
+      "loopback_only": true,
+      "max_transaction_bytes_per_block": 393216,
+      "name": "QTS Hybrid Consensus v1",
+      "requires_independent_signer": true
+    },
+    "consensus_purposes": [
+      "proposal",
+      "prepare",
+      "commit",
+      "round_change",
+      "commit_seal"
+    ],
+    "default_profile": "legacy",
+    "encrypted_key_generation": true,
+    "hybrid_verification": true,
+    "independent_signer_integration": true,
+    "key_binding_and_rotation": true,
+    "local_profile": {
+      "activation_supported": true,
+      "database_versions": [
+        4,
+        5
+      ],
+      "loopback_only": true,
+      "max_block_auth_bytes": 65536,
+      "max_block_witnesses": 16,
+      "max_registrations_per_block": 8,
+      "max_transactions_per_block": 64,
+      "name": "QTS Hybrid Transactions v1"
+    },
+    "max_payload_bytes": 1048576,
+    "max_registry_bytes": 8388608,
+    "network_activation": false,
+    "p2p_sidecars": false,
+    "protocol": "QTS Hybrid Authentication v1",
+    "registry_digest": "SHA3-384",
+    "scope": "offline witnesses and opt-in loopback transaction/consensus profiles",
+    "suite": 1,
+    "transaction_enforcement": true,
+    "transaction_types": [
+      0,
+      1,
+      2
+    ],
+    "transaction_witness_gossip": false
+  },
+  "processes": [
+    {
+      "phase": "hybrid-pool-warmup",
+      "pid": 76110,
+      "stdout": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-pool-warmup.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-pool-warmup.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "hybrid-validator-1",
+      "pid": 76111,
+      "stdout": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-validator-1.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-validator-1.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "hybrid-reader",
+      "pid": 76112,
+      "stdout": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-reader.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-reader.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "hybrid-validator-2",
+      "pid": 76197,
+      "stdout": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-validator-2.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-validator-2.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "hybrid-validator-3",
+      "pid": 76373,
+      "stdout": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-validator-3.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-validator-3.stderr",
+      "exitCode": 0
+    },
+    {
+      "phase": "hybrid-legacy-compatibility",
+      "pid": 76398,
+      "stdout": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-legacy-compatibility.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-54s9lpoq/hybrid-legacy-compatibility.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    54821,
+    54822,
+    54827,
+    54828,
+    55165,
+    55166
+  ]
+}

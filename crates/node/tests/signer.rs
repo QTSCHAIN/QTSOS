@@ -87,10 +87,14 @@ fn s(p: &Path) -> &str {
 
 struct Authority {
     root: tempfile::TempDir,
+    hybrid: bool,
     process: std::process::Child,
 }
 impl Authority {
     fn start() -> Self {
+        Self::start_with(false)
+    }
+    fn start_with(hybrid: bool) -> Self {
         let base = if Path::new("/private/tmp").exists() {
             "/private/tmp"
         } else {
@@ -121,7 +125,44 @@ impl Authority {
             Some(secp256k1::SecretKey::from_slice(&keys[0].to_bytes()).unwrap()),
         )
         .unwrap();
-        let args = vec![
+        if hybrid {
+            use qtsos_protocol::{auth::*, shieldbft::ExtraData};
+            let pq = root.path().join("pq.pq-keystore");
+            qtsos_node::auth::keystore::create(&pq, b"public-test-password").unwrap();
+            let public = qtsos_node::auth::keystore::load(&pq, b"public-test-password")
+                .unwrap()
+                .public_key();
+            let profile = HybridConfig {
+                version: 2,
+                suite: 1,
+                activation_height: 1,
+                consensus_activation_height: Some(1),
+                genesis_keys: vec![GenesisKey {
+                    signer: common::address(&keys[0]),
+                    public_key: public,
+                }],
+            };
+            let mut extra = ExtraData::decode(
+                &hex::decode(
+                    genesis["extraData"]
+                        .as_str()
+                        .unwrap()
+                        .trim_start_matches("0x"),
+                )
+                .unwrap(),
+            )
+            .unwrap();
+            extra.hybrid = Some(profile.genesis_extension().unwrap());
+            extra.consensus_seals = Some(vec![]);
+            genesis["extraData"] = json!(format!("0x{}", hex::encode(extra.encode())));
+            genesis["config"]["qtsHybrid"] = serde_json::to_value(profile).unwrap();
+            std::fs::write(
+                root.path().join("g.json"),
+                serde_json::to_vec(&genesis).unwrap(),
+            )
+            .unwrap();
+        }
+        let mut args = vec![
             "--genesis".to_string(),
             s(&root.path().join("g.json")).to_string(),
             "--signer-dir".into(),
@@ -133,6 +174,14 @@ impl Authority {
             "--password-file".into(),
             s(&root.path().join("password")).into(),
         ];
+        if hybrid {
+            args.extend([
+                "--pq-keystore".into(),
+                s(&root.path().join("pq.pq-keystore")).into(),
+                "--pq-password-file".into(),
+                s(&root.path().join("password")).into(),
+            ]);
+        }
         let output = Command::new(env!("CARGO_BIN_EXE_qtsos"))
             .args(["signer", "init"])
             .args(&args)
@@ -152,7 +201,11 @@ impl Authority {
             .stderr(log)
             .spawn()
             .unwrap();
-        let mut authority = Self { root, process };
+        let mut authority = Self {
+            root,
+            process,
+            hybrid,
+        };
         let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
         loop {
             if authority.admin(&["status"]).status.success() {
@@ -199,21 +252,30 @@ impl Authority {
     }
     fn spawn(&self, signer: &Path) -> std::process::Child {
         let log = std::fs::File::create(self.root.path().join("restart.log")).unwrap();
-        Command::new(env!("CARGO_BIN_EXE_qtsos"))
-            .args([
-                "signer",
-                "serve",
-                "--genesis",
-                s(&self.root.path().join("g.json")),
-                "--signer-dir",
-                s(signer),
-                "--anchor-dir",
-                s(&self.root.path().join("anchor")),
-                "--keystore",
-                s(&self.root.path().join("key.json")),
-                "--password-file",
+        let mut command = Command::new(env!("CARGO_BIN_EXE_qtsos"));
+        command.args([
+            "signer",
+            "serve",
+            "--genesis",
+            s(&self.root.path().join("g.json")),
+            "--signer-dir",
+            s(signer),
+            "--anchor-dir",
+            s(&self.root.path().join("anchor")),
+            "--keystore",
+            s(&self.root.path().join("key.json")),
+            "--password-file",
+            s(&self.root.path().join("password")),
+        ]);
+        if self.hybrid {
+            command.args([
+                "--pq-keystore",
+                s(&self.root.path().join("pq.pq-keystore")),
+                "--pq-password-file",
                 s(&self.root.path().join("password")),
-            ])
+            ]);
+        }
+        command
             .stdout(log.try_clone().unwrap())
             .stderr(log)
             .spawn()
@@ -277,7 +339,14 @@ fn proposal(authority: &Authority, timestamp: u64) -> Vec<u8> {
 }
 #[test]
 fn signer_fences_copied_instances_and_preserves_the_signed_value_after_handover() {
-    let authority = Authority::start();
+    signer_fences_copied_instances_and_preserves_the_signed_value_after_handover_case(false);
+}
+#[test]
+fn hybrid_signer_fences_copied_instances_and_preserves_the_signed_value_after_handover() {
+    signer_fences_copied_instances_and_preserves_the_signed_value_after_handover_case(true);
+}
+fn signer_fences_copied_instances_and_preserves_the_signed_value_after_handover_case(hybrid: bool) {
+    let authority = Authority::start_with(hybrid);
     let a = authority.grant(0, "a");
     let first = qtsos_node::signer::Client::connect(&authority.socket(), &a).unwrap();
     let original = proposal(&authority, 3);
@@ -308,7 +377,21 @@ fn signer_fences_copied_instances_and_preserves_the_signed_value_after_handover(
 
 #[test]
 fn signer_backup_restore_rejects_stale_backups_and_recovers_a_stale_primary_from_the_anchor() {
-    let mut authority = Authority::start();
+    signer_backup_restore_rejects_stale_backups_and_recovers_a_stale_primary_from_the_anchor_case(
+        false,
+    );
+}
+#[test]
+fn hybrid_signer_backup_restore_rejects_stale_backups_and_recovers_a_stale_primary_from_the_anchor()
+{
+    signer_backup_restore_rejects_stale_backups_and_recovers_a_stale_primary_from_the_anchor_case(
+        true,
+    );
+}
+fn signer_backup_restore_rejects_stale_backups_and_recovers_a_stale_primary_from_the_anchor_case(
+    hybrid: bool,
+) {
+    let mut authority = Authority::start_with(hybrid);
     let a = authority.grant(0, "a");
     let first = qtsos_node::signer::Client::connect(&authority.socket(), &a).unwrap();
     let original = proposal(&authority, 3);
@@ -453,8 +536,15 @@ fn result(value: Value) -> Value {
 }
 #[test]
 fn prepared_certificate_survives_signer_crash_and_handover_and_cannot_be_erased() {
+    prepared_certificate_survives_signer_crash_and_handover_and_cannot_be_erased_case(false);
+}
+#[test]
+fn hybrid_prepared_certificate_survives_signer_crash_and_handover_and_cannot_be_erased() {
+    prepared_certificate_survives_signer_crash_and_handover_and_cannot_be_erased_case(true);
+}
+fn prepared_certificate_survives_signer_crash_and_handover_and_cannot_be_erased_case(hybrid: bool) {
     use qtsos_protocol::{safe_rlp as r, Block};
-    let mut authority = Authority::start();
+    let mut authority = Authority::start_with(hybrid);
     let a = authority.grant(0, "prepared-a");
     let mut snapshot = result(ipc(&authority, &a, 0x41, json!({"op":"attach"})));
     let template = proposal(&authority, 3);
@@ -738,4 +828,342 @@ async fn independent_signer_executes_blocks_handshakes_and_fences_an_old_node_du
     );
     reader.shutdown().await.unwrap();
     incoming.shutdown().await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn hybrid_independent_signer_finalizes_native_blocks_and_fences_takeover_without_local_key_fallback(
+) {
+    use qtsos_node::{
+        consensus::{RemoteValidatorConfig, ValidatorConfig},
+        runtime::{RunningNode, RuntimeConfig},
+    };
+    let authority = Authority::start_with(true);
+    let spec = qtsos_protocol::ChainSpec::from_json(
+        &std::fs::read(authority.root.path().join("g.json")).unwrap(),
+    )
+    .unwrap();
+    let config = |name: &str| {
+        let mut c = RuntimeConfig::new(
+            authority.root.path().join(name).join("network"),
+            authority.root.path().join(name).join("chain"),
+            188868,
+        );
+        c.p2p_listen = "127.0.0.1:0".parse().unwrap();
+        c.http_listen = "127.0.0.1:0".parse().unwrap();
+        c
+    };
+    let mut unsafe_local = config("unsafe-local");
+    unsafe_local.validator = Some(ValidatorConfig {
+        keystore: authority.root.path().join("key.json"),
+        password_file: authority.root.path().join("password"),
+        vote_rpc: false,
+    });
+    assert!(RunningNode::start(unsafe_local, spec.clone())
+        .await
+        .is_err());
+    let mut c = config("hybrid-active");
+    let chain_dir = c.chain_dir.clone();
+    let reader = RunningNode::start(config("hybrid-reader"), spec.clone())
+        .await
+        .unwrap();
+    c.peers.push(reader.enode.parse().unwrap());
+    c.remote_validator = Some(RemoteValidatorConfig {
+        socket: authority.socket(),
+        credentials: authority.grant(0, "hybrid-a"),
+        vote_rpc: true,
+    });
+    let node = RunningNode::start(c, spec.clone()).await.unwrap();
+    async fn rpc(node: &RunningNode, method: &str, params: Value) -> Value {
+        let value: Value = reqwest::Client::new()
+            .post(format!("http://{}", node.http_addr))
+            .json(&json!({"jsonrpc":"2.0","id":1,"method":method,"params":params}))
+            .send()
+            .await
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert!(value.get("error").is_none(), "{value}");
+        value["result"].clone()
+    }
+    async fn wait(node: &RunningNode, target: u64) {
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        loop {
+            let h = rpc(node, "eth_blockNumber", json!([])).await;
+            let height =
+                u64::from_str_radix(h.as_str().unwrap().trim_start_matches("0x"), 16).unwrap();
+            if height >= target {
+                break;
+            }
+            assert!(std::time::Instant::now() < end);
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+    }
+    wait(&node, 2).await;
+    wait(&reader, 2).await;
+    assert_eq!(
+        rpc(&node, "qtsos_status", json!([])).await["consensus"]["hybridConsensus"],
+        true
+    );
+    let status: Value = serde_json::from_slice(&authority.admin(&["status"]).stdout).unwrap();
+    assert_eq!(status["hybridConsensus"], true);
+    assert_eq!(status["pqKeyEpoch"], 1);
+    let next = authority.grant(1, "hybrid-b");
+    tokio::time::timeout(std::time::Duration::from_secs(5), node.stopped())
+        .await
+        .unwrap();
+    node.shutdown().await.unwrap();
+    let mut c = config("hybrid-takeover");
+    c.chain_dir = chain_dir.clone();
+    c.peers.push(reader.enode.parse().unwrap());
+    c.remote_validator = Some(RemoteValidatorConfig {
+        socket: authority.socket(),
+        credentials: next,
+        vote_rpc: true,
+    });
+    let node = RunningNode::start(c, spec.clone()).await.unwrap();
+    wait(&node, 4).await;
+    wait(&reader, 4).await;
+    for height in 0..=4 {
+        assert_eq!(
+            rpc(
+                &node,
+                "eth_getBlockByNumber",
+                json!([format!("0x{height:x}"), false])
+            )
+            .await,
+            rpc(
+                &reader,
+                "eth_getBlockByNumber",
+                json!([format!("0x{height:x}"), false])
+            )
+            .await
+        );
+    }
+    node.shutdown().await.unwrap();
+    reader.shutdown().await.unwrap();
+    let chain = qtsos_chain::Chain::open(&chain_dir, spec.clone()).unwrap();
+    chain.audit().unwrap();
+    let block = chain.block(4).unwrap();
+    let extra = qtsos_protocol::shieldbft::ExtraData::decode(&block.header.extra_data).unwrap();
+    assert_eq!(extra.consensus_seals.unwrap().len(), 1);
+    assert_eq!(chain.info().unwrap().schema_version, 6);
+    let rolled = authority.grant(2, "hybrid-rollback");
+    let mut c = config("rolled");
+    c.remote_validator = Some(RemoteValidatorConfig {
+        socket: authority.socket(),
+        credentials: rolled,
+        vote_rpc: false,
+    });
+    assert!(RunningNode::start(c, spec).await.is_err());
+}
+
+#[test]
+fn hybrid_signer_advances_only_from_authenticated_blocks_and_rotation_survives_backup_and_key_restart(
+) {
+    use qtsos_protocol::{auth::*, safe_rlp as r, shieldbft::ExtraData};
+    let mut authority = Authority::start_with(true);
+    let root = authority.root.path();
+    let spec =
+        qtsos_protocol::ChainSpec::from_json(&std::fs::read(root.join("g.json")).unwrap()).unwrap();
+    let missing = cli(&[
+        "signer",
+        "init",
+        "--genesis",
+        s(&root.join("g.json")),
+        "--signer-dir",
+        s(&root.join("missing-pq")),
+        "--anchor-dir",
+        s(&root.join("missing-anchor")),
+        "--keystore",
+        s(&root.join("key.json")),
+        "--password-file",
+        s(&root.join("password")),
+        "--admin-token-out",
+        s(&root.join("missing-admin")),
+    ]);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("PQ keystore"));
+    assert!(!root.join("missing-admin").exists());
+    let old =
+        qtsos_node::auth::keystore::load(&root.join("pq.pq-keystore"), b"public-test-password")
+            .unwrap();
+    qtsos_node::auth::keystore::create(&root.join("new.pq-keystore"), b"public-test-password")
+        .unwrap();
+    let new =
+        qtsos_node::auth::keystore::load(&root.join("new.pq-keystore"), b"public-test-password")
+            .unwrap();
+    let key = secp256k1::SecretKey::from_slice(&[1; 32]).unwrap();
+    let owner = qtsos_node::wallet::address(&key);
+    let mut chain = qtsos_chain::Chain::open(root.join("chain"), spec.clone()).unwrap();
+    let cert = KeyBinding::request(
+        chain.hybrid_registry().unwrap().identity().clone(),
+        owner,
+        2,
+        2,
+        new.public_key(),
+    );
+    let cert = cert
+        .clone()
+        .authorize(
+            qtsos_node::wallet::sign_digest(&key, cert.signing_hash().unwrap()),
+            &new,
+            Some(&old),
+        )
+        .unwrap();
+    let tx=qtsos_node::wallet::sign_transaction(&json!({"chainId":188868,"nonce":0,"gas":800000,"gasPrice":2_000_000_000u64,"to":REGISTRY_ADDRESS,"value":0,"input":format!("0x{}",hex::encode(registration_input(&cert).unwrap()))}),&key).unwrap();
+    let raw = qtsos_protocol::decode_hex(tx["raw"].as_str().unwrap(), MAX_PAYLOAD_BYTES).unwrap();
+    let env = HybridEnvelope::sign(
+        AuthenticationContext {
+            genesis_hash: spec.genesis.hash().unwrap(),
+            chain_id: spec.chain_id,
+            protocol_version: 1,
+            height: 1,
+            round: 0,
+            purpose: Purpose::Transaction.id(),
+            signer: owner,
+            key_epoch: 1,
+        },
+        100,
+        raw.clone(),
+        vec![],
+        &old,
+    )
+    .unwrap();
+    let block = chain
+        .build_proposal_authenticated(owner, 0, 1, None, vec![raw], vec![env])
+        .unwrap();
+    let template = |block: &qtsos_protocol::Block| {
+        r::list(&[
+            r::list(&[
+                r::list(&[
+                    r::number(block.header.number),
+                    r::number(0),
+                    block.raw.clone(),
+                    r::bytes(&[]),
+                ]),
+                r::bytes(&[0; 65]),
+            ]),
+            r::list(&[r::list(&[]), r::list(&[])]),
+        ])
+    };
+    let lease = authority.grant(0, "rotate-a");
+    let mut snap = result(ipc(&authority, &lease, 0x61, json!({"op":"attach"})));
+    let old_backup = root.join("before-rotation.backup");
+    assert!(authority
+        .admin(&["backup", "--out", s(&old_backup)])
+        .status
+        .success());
+    let signed = result(ipc(
+        &authority,
+        &lease,
+        0x61,
+        json!({"op":"sign","revision":snap["revision"],"code":0x12,"template":hex::encode(template(&block))}),
+    ));
+    snap = signed["snapshot"].clone();
+    let hash = block.header.commit_digest().unwrap();
+    let prepare = r::list(&[
+        r::list(&[r::number(1), r::number(0), r::bytes(hash.as_slice())]),
+        r::bytes(&[0; 65]),
+    ]);
+    let signed = result(ipc(
+        &authority,
+        &lease,
+        0x61,
+        json!({"op":"sign","revision":snap["revision"],"code":0x13,"template":hex::encode(prepare)}),
+    ));
+    snap = signed["snapshot"].clone();
+    let mut journal = snap["journal"].clone();
+    journal["prepared"] = json!({"round":0,"hash":hash,"block":hex::encode(&block.raw),"prepares":[signed["message"]]});
+    snap = result(ipc(
+        &authority,
+        &lease,
+        0x61,
+        json!({"op":"progress","revision":snap["revision"],"journal":journal}),
+    ));
+    let commit = r::list(&[
+        r::list(&[
+            r::number(1),
+            r::number(0),
+            r::bytes(hash.as_slice()),
+            r::bytes(&[]),
+        ]),
+        r::bytes(&[0; 65]),
+    ]);
+    let signed = result(ipc(
+        &authority,
+        &lease,
+        0x61,
+        json!({"op":"sign","revision":snap["revision"],"code":0x14,"template":hex::encode(commit)}),
+    ));
+    snap = signed["snapshot"].clone();
+    let bytes = hex::decode(signed["message"].as_str().unwrap()).unwrap();
+    let signed = r::decode(&bytes).unwrap();
+    let fields = signed.list().unwrap();
+    let seal = fields[0].list().unwrap()[3].bytes().unwrap().to_vec();
+    let proof = HybridEnvelope::decode(fields[3].bytes().unwrap()).unwrap();
+    let finalized = qtsos_chain::with_consensus_seals(
+        &qtsos_chain::replace_round(&block, 0, vec![seal]).unwrap(),
+        vec![ConsensusSeal {
+            epoch: proof.context.key_epoch,
+            signature: proof.pq_signature,
+        }],
+    )
+    .unwrap();
+    assert!(ipc(&authority,&lease,0x61,json!({"op":"sync","revision":snap["revision"],"headers":[hex::encode(&finalized.header.raw)]})).get("error").is_some());
+    let mut bad = ExtraData::decode(&finalized.header.extra_data)
+        .unwrap()
+        .consensus_seals
+        .unwrap();
+    bad[0].signature[0] ^= 1;
+    let bad = qtsos_chain::with_consensus_seals(&finalized, bad).unwrap();
+    assert!(ipc(
+        &authority,
+        &lease,
+        0x61,
+        json!({"op":"sync","revision":snap["revision"],"blocks":[hex::encode(&bad.raw)]})
+    )
+    .get("error")
+    .is_some());
+    snap = result(ipc(
+        &authority,
+        &lease,
+        0x61,
+        json!({"op":"sync","revision":snap["revision"],"blocks":[hex::encode(&finalized.raw)]}),
+    ));
+    assert_eq!(snap["journal"]["height"], 2);
+    let status: Value = serde_json::from_slice(&authority.admin(&["status"]).stdout).unwrap();
+    assert_eq!(status["pqKeyEpoch"], 2);
+    chain.import(&finalized).unwrap();
+    let second = chain.build_proposal(owner, 0, 2, None, vec![]).unwrap();
+    assert!(ipc(&authority,&lease,0x61,json!({"op":"sign","revision":snap["revision"],"code":0x12,"template":hex::encode(template(&second))})).get("error").is_some());
+    let current = root.join("after-rotation.backup");
+    assert!(authority
+        .admin(&["backup", "--out", s(&current)])
+        .status
+        .success());
+    authority.stop();
+    assert!(!authority.restore(&old_backup).status.success());
+    assert!(authority.restore(&current).status.success());
+    let wrong = authority.spawn(&authority.root.path().join("authority"));
+    assert!(!wrong.wait_with_output().unwrap().status.success());
+    std::fs::copy(
+        authority.root.path().join("new.pq-keystore"),
+        authority.root.path().join("pq.pq-keystore"),
+    )
+    .unwrap();
+    authority.restart();
+    let lease = authority.grant(1, "rotate-b");
+    let client = qtsos_node::signer::Client::connect(&authority.socket(), &lease).unwrap();
+    let raw = client.sign_template(0x12, &template(&second)).unwrap();
+    let root = r::decode(&raw).unwrap();
+    let primary = root.list().unwrap()[0].list().unwrap();
+    assert_eq!(
+        HybridEnvelope::decode(primary[2].bytes().unwrap())
+            .unwrap()
+            .context
+            .key_epoch,
+        2
+    );
+    assert!(client.sign_template(0x12, &template(&block)).is_err());
 }

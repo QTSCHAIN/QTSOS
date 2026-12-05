@@ -54,10 +54,10 @@ pub fn proposer(parent: &Header, validators: &[Address], round: u32) -> Result<A
     };
     Ok(validators[(first + round as usize % validators.len()) % validators.len()])
 }
-fn signed_prepares(values: &[String], validators: &[Address]) -> Result<Vec<Signed>> {
+fn signed_prepares(values: &[String], chain: &Chain) -> Result<Vec<Signed>> {
     values
         .iter()
-        .map(|raw| Ok(codec::decode(PREPARE, &hex::decode(raw)?, validators)?.signed))
+        .map(|raw| Ok(decode(chain, PREPARE, &hex::decode(raw)?)?.signed))
         .collect()
 }
 #[cfg(test)]
@@ -99,6 +99,16 @@ impl Engine {
     pub fn open(root: &Path, chain: &Chain, key: SecretKey, vote_rpc: bool) -> Result<Self> {
         if chain.pending_validators().len() > 128 {
             return Err(error("active ShieldBFT supports at most 128 validators"));
+        }
+        if chain
+            .spec()
+            .hybrid
+            .as_ref()
+            .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            return Err(error(
+                "hybrid consensus requires the independent signer; local-key fallback is forbidden",
+            ));
         }
         let journal = Journal::open(root, chain, wallet::address(&key))?;
         Self::from_journal(chain, journal, Some(key), vote_rpc)
@@ -144,7 +154,7 @@ impl Engine {
                 pc.round,
                 pc.hash,
                 &block,
-                &signed_prepares(&pc.prepares, &chain.pending_validators())?,
+                &signed_prepares(&pc.prepares, chain)?,
             )?;
         }
         Ok(engine)
@@ -170,7 +180,7 @@ impl Engine {
     }
     pub fn status(&self, chain: &Chain) -> Value {
         json!({"configured":true,"active":self.active(chain),"address":self.journal.address(),
-        "independentSigner":self.journal.is_remote(),"signerEpoch":self.journal.remote_epoch(),
+        "independentSigner":self.journal.is_remote(),"hybridConsensus":chain.spec().hybrid.as_ref().is_some_and(|p|p.consensus_activation_height.is_some()),"signerEpoch":self.journal.remote_epoch(),
         "height":self.journal.state.height,"round":self.journal.state.round,"preparedRound":self.journal.state.prepared.as_ref().map(|pc|pc.round),
         "voteRpcEnabled":self.vote_rpc,"signingJournal":if self.journal.is_remote(){"independent_signer_anchored_wal"}else{"sync_wal"},"proposedBlocks":self.proposed,"committedBlocks":self.committed,
         "prepareMessagesSent":self.prepares_sent,"commitMessagesSent":self.commits_sent,"roundChangesSent":self.round_changes_sent})
@@ -181,6 +191,26 @@ impl Engine {
     }
     pub fn propose_vote(&mut self, chain: &Chain, address: Address, add: bool) -> Result<()> {
         self.require_vote_rpc(chain)?;
+        if add
+            && chain
+                .spec()
+                .hybrid
+                .as_ref()
+                .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            chain
+                .hybrid_registry()
+                .ok_or_else(|| error("consensus registry missing"))?
+                .key_at(
+                    address,
+                    chain
+                        .head()
+                        .number
+                        .checked_add(2)
+                        .ok_or_else(|| error("height overflow"))?,
+                )?;
+        }
+
         if address == Address::ZERO {
             return Err(error("zero validator address rejected"));
         }
@@ -367,7 +397,7 @@ impl Engine {
             }
             return Ok(Vec::new());
         }
-        let message = codec::decode(code, raw, &chain.pending_validators())?;
+        let message = decode(chain, code, raw)?;
         if message.signed.height != self.journal.state.height {
             return Ok(Vec::new());
         }
@@ -480,7 +510,6 @@ impl Engine {
         if !self.active(chain) {
             return Ok(());
         }
-        let validators = chain.pending_validators();
         let pc = self.journal.state.prepared.clone();
         let block = pc
             .as_ref()
@@ -488,7 +517,7 @@ impl Engine {
             .transpose()?;
         let prepares = pc
             .as_ref()
-            .map(|p| signed_prepares(&p.prepares, &validators))
+            .map(|p| signed_prepares(&p.prepares, chain))
             .transpose()?
             .unwrap_or_default();
         let payload = codec::change_payload(
@@ -501,7 +530,7 @@ impl Engine {
                 .sign(self.key.as_ref(), ROUND_CHANGE, round, &payload, |signed| {
                     codec::change(signed, block.as_ref(), &prepares)
                 })?;
-        let message = codec::decode(ROUND_CHANGE, &raw, &validators)?;
+        let message = decode(chain, ROUND_CHANGE, &raw)?;
         self.changes
             .entry(round)
             .or_default()
@@ -528,7 +557,7 @@ impl Engine {
                 .sign(self.key.as_ref(), PREPARE, round, &payload, |signed| {
                     signed.to_vec()
                 })?;
-            let signed = codec::decode(PREPARE, &raw, &chain.pending_validators())?.signed;
+            let signed = decode(chain, PREPARE, &raw)?.signed;
             self.rounds
                 .entry(round)
                 .or_default()
@@ -565,7 +594,7 @@ impl Engine {
                         .sign(self.key.as_ref(), COMMIT, round, &payload, |signed| {
                             signed.to_vec()
                         })?;
-                let signed = codec::decode(COMMIT, &raw, &chain.pending_validators())?.signed;
+                let signed = decode(chain, COMMIT, &raw)?.signed;
                 self.rounds
                     .entry(round)
                     .or_default()
@@ -583,11 +612,31 @@ impl Engine {
                 .collect::<Result<Vec<_>>>()?;
             self.awaiting_commit = true;
             self.committed += 1;
-            actions.push(Action::Finalize(Box::new(replace_round(
-                &block,
-                u64::from(round),
-                seals,
-            )?)));
+            let mut finalized = replace_round(&block, u64::from(round), seals)?;
+            if chain
+                .spec()
+                .hybrid
+                .as_ref()
+                .is_some_and(|p| p.consensus_activation_height.is_some())
+            {
+                let proofs = self.rounds[&round]
+                    .commits
+                    .values()
+                    .map(|m| m.commit_hybrid.clone())
+                    .collect::<Option<Vec<_>>>();
+                let activation = chain
+                    .spec()
+                    .hybrid
+                    .as_ref()
+                    .and_then(|p| p.consensus_activation_height)
+                    .ok_or_else(|| error("consensus profile missing"))?;
+                if let Some(proofs) = proofs {
+                    finalized = qtsos_chain::with_consensus_seals(&finalized, proofs)?;
+                } else if block.header.number >= activation {
+                    return Err(error("mandatory hybrid commit seal absent"));
+                }
+            }
+            actions.push(Action::Finalize(Box::new(finalized)));
         }
         Ok(())
     }
@@ -605,6 +654,19 @@ impl Engine {
                 .or_default()
                 .insert(entry.transaction.nonce, entry);
         }
+        let payload_budget = if chain
+            .spec()
+            .hybrid
+            .as_ref()
+            .is_some_and(|p| p.consensus_activation_height.is_some())
+        {
+            self.limits
+                .proposal_target_bytes
+                .saturating_sub(65536)
+                .min(qtsos_protocol::auth::MAX_CONSENSUS_TRANSACTION_BYTES)
+        } else {
+            self.limits.proposal_target_bytes.saturating_sub(65536)
+        };
         let mut remaining = chain.head().gas_limit;
         let mut bytes = 0;
         let mut out = Vec::new();
@@ -617,8 +679,7 @@ impl Engine {
                 if number != nonce
                     || tx.transaction.gas_price < fee
                     || tx.transaction.gas_limit > remaining
-                    || bytes + tx.raw.len()
-                        > self.limits.proposal_target_bytes.saturating_sub(65536)
+                    || bytes + tx.raw.len() > payload_budget
                 {
                     break;
                 }
@@ -664,7 +725,7 @@ impl Engine {
         let deferred = std::mem::take(&mut self.deferred);
         for (code, raw) in deferred {
             if codec::peek_height(code, &raw).ok() == Some(self.journal.state.height) {
-                if let Ok(message) = codec::decode(code, &raw, &chain.pending_validators()) {
+                if let Ok(message) = decode(chain, code, &raw) {
                     if self.accept(chain, message, now, &mut actions).is_ok() {
                         self.progress(chain, &mut actions)?;
                     }
@@ -688,7 +749,7 @@ impl Engine {
                 .collect::<Vec<_>>();
             for record in records {
                 let raw = hex::decode(&record.message)?;
-                let message = codec::decode(record.code, &raw, &chain.pending_validators())?;
+                let message = decode(chain, record.code, &raw)?;
                 self.accept(chain, message, now, &mut actions)?;
                 actions.push(Action::Send {
                     code: record.code,
@@ -806,7 +867,17 @@ impl Engine {
                     qtsos_protocol::safe_rlp::bytes(&[0; 65]),
                 ]);
                 let envelope = codec::proposal(&estimate, &signed_changes, &prepares);
-                if envelope.len() > self.limits.p2p_message_bytes
+                let auth_overhead = if chain
+                    .spec()
+                    .hybrid
+                    .as_ref()
+                    .is_some_and(|p| p.consensus_activation_height.is_some())
+                {
+                    codec::signature_preimage(PROPOSAL, &payload).len() + 4096
+                } else {
+                    0
+                };
+                if envelope.len().saturating_add(auth_overhead) > self.limits.p2p_message_bytes
                     || snap::raw::Encoder::new().compress_vec(&envelope)?.len() + 1
                         > crate::resources::RLPX_FRAME_MAX - 256
                 {
@@ -819,7 +890,7 @@ impl Engine {
                         .sign(self.key.as_ref(), PROPOSAL, round, &payload, |signed| {
                             codec::proposal(signed, &signed_changes, &prepares)
                         })?;
-                let message = codec::decode(PROPOSAL, &raw, &validators)?;
+                let message = decode(chain, PROPOSAL, &raw)?;
                 self.accept(chain, message, now, &mut actions)?;
                 self.proposed += 1;
                 actions.push(Action::Send {
@@ -846,4 +917,14 @@ impl Engine {
         }
         Ok(actions)
     }
+}
+
+fn decode(chain: &Chain, code: u8, raw: &[u8]) -> Result<MessageData> {
+    codec::decode_for(
+        chain.spec(),
+        chain.hybrid_registry(),
+        code,
+        raw,
+        &chain.pending_validators(),
+    )
 }
