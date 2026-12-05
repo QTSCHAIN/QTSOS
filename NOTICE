@@ -33,6 +33,18 @@ https://github.com/ethereum/eth-trie.rs under Apache-2.0. Nodes are staged
 by QTSOS and committed atomically with the verified block; trie roots are
 checked against independent triehash and Ethereum execution vectors.
 
+ML-DSA-65 uses the pinned fips204 0.5.0 crate by IntegrityChain,
+https://github.com/integritychain/fips204, under MIT OR Apache-2.0.
+QTSOS implements its own hybrid framing, key-binding and local-registry policy;
+it does not implement lattice arithmetic. The dependency and checksum are
+recorded in Cargo.lock.
+
+Public ML-DSA algorithm test data is extracted from the official NIST
+usnistgov/ACVP-Server repository. tests/fixtures/mldsa65-acvp-reference.json
+records source Git blob IDs, file digests, selected test IDs and original
+expected outcomes. The selected data contains no operational private keys.
+Using these vectors does not establish NIST approval or FIPS module validation.
+
 REVM, RocksDB, Alloy and other dependencies retain their respective licenses.
 QTSOS does not claim upstream endorsement, a completed security audit,
-implemented post-quantum cryptography or production validator readiness.
+network-wide post-quantum enforcement or production validator readiness.

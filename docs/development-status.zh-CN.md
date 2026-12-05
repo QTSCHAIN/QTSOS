@@ -1,5 +1,7 @@
 # QTSOS 开发状态
 
+2026-12-05 抗量子增量：已实现 ML-DSA-65 混合认证离线协议、独立加密 PQ 密钥、地址绑定与旧 PQ 密钥授权轮换、交易/共识签名见证及固定注册表摘要验证；见[协议范围与限制](hybrid-authentication.md)。现有链规则、P2P、交易池和区块导入尚未强制使用这些见证，链上注册与启用仍待开发；不能据此宣称现有资产或网络已获得抗量子保护。当前缺口优先级见[开发清单](development-status.md)。
+
 2026-12-03 当前功能与缺口以[开发清单](development-status.md)及其[机器可读源](development-status.json)、[RPC 矩阵](rpc-compatibility.md)为准。下文保留历次构建与验收记录，旧测试数量、哈希及“当时尚未实现”的描述属于历史证据。现已支持可配置历史状态窗口、状态证明、区块收据、索引交易查询、轮询过滤器及有界访问列表生成；本轮仍仅本地验证，未重跑真实服务器接管或新的完整混合五节点接管。
 
 2026-12-02 文件与模块命名整理：21 个已跟踪路径统一为 ShieldBFT / storage-import；当前主分支文件及目录名不含旧客户端或旧共识名称。可选导入包为 `qtsos-storage-import`，保留原构建参数与 Rust 模块的兼容入口。108 项完整本地回归、严格 Clippy、新旧 feature 检查、默认构建及示例生成通过；旧版→新版→旧版同库/签名日志接续与双向 P2P 验收通过，5 个测试进程和 6 个端口已关闭。共识实现、数据库指纹和 wire 编码字节未改，历史记录与来源归属保留。默认 release 与 debug 兼容路径 SHA256 `15009b18a57231e3fdb4b0140b1d90b72604977bd592ce4048dfadb09a716603`；详见[路径整理验收](test-results/path-renaming-validation.json)。
@@ -27,7 +29,7 @@
 - `run`同时运行同步、交易池与RPC，持久保存独立P2P身份；停机等待在途工作，支持数据库重开接续。派生哈希/交易位置索引兼容回填旧库。
 - `init`、`status`、账户/storage/区块/收据查询、`import-block`，以及从RPC下载后执行再提交的 `sync`，支持有界follow和重启接续。
 - 默认节点独立运行；BONSAI 导入工具须显式启用 `storage-import`，入口为 `storage-*`；旧 feature/命令别名仅为兼容保留。
-- 多共识和PQ接口保留；未实现算法/强制策略明确拒绝，不宣称已抗量子。
+- 多共识仍仅预留接口；PQ 已有具体离线算法与协议实现，链上强制策略尚未接入且在旧链验证器中明确拒绝。
 
 详细流程、schema和限制见 [数据库与执行](qtsos-database-execution.zh-CN.md) 和 [网络/交易池/RPC](qtsos-network-rpc.zh-CN.md)，运行命令见 [README](../README.md)。
 

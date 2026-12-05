@@ -1,6 +1,6 @@
 # QTSOS Development Inventory
 
-As of 2026-12-03. QTSOS client only; current development preview; all new validation is local, production connections remain disabled, and explorer work is excluded.
+As of 2026-12-05. QTSOS client only; current development preview; all new validation is local, production connections remain disabled, and explorer work is excluded.
 
 Generated from `docs/development-status.json` and the runtime RPC catalog by `tools/verify/development_status.py`.
 
@@ -23,11 +23,12 @@ See the [RPC matrix](rpc-compatibility.md) for each method's parameters, limits 
 - Persistent pending/queued transaction pool, local encrypted wallets and offline signing; independent signer, fencing, backup/restore and controlled handover.
 - HTTP/WebSocket RPC, three subscription types, polling filters, receipts, indexed transactions, state proofs and a configurable retained history window.
 - Local replacement, rollback, partitions, large-message transport and differential test systems already exist. Their reports retain the original tested binary and scope.
-- Access-list generation is implemented in this increment, with bounded fixed-point opcode tracing and no persistent state changes.
+- Access-list generation uses bounded fixed-point opcode tracing at retained state with no persistent changes.
+- Experimental offline hybrid ML-DSA-65 verification, independent encrypted PQ keys, owner-authorized binding, prior-key-approved rotation and caller-pinned local registry snapshots are implemented. Chain admission and network activation are not enabled.
 
 ## Remaining work
 
-17 scoped work items: 1 decision_required; 1 deferred; 8 not_implemented; 3 not_verified; 2 partial; 2 reserved.
+17 scoped work items: 1 decision_required; 1 deferred; 8 not_implemented; 3 not_verified; 3 partial; 1 reserved.
 
 `not_implemented` means the named feature is absent; `partial` means an existing implementation has explicit missing scope; `reserved` means only the interface exists; `decision_required` needs protocol/product rules; `not_verified` is a validation gap; `deferred` is outside the current authorization.
 
@@ -44,7 +45,7 @@ See the [RPC matrix](rpc-compatibility.md) for each method's parameters, limits 
 | STORE-01 / P1 | Storage lifecycle / `partial` | Incremental trie storage, pruning and a persisted state window exist; block-body/receipt retention, full archive mode and long-run capacity validation remain incomplete. Next: Define explicit archive/pruning policies, RPC availability errors and recovery; measure disk growth and crash behavior locally before deleting stored history. | [docs/state-history.md](../docs/state-history.md), [crates/chain/src/lib.rs](../crates/chain/src/lib.rs), [docs/test-results/state-history-validation.json](../docs/test-results/state-history-validation.json) |
 | SIGN-01 / P2 | Signer availability / `partial` | An independent Unix-socket signer, single-authority fencing and retained anchors exist; authenticated cross-server transport, distributed HA and hardware rollback protection are absent. Next: Design authenticated ownership and failover, preserve one signing authority per validator, and test copied/rolled-back journals and network partitions. | [docs/independent-signer.zh-CN.md](../docs/independent-signer.zh-CN.md), [docs/test-results/signer-validation.json](../docs/test-results/signer-validation.json), [crates/node/src/main.rs](../crates/node/src/main.rs) |
 | CONS-01 / P3 | Multiple consensus engines / `reserved` | ConsensusVerifier is a seam; the selector has only one implemented engine. Renaming ShieldBFT does not create another consensus algorithm. Next: Specify a second protocol, safety/liveness assumptions, genesis identity and activation rules; validate in a separate local chain before any migration. | [crates/protocol/src/shieldbft.rs](../crates/protocol/src/shieldbft.rs), [docs/shieldbft-compatibility.md](../docs/shieldbft-compatibility.md) |
-| AUTH-01 / P3 | Hybrid post-quantum authorization / `reserved` | PostQuantumVerifier and policy/context types exist; concrete signing/verifying, registered key binding, key rotation and mandatory hybrid consensus/asset verification are absent. Next: Select an algorithm suite and domain-separated encoding, add key lifecycle and wallet/consensus enforcement, then test activation/downgrade/replay/size costs. | [crates/protocol/src/auth.rs](../crates/protocol/src/auth.rs), [README.md](../README.md) |
+| AUTH-01 / P1 | Hybrid post-quantum authorization / `partial` | Concrete ML-DSA-65, hybrid witnesses, encrypted PQ keys and authenticated local key history now exist. Consensus-anchored registration, committed witnesses, P2P transport, pool/import enforcement, independent-signer integration and EOA/contract-level wallet/permit activation remain absent. Next: Specify and implement a versioned consensus registry and witness commitment on a separate local profile, integrate the signer and admission paths, and prove activation/downgrade/replay/rotation/size behavior plus contract authorization migration before any live-chain upgrade. | [crates/protocol/src/auth.rs](../crates/protocol/src/auth.rs), [crates/protocol/src/auth/hybrid.rs](../crates/protocol/src/auth/hybrid.rs), [crates/protocol/src/auth/registry.rs](../crates/protocol/src/auth/registry.rs), [crates/node/src/auth.rs](../crates/node/src/auth.rs), [docs/hybrid-authentication.md](../docs/hybrid-authentication.md) |
 | PUBLIC-01 / P3 | Public network rules / `decision_required` | Public validator admission, governance, incentives and accountability have no approved network specification. Existing validator voting is not open membership. Next: Choose the trust and admission model, emergency governance and economics; staking/rewards/slashing are design options rather than mandatory assumptions. | [crates/protocol/src/spec.rs](../crates/protocol/src/spec.rs), [crates/protocol/src/shieldbft.rs](../crates/protocol/src/shieldbft.rs), [README.md](../README.md) |
 | QA-01 / P1 | Sustained load and capacity / `not_verified` | Local functional and large-message tests exist; public reproducible TPS/latency, sustained disk growth and multi-host adversarial-load targets are not established. Next: Define hardware/workload/quorum assumptions and pass/fail thresholds; run local bounded-duration soak, memory/disk and slow-peer/pool/RPC stress with immutable reports. | [docs/test-results/large-transport-validation.json](../docs/test-results/large-transport-validation.json), [README.md](../README.md) |
 | QA-02 / P2 | Independent security review / `not_verified` | No independent production security review is established for consensus, storage recovery, signer fencing or public RPC exposure. Next: Freeze a release candidate, resolve findings and repeat deterministic fault/recovery checks with external review evidence. | [README.md](../README.md), [docs/independent-signer.zh-CN.md](../docs/independent-signer.zh-CN.md) |
@@ -53,15 +54,16 @@ See the [RPC matrix](rpc-compatibility.md) for each method's parameters, limits 
 
 ## Recommended implementation order
 
-1. Complete bounded debug_traceCall first, then historical transaction replay/tracing; these make contract failures and explorer internal calls diagnosable.
-2. Add peer inspection and reproducible sustained-load/storage measurements, then rerun the complete local five-validator handover with the pinned latest binary.
-3. Develop explicit storage retention and verified synchronization improvements, followed by discovery, pending-state/override support and signer availability as needed.
-4. Define public-network rules before choosing additional consensus engines or later EVM forks; implement each through explicit versioned activation.
-5. Implement and independently review hybrid post-quantum authorization as a concrete protocol change; do not claim resistance from interfaces or branding.
-6. Consider production replay and staged replacement only under a new explicit authorization; all current work stays local.
+1. Prioritize the requested hybrid authentication direction: build consensus-anchored key registration, deterministic witness commitments, independent-signer support and mandatory local-chain admission under an explicit new profile. The offline protocol alone does not protect live assets or consensus.
+2. Complete bounded debug_traceCall first, then historical transaction replay/tracing; these make contract failures and explorer internal calls diagnosable.
+3. Add peer inspection and reproducible sustained-load/storage measurements, then rerun the complete local five-validator handover with the pinned latest binary.
+4. Develop explicit storage retention and verified synchronization improvements, followed by discovery, pending-state/override support and signer availability as needed.
+5. Define public-network rules before choosing additional consensus engines or later EVM forks; implement each through explicit versioned activation.
+6. Independently review the implemented hybrid protocol and its future chain integration, including wallet migration, registration trust and transport costs; do not claim network-wide protection before mandatory admission exists.
+7. Consider production replay and staged replacement only under a new explicit authorization; all current work stays local.
 
 ## Current increment
 
-eth_createAccessList moved from unsupported to partial. It supports retained historical state, seeded/normalized access lists, explicit creation nonce, nested calls/reverts and measured gas for the returned list. It rejects unsupported fields, over-budget execution and nonconvergence. Consensus and database formats are unchanged.
+QTS Hybrid Authentication v1 implements concrete ML-DSA-65 signing/verification, preserved classical authorization, bounded detached transaction/consensus witnesses, encrypted independent seeds, authenticated binding and prior-key-approved rotation, strict context/expiry checks and caller-pinned local registry snapshots. NIST ACVP reference vectors provide independent algorithm checks. Existing chain rules, database formats and network admission are unchanged; network-wide PQ enforcement remains false.
 
-Current validation: [access-list validation](test-results/access-list-validation.json). Prior local takeover evidence is historical; it must not be relabeled as a run of the latest binary.
+Current validation: [current increment report](test-results/hybrid-auth-validation.json). Prior local takeover evidence is historical; it must not be relabeled as a run of the latest binary.

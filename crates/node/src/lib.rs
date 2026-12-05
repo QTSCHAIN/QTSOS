@@ -1,4 +1,5 @@
 pub mod archive;
+pub mod auth;
 pub mod consensus;
 pub mod diagnostics;
 pub mod network;

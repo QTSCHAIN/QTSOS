@@ -4,7 +4,7 @@
 mod common;
 #[path = "../../../tests/common/executed.rs"]
 mod executed;
-use qtsos_protocol::{keccak256, safe_rlp as r, Address, U256};
+use qtsos_protocol::{keccak256, safe_rlp as r, shieldbft::ExtraData, Address, ChainSpec, U256};
 use serde_json::{json, Value};
 use std::{fs, path::PathBuf};
 
@@ -38,6 +38,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::write(
         directory.join("genesis.json"),
         serde_json::to_vec_pretty(&genesis)?,
+    )?;
+    // Public test material: preserve an existing classical commit preimage and seal for
+    // detached hybrid authentication tests. No production signing keys or node activation.
+    let spec = ChainSpec::from_json(&serde_json::to_vec(&genesis)?)?;
+    let block = common::block(&spec.genesis, &keys, &keys, sender, None, 0);
+    let mut extra = ExtraData::decode(&block.header.extra_data)?;
+    fs::write(
+        directory.join("consensus-seal.hex"),
+        format!("0x{}", hex::encode(&extra.seals[0])),
+    )?;
+    extra.seals.clear();
+    fs::write(
+        directory.join("consensus-preimage.rlp"),
+        block.header.with_extra(&extra.encode()),
     )?;
     fs::write(
         directory.join("besu-test-key"),

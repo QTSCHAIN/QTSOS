@@ -1060,6 +1060,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
+name = "fips204"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a823e139c2d539b1b735d31cdce8b0b356671585eac3d54dec79d1d15052093b"
+dependencies = [
+ "rand_core 0.6.4",
+ "sha3",
+ "zeroize",
+]
+
+[[package]]
 name = "fixed-hash"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2201,6 +2212,7 @@ dependencies = [
  "ctr",
  "futures",
  "hex",
+ "hmac",
  "k256",
  "pbkdf2",
  "qtsos-chain",
@@ -2214,6 +2226,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "sha3",
  "snap",
  "subtle",
  "tempfile",
@@ -2229,6 +2242,7 @@ name = "qtsos-protocol"
 version = "0.5.0"
 dependencies = [
  "alloy-primitives",
+ "fips204",
  "hex",
  "k256",
  "keccak-hasher",
@@ -2237,8 +2251,10 @@ dependencies = [
  "secp256k1 0.30.0",
  "serde",
  "serde_json",
+ "sha3",
  "thiserror",
  "triehash",
+ "zeroize",
 ]
 
 [[package]]
@@ -2975,6 +2991,7 @@ checksum = "77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874"
 dependencies = [
  "digest 0.10.7",
  "keccak",
+ "zeroize",
 ]
 
 [[package]]

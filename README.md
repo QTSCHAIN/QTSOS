@@ -42,6 +42,7 @@ Command naming and existing-chain compatibility are documented in the [ShieldBFT
 | Polling filters | Log, block and pending-transaction filters; incremental polling, full log queries, cancellation, idle expiry and bounded admission history |
 | Live subscriptions | `newHeads`, `logs`, `newPendingTransactions`, cancellation, and slow-connection limits |
 | Signing and operations | Encrypted keystores, offline transaction signing, an independent signer, double-sign protection, controlled handover, health checks, and Prometheus metrics |
+| Experimental hybrid authentication | Offline ML-DSA-65 witnesses preserving classical authorization; encrypted independent PQ keys, authenticated address binding, prior-key-approved rotation and caller-pinned local registry history |
 
 High throughput and fast confirmation are engineering goals. Public TPS, latency, and capacity benchmarks have not yet been established; results depend on workload, hardware, network topology, and configuration.
 
@@ -58,7 +59,9 @@ The roadmap includes:
 3. **Asset protection:** account-to-key binding, hybrid transaction authorization, wallet integration, and explicit migration rules.
 4. **Network activation:** deterministic version and height-based activation, compatibility testing, performance measurement, and independent security review.
 
-**Current status:** `PostQuantumVerifier`, `AuthenticationPolicy`, and authentication context interfaces are reserved in the codebase. Concrete post-quantum signing, key registration, and hybrid enforcement are not implemented. Unsupported mandatory authentication policies are rejected.
+**Current status:** [QTS Hybrid Authentication v1](docs/hybrid-authentication.md) implements concrete ML-DSA-65 signing/verification, encrypted independent keys, authenticated binding and rotation, and detached witnesses for existing transactions and consensus signing preimages. The `auth` commands exercise these rules offline against a caller-pinned local registry. Original transaction bytes and hashes remain unchanged.
+
+Consensus-anchored key registration, committed witnesses, P2P sidecars, transaction/block admission, independent-signer PQ integration and coordinated network activation are not implemented. Existing compatible chain rules remain active, and unsupported mandatory chain policies are rejected. `capabilities` reports the offline implementation separately; `post_quantum_implemented` remains false for network-wide enforcement. This development protocol has not received independent production security review; no whole-network or AI attack-resistance claim is made.
 
 ## Getting Started
 
@@ -140,6 +143,7 @@ English operational references:
 - [Block receipts, transaction indices and state proofs](docs/rpc-proofs.md)
 - [Polling filter lifecycle, limits and recovery](docs/rpc-filters.md)
 - [Access list generation, gas and simulation limits](docs/rpc-access-list.md)
+- [Hybrid authentication protocol, keys, rotation and activation limits](docs/hybrid-authentication.md)
 - [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
 
 Additional detailed guides are available in Chinese:

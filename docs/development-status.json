@@ -1,6 +1,6 @@
 {
   "format": "QTSOS_DEVELOPMENT_INVENTORY_V1",
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-05",
   "scope": "QTSOS client only; current development preview; all new validation is local, production connections remain disabled, and explorer work is excluded.",
   "intentionallyDisabledRpc": [
     "eth_sendTransaction",
@@ -15,7 +15,8 @@
     "Persistent pending/queued transaction pool, local encrypted wallets and offline signing; independent signer, fencing, backup/restore and controlled handover.",
     "HTTP/WebSocket RPC, three subscription types, polling filters, receipts, indexed transactions, state proofs and a configurable retained history window.",
     "Local replacement, rollback, partitions, large-message transport and differential test systems already exist. Their reports retain the original tested binary and scope.",
-    "Access-list generation is implemented in this increment, with bounded fixed-point opcode tracing and no persistent state changes."
+    "Access-list generation uses bounded fixed-point opcode tracing at retained state with no persistent changes.",
+    "Experimental offline hybrid ML-DSA-65 verification, independent encrypted PQ keys, owner-authorized binding, prior-key-approved rotation and caller-pinned local registry snapshots are implemented. Chain admission and network activation are not enabled."
   ],
   "workItems": [
     {
@@ -157,14 +158,17 @@
     },
     {
       "id": "AUTH-01",
-      "priority": "P3",
+      "priority": "P1",
       "area": "Hybrid post-quantum authorization",
-      "status": "reserved",
-      "gap": "PostQuantumVerifier and policy/context types exist; concrete signing/verifying, registered key binding, key rotation and mandatory hybrid consensus/asset verification are absent.",
-      "nextAcceptance": "Select an algorithm suite and domain-separated encoding, add key lifecycle and wallet/consensus enforcement, then test activation/downgrade/replay/size costs.",
+      "status": "partial",
+      "gap": "Concrete ML-DSA-65, hybrid witnesses, encrypted PQ keys and authenticated local key history now exist. Consensus-anchored registration, committed witnesses, P2P transport, pool/import enforcement, independent-signer integration and EOA/contract-level wallet/permit activation remain absent.",
+      "nextAcceptance": "Specify and implement a versioned consensus registry and witness commitment on a separate local profile, integrate the signer and admission paths, and prove activation/downgrade/replay/rotation/size behavior plus contract authorization migration before any live-chain upgrade.",
       "evidence": [
         "crates/protocol/src/auth.rs",
-        "README.md"
+        "crates/protocol/src/auth/hybrid.rs",
+        "crates/protocol/src/auth/registry.rs",
+        "crates/node/src/auth.rs",
+        "docs/hybrid-authentication.md"
       ]
     },
     {
@@ -231,12 +235,14 @@
     }
   ],
   "nextOrder": [
+    "Prioritize the requested hybrid authentication direction: build consensus-anchored key registration, deterministic witness commitments, independent-signer support and mandatory local-chain admission under an explicit new profile. The offline protocol alone does not protect live assets or consensus.",
     "Complete bounded debug_traceCall first, then historical transaction replay/tracing; these make contract failures and explorer internal calls diagnosable.",
     "Add peer inspection and reproducible sustained-load/storage measurements, then rerun the complete local five-validator handover with the pinned latest binary.",
     "Develop explicit storage retention and verified synchronization improvements, followed by discovery, pending-state/override support and signer availability as needed.",
     "Define public-network rules before choosing additional consensus engines or later EVM forks; implement each through explicit versioned activation.",
-    "Implement and independently review hybrid post-quantum authorization as a concrete protocol change; do not claim resistance from interfaces or branding.",
+    "Independently review the implemented hybrid protocol and its future chain integration, including wallet migration, registration trust and transport costs; do not claim network-wide protection before mandatory admission exists.",
     "Consider production replay and staged replacement only under a new explicit authorization; all current work stays local."
   ],
-  "currentIncrement": "eth_createAccessList moved from unsupported to partial. It supports retained historical state, seeded/normalized access lists, explicit creation nonce, nested calls/reverts and measured gas for the returned list. It rejects unsupported fields, over-budget execution and nonconvergence. Consensus and database formats are unchanged."
+  "currentIncrement": "QTS Hybrid Authentication v1 implements concrete ML-DSA-65 signing/verification, preserved classical authorization, bounded detached transaction/consensus witnesses, encrypted independent seeds, authenticated binding and prior-key-approved rotation, strict context/expiry checks and caller-pinned local registry snapshots. NIST ACVP reference vectors provide independent algorithm checks. Existing chain rules, database formats and network admission are unchanged; network-wide PQ enforcement remains false.",
+  "currentValidation": "hybrid-auth-validation.json"
 }

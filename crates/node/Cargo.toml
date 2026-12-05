@@ -43,6 +43,8 @@ sha2.workspace = true
 zeroize.workspace = true
 subtle.workspace = true
 rocksdb.workspace = true
+sha3.workspace = true
+hmac.workspace = true
 
 [dev-dependencies]
 k256.workspace = true

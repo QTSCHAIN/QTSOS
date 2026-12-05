@@ -46,7 +46,7 @@ def render():
     for i, text in enumerate(status["nextOrder"], 1):
         lines.append(str(i) + ". " + text)
     lines.extend(["", "## Current increment", "", status["currentIncrement"], "",
-                  "Current validation: [access-list validation](test-results/access-list-validation.json). Prior local takeover evidence is historical; it must not be relabeled as a run of the latest binary.", ""])
+                  "Current validation: [current increment report](test-results/" + status.get("currentValidation", "access-list-validation.json") + "). Prior local takeover evidence is historical; it must not be relabeled as a run of the latest binary.", ""])
     return "\n".join(lines)
 
 

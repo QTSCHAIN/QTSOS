@@ -1,0 +1,88 @@
+{
+  "format": "QTSOS_HYBRID_AUTH_LOCAL_V1",
+  "historyWindow": null,
+  "scope": "local-only chain 188868; public test keys; no production peers",
+  "workDirectory": "/private/tmp/qtsos-shieldbft-6r7hc6pz",
+  "cases": [
+    {
+      "name": "encrypted ML-DSA keys and owner-authorized enrollment form a pinned local registry",
+      "passed": true,
+      "registryHash": "0xe3c99eba147b3f4c5cbd229abd4cfbe9eeeb0edd6211052b25a207262c01c9594ef9e1321a7759fbbc0152de2d9f6dc5",
+      "bindings": 1,
+      "chainAnchored": false
+    },
+    {
+      "name": "detached transaction bytes are preserved and stripped or tampered witnesses fail",
+      "passed": true,
+      "transactionHash": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+      "payloadBytes": 106,
+      "envelopeBytes": 3529
+    },
+    {
+      "name": "original classical commit preimage and seal remain unchanged in a phase-bound witness",
+      "passed": true
+    },
+    {
+      "name": "prior-key-approved rotation preserves history and caller-pinned digest rejects rollback",
+      "passed": true,
+      "oldValidThrough": 19,
+      "newEffectiveHeight": 20,
+      "registryHash": "0xb0722aa578f773f4202c87603c59512782f28f1157e10f1f4d655369ae605f8f6e0f5bc40f312b34a91940276ef8bfbd"
+    },
+    {
+      "name": "unactivated legacy chain still executes the exact original transaction and old executable audits it",
+      "passed": true,
+      "transactionHash": "0xd2c4865040037f0d91688e259c056f9e5bf9af20057947ee0910981718c64c2b",
+      "block": "0x2",
+      "witnessEnforcedByNode": false,
+      "previousClientDatabaseCompatible": true
+    }
+  ],
+  "passed": true,
+  "binarySha256": "13c71a208448e0f65b7ba6b26de5b5bff1f6b64fd962693b404620feb7bacb3b",
+  "capabilities": {
+    "algorithm": "ML-DSA-65",
+    "algorithm_implemented": true,
+    "chain_registry_anchored": false,
+    "consensus_enforcement": false,
+    "consensus_purposes": [
+      "proposal",
+      "prepare",
+      "commit",
+      "round_change"
+    ],
+    "encrypted_key_generation": true,
+    "hybrid_verification": true,
+    "independent_signer_integration": false,
+    "key_binding_and_rotation": true,
+    "max_payload_bytes": 1048576,
+    "max_registry_bytes": 8388608,
+    "network_activation": false,
+    "p2p_sidecars": false,
+    "protocol": "QTS Hybrid Authentication v1",
+    "registry_digest": "SHA3-384",
+    "scope": "experimental offline witnesses and authenticated local key history",
+    "suite": 1,
+    "transaction_enforcement": false,
+    "transaction_types": [
+      0,
+      1,
+      2
+    ]
+  },
+  "processes": [
+    {
+      "phase": "hybrid-legacy-validator",
+      "pid": 18316,
+      "stdout": "/private/tmp/qtsos-shieldbft-6r7hc6pz/hybrid-legacy-validator.stdout",
+      "stderr": "/private/tmp/qtsos-shieldbft-6r7hc6pz/hybrid-legacy-validator.stderr",
+      "exitCode": 0
+    }
+  ],
+  "allOwnedProcessesExited": true,
+  "allOwnedPortsClosed": true,
+  "ports": [
+    61549,
+    61550
+  ]
+}

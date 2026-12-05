@@ -1,7 +1,21 @@
-//! Authentication is independent of consensus selection. Unimplemented PQ policies fail closed.
+//! Authentication is independent of consensus selection. Legacy blocks never enable unbound PQ policies.
 use crate::{Address, Error, Result, B256};
+use serde::{Deserialize, Serialize};
+mod hybrid;
+mod mldsa;
+mod registry;
+pub use hybrid::{
+    HybridEnvelope, HybridPolicy, Purpose, VerifiedAuthorization, MAX_ENVELOPE_BYTES,
+    MAX_PAYLOAD_BYTES,
+};
+pub use mldsa::{
+    Mldsa65Secret, Mldsa65Verifier, ML_DSA_65_PUBLIC_BYTES, ML_DSA_65_SIGNATURE_BYTES,
+    ML_DSA_65_SUITE,
+};
+pub use registry::{ChainIdentity, KeyBinding, KeyRegistry, MAX_REGISTRY_BYTES};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct AuthenticationContext {
     pub genesis_hash: B256,
     pub chain_id: u64,
@@ -33,7 +47,18 @@ pub enum AuthenticationPolicy {
 }
 impl AuthenticationPolicy {
     pub fn ensure_supported(&self, height: u64) -> Result<()> {
-        match self { Self::Legacy=>Ok(()),Self::HybridRequired{activation_height,..} if height<*activation_height=>Ok(()),_=>Err(Error::Unsupported("mandatory PQ profile is reserved but not implemented; classical-only fallback refused".into())) }
+        match self { Self::Legacy=>Ok(()),Self::HybridRequired{activation_height,..} if height<*activation_height=>Ok(()),_=>Err(Error::Unsupported("mandatory hybrid chain enforcement is not activated; standalone ML-DSA support does not authorize classical-only fallback".into())) }
+    }
+}
+
+mod hex_bytes {
+    use serde::{Deserialize, Deserializer, Serializer};
+    pub fn serialize<S: Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&format!("0x{}", hex::encode(bytes)))
+    }
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<u8>, D::Error> {
+        let text = String::deserialize(deserializer)?;
+        crate::decode_hex(&text, super::MAX_ENVELOPE_BYTES).map_err(serde::de::Error::custom)
     }
 }
 

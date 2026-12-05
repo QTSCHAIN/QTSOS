@@ -2,6 +2,8 @@
 
 当前开发仍仅使用本地隔离链，未授权重新连接现网。当前能力与后续顺序见[开发清单](../../docs/development-status.md)；本目录下历史同步命令仅为工具参考。
 
+混合认证验收：`python3 tools/verify/hybrid_auth_local.py` 使用默认客户端和公开测试密钥，仅在本地执行 PQ 密钥、绑定、见证、轮换与普通链兼容性检查；可加 `--previous PATH` 验证旧版本同库审计。它明确记录链上尚未强制验证 PQ 见证，不代表现有网络已开启抗量子认证。协议与命令见[混合认证说明](../../docs/hybrid-authentication.md)。
+
 访问列表验收：`python3 tools/verify/rpc_access_list_local.py` 使用已构建的默认客户端及 `interop-fixture`，仅启动 loopback 链 188868；可加 `--previous PATH` 检查旧可执行文件同库读取。格式检查运行 `python3 tools/verify/rpc_matrix.py --check` 与 `python3 tools/verify/development_status.py --check`。
 
 `sync_history.py`负责一个普通QTSOS进程的生命周期；`differential.py`只读查询两个HTTP RPC，不发送交易、签名或管理请求。Python3仅需标准库。实际现网验证需要用户提供的peer和独立Besu只读RPC；脚本没有预置生产地址或密钥。
