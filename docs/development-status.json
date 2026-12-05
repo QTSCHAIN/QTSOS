@@ -16,7 +16,7 @@
     "HTTP/WebSocket RPC, three subscription types, polling filters, receipts, indexed transactions, state proofs and a configurable retained history window.",
     "Local replacement, rollback, partitions, large-message transport and differential test systems already exist. Their reports retain the original tested binary and scope.",
     "Access-list generation uses bounded fixed-point opcode tracing at retained state with no persistent changes.",
-    "Experimental offline hybrid ML-DSA-65 verification, independent encrypted PQ keys, owner-authorized binding, prior-key-approved rotation and caller-pinned local registry snapshots are implemented. Chain admission and network activation are not enabled."
+    "Experimental ML-DSA-65 hybrid authentication, independent encrypted PQ keys, binding and prior-key rotation; a distinct loopback-only genesis profile now commits keys/witnesses in headers and enforces transaction pool/import checks with durable witnesses and native block re-execution. Consensus signatures remain classical; pending-witness gossip and existing-chain activation are absent."
   ],
   "workItems": [
     {
@@ -161,14 +161,18 @@
       "priority": "P1",
       "area": "Hybrid post-quantum authorization",
       "status": "partial",
-      "gap": "Concrete ML-DSA-65, hybrid witnesses, encrypted PQ keys and authenticated local key history now exist. Consensus-anchored registration, committed witnesses, P2P transport, pool/import enforcement, independent-signer integration and EOA/contract-level wallet/permit activation remain absent.",
-      "nextAcceptance": "Specify and implement a versioned consensus registry and witness commitment on a separate local profile, integrate the signer and admission paths, and prove activation/downgrade/replay/rotation/size behavior plus contract authorization migration before any live-chain upgrade.",
+      "gap": "ML-DSA-65 and a distinct local transaction profile now implement header-committed key history/witnesses, paid enrollment/rotation, mandatory pool/import enforcement, persistence and native block sync. Hybrid consensus signatures, independent-signer PQ integration, pending-witness gossip, scalable registry storage, contract wallet/permit migration and existing-chain activation remain absent.",
+      "nextAcceptance": "Integrate hybrid validator messages with the independent signer and anti-double-sign journal, specify bounded pending-witness transport, and validate stripping/replay/rotation, copied signer state and quorum faults locally; require separate account/contract migration and existing-chain activation specifications.",
       "evidence": [
         "crates/protocol/src/auth.rs",
         "crates/protocol/src/auth/hybrid.rs",
         "crates/protocol/src/auth/registry.rs",
         "crates/node/src/auth.rs",
-        "docs/hybrid-authentication.md"
+        "docs/hybrid-authentication.md",
+        "crates/protocol/src/auth/chain.rs",
+        "crates/chain/src/auth.rs",
+        "docs/hybrid-chain.md",
+        "docs/test-results/hybrid-chain-validation.json"
       ]
     },
     {
@@ -235,14 +239,14 @@
     }
   ],
   "nextOrder": [
-    "Prioritize the requested hybrid authentication direction: build consensus-anchored key registration, deterministic witness commitments, independent-signer support and mandatory local-chain admission under an explicit new profile. The offline protocol alone does not protect live assets or consensus.",
+    "Continue the requested hybrid direction with independent-signer-backed consensus authentication and pending-witness gossip. The distinct local transaction profile is implemented; classical consensus, contract authorizations and existing networks are not upgraded by it.",
     "Complete bounded debug_traceCall first, then historical transaction replay/tracing; these make contract failures and explorer internal calls diagnosable.",
     "Add peer inspection and reproducible sustained-load/storage measurements, then rerun the complete local five-validator handover with the pinned latest binary.",
     "Develop explicit storage retention and verified synchronization improvements, followed by discovery, pending-state/override support and signer availability as needed.",
     "Define public-network rules before choosing additional consensus engines or later EVM forks; implement each through explicit versioned activation.",
-    "Independently review the implemented hybrid protocol and its future chain integration, including wallet migration, registration trust and transport costs; do not claim network-wide protection before mandatory admission exists.",
+    "Independently review both implemented hybrid layers and the next consensus increment, including first-enrollment trust, wallet/permit migration, scalable registry storage and transport/verification costs; require explicit existing-chain migration before any network-wide protection claim.",
     "Consider production replay and staged replacement only under a new explicit authorization; all current work stays local."
   ],
-  "currentIncrement": "QTS Hybrid Authentication v1 implements concrete ML-DSA-65 signing/verification, preserved classical authorization, bounded detached transaction/consensus witnesses, encrypted independent seeds, authenticated binding and prior-key-approved rotation, strict context/expiry checks and caller-pinned local registry snapshots. NIST ACVP reference vectors provide independent algorithm checks. Existing chain rules, database formats and network admission are unchanged; network-wide PQ enforcement remains false.",
-  "currentValidation": "hybrid-auth-validation.json"
+  "currentIncrement": "QTS Hybrid Transactions v1 adds a distinct loopback-only genesis profile with genesis-bound bootstrap keys, SHA3-384 header registry commitments, compact ML-DSA-65 transaction witnesses, paid full-transaction-authorized enrollment/rotation, mandatory pool/import checks, atomic schema-4/5 persistence, witness journal recovery and native block re-execution. Legacy rules and schemas 2/3 remain compatible. Consensus signatures, pending-witness gossip, contract permits and existing-chain activation remain outside implemented protection.",
+  "currentValidation": "hybrid-chain-validation.json"
 }

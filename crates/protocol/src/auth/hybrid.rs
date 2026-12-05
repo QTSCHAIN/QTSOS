@@ -161,12 +161,24 @@ impl HybridEnvelope {
                 "hybrid policy suite is unsupported or not active at evaluation height".into(),
             ));
         }
+        let (epoch, public) = registry.key_at(self.context.signer, at)?;
+        self.verify_selected_key(registry.identity(), at, purpose, round, epoch, public)
+    }
+    pub(crate) fn verify_selected_key(
+        &self,
+        identity: &super::ChainIdentity,
+        at: u64,
+        purpose: Purpose,
+        round: u64,
+        epoch: u64,
+        public: &[u8],
+    ) -> Result<VerifiedAuthorization> {
         let actual = self.validate_classical()?;
         let c = &self.context;
         if actual != purpose
             || c.round != round
-            || c.chain_id != registry.identity().chain_id
-            || c.genesis_hash != registry.identity().genesis_hash
+            || c.chain_id != identity.chain_id
+            || c.genesis_hash != identity.genesis_hash
             || at < c.height
             || at > self.valid_until
         {
@@ -174,7 +186,6 @@ impl HybridEnvelope {
                 "hybrid chain, purpose, round or evaluation height mismatch",
             ));
         }
-        let (epoch, public) = registry.key_at(c.signer, at)?;
         if epoch != c.key_epoch {
             return Err(invalid(
                 "hybrid key epoch is not active at evaluation height",

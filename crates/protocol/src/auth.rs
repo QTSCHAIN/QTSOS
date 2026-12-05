@@ -1,9 +1,15 @@
 //! Authentication is independent of consensus selection. Legacy blocks never enable unbound PQ policies.
 use crate::{Address, Error, Result, B256};
 use serde::{Deserialize, Serialize};
+mod chain;
 mod hybrid;
 mod mldsa;
 mod registry;
+pub use chain::{
+    registration_binding, registration_input, transaction_key, verify_transaction_witness,
+    BlockAuthentication, CompactWitness, HybridConfig, MAX_BLOCK_AUTH_BYTES, MAX_BLOCK_WITNESSES,
+    MAX_HYBRID_TRANSACTIONS, MAX_REGISTRATIONS_PER_BLOCK, REGISTRY_ADDRESS,
+};
 pub use hybrid::{
     HybridEnvelope, HybridPolicy, Purpose, VerifiedAuthorization, MAX_ENVELOPE_BYTES,
     MAX_PAYLOAD_BYTES,
@@ -12,7 +18,7 @@ pub use mldsa::{
     Mldsa65Secret, Mldsa65Verifier, ML_DSA_65_PUBLIC_BYTES, ML_DSA_65_SIGNATURE_BYTES,
     ML_DSA_65_SUITE,
 };
-pub use registry::{ChainIdentity, KeyBinding, KeyRegistry, MAX_REGISTRY_BYTES};
+pub use registry::{ChainIdentity, GenesisKey, KeyBinding, KeyRegistry, MAX_REGISTRY_BYTES};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -47,7 +53,7 @@ pub enum AuthenticationPolicy {
 }
 impl AuthenticationPolicy {
     pub fn ensure_supported(&self, height: u64) -> Result<()> {
-        match self { Self::Legacy=>Ok(()),Self::HybridRequired{activation_height,..} if height<*activation_height=>Ok(()),_=>Err(Error::Unsupported("mandatory hybrid chain enforcement is not activated; standalone ML-DSA support does not authorize classical-only fallback".into())) }
+        match self { Self::Legacy=>Ok(()),Self::HybridRequired{activation_height,..} if height<*activation_height=>Ok(()),_=>Err(Error::Unsupported("mandatory PQ consensus enforcement is not implemented; transaction-only profiles do not authorize classical-only consensus fallback".into())) }
     }
 }
 

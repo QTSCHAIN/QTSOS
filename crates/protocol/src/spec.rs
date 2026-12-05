@@ -10,6 +10,7 @@ pub const BFT_MIX: B256 =
 
 #[derive(Clone, Debug)]
 pub struct ChainSpec {
+    pub hybrid: Option<crate::auth::HybridConfig>,
     pub chain_id: u64,
     pub block_period: u64,
     pub request_timeout: u64,
@@ -85,6 +86,7 @@ impl ChainSpec {
                 "basefeepergas",
                 "contractsizelimit",
                 "qbft",
+                "qtshybrid",
             ]
             .contains(&key.as_str())
             {
@@ -162,6 +164,16 @@ impl ChainSpec {
             c.get("chainid")
                 .ok_or_else(|| invalid("chainId required"))?,
         )?;
+        let hybrid = c
+            .get("qtshybrid")
+            .map(|v| {
+                serde_json::from_value::<crate::auth::HybridConfig>(v.clone())
+                    .map_err(|_| invalid("invalid qtsHybrid genesis profile"))
+            })
+            .transpose()?;
+        if let Some(profile) = &hybrid {
+            profile.validate()?;
+        }
         let block_period = q
             .get("blockperiodseconds")
             .map(u64q)
@@ -340,12 +352,30 @@ impl ChainSpec {
             ),
         ];
         let genesis = Header::decode(&r::list(&fields))?;
+        let genesis_extra = crate::shieldbft::ExtraData::decode(&genesis.extra_data)?;
+        match (&hybrid, genesis_extra.hybrid) {
+            (None, None) => {}
+            (Some(profile), Some(bytes)) if bytes == profile.genesis_extension()? => {}
+            _ => {
+                return Err(invalid(
+                    "genesis header does not commit the exact hybrid profile",
+                ))
+            }
+        }
+        if hybrid.is_some()
+            && genesis_alloc
+                .get(&crate::auth::REGISTRY_ADDRESS)
+                .is_some_and(|a| !a.code.is_empty())
+        {
+            return Err(invalid("hybrid registry address must have no EVM code"));
+        }
         if genesis.difficulty != U256::from(1) || genesis.mix_hash != BFT_MIX {
             return Err(invalid(
                 "unexpected ShieldBFT genesis difficulty or mixHash",
             ));
         }
         Ok(Self {
+            hybrid,
             chain_id,
             block_period,
             request_timeout,

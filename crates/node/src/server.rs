@@ -304,6 +304,18 @@ fn execute(node: &Node, method: &str, params: &[Value], reply: bool) -> RpcResul
         let raw = bytes(arg(params, 0)?, node.resources.max_transaction_bytes)?;
         return Ok(json!(node.submit(raw, None)?));
     }
+    if method == "qtsos_sendHybridTransaction" {
+        let raw = bytes(arg(params, 0)?, qtsos_protocol::auth::MAX_ENVELOPE_BYTES)?;
+        return Ok(json!(node.submit_hybrid(
+            qtsos_protocol::auth::HybridEnvelope::decode(&raw)?
+        )?));
+    }
+    if method == "qtsos_getHybridState" {
+        let state = node.state()?;
+        return Ok(state
+            .chain
+            .hybrid_summary(params.first().map(address).transpose()?)?);
+    }
     let mut state = node.state()?;
     let sync_ceiling = state.sync_ceiling;
     let crate::service::NodeState {

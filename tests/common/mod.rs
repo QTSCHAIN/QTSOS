@@ -21,6 +21,7 @@ pub fn keys(n: u8) -> Vec<SigningKey> {
 }
 pub fn genesis_json(keys: &[SigningKey], alloc: Value, epoch: u64) -> Vec<u8> {
     let extra = ExtraData {
+        hybrid: None,
         vanity: vec![0; 32],
         validators: keys.iter().map(address).collect(),
         vote: None,
@@ -55,6 +56,7 @@ pub fn block(
     round: u64,
 ) -> Block {
     let extra = ExtraData {
+        hybrid: None,
         vanity: vec![0; 32],
         validators: validators.iter().map(address).collect(),
         vote,

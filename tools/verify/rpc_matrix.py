@@ -14,7 +14,7 @@ def render():
         "Generated from `crates/node/src/rpc-compatibility.json` by `tools/verify/rpc_matrix.py`.",
         "The runtime serves this catalog through `qtsos_rpcCapabilities`. Both transports enforce its parameter counts.", "",
         "This is a method and parameter compatibility inventory, not a claim of complete Ethereum RPC support.",
-        "`supported` describes the documented scope; `partial` has the restrictions shown below; `conditional` requires explicit validator configuration.", "",
+        "`supported` describes the documented scope; `partial` has the restrictions shown below; `conditional` requires the documented validator configuration or experimental protocol profile.", "",
         "## State selectors", "",
         "State reads and simulations accept `latest`, `safe`, `finalized`, `earliest`, a hex block number, `{blockNumber: quantity}`, or `{blockHash: data, requireCanonical?: bool}`.",
         "The default is `latest`. All stored blocks are canonical and finalized. `safe` and `finalized` select the head.",

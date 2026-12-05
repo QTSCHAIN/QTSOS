@@ -29,6 +29,8 @@ pub(crate) struct HistoryPolicy {
 
 #[derive(Clone, Serialize, Deserialize)]
 pub(crate) struct Metadata {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hybrid_registry: Option<String>,
     pub format: String,
     pub version: u32,
     pub chain_id: u64,
@@ -46,7 +48,11 @@ pub(crate) struct Metadata {
 
 fn rules_hash(spec: &ChainSpec) -> Result<B256> {
     Ok(keccak256(r::list(&[
-        r::bytes(b"qtsos-london-qbft-v1"),
+        r::bytes(if spec.hybrid.is_some() {
+            b"qtsos-london-shieldbft-hybrid-v1"
+        } else {
+            b"qtsos-london-qbft-v1"
+        }),
         r::number(spec.chain_id),
         r::bytes(spec.genesis.hash()?.as_slice()),
         r::number(spec.block_period),
@@ -64,9 +70,18 @@ fn rules_hash(spec: &ChainSpec) -> Result<B256> {
 impl Metadata {
     pub fn genesis(spec: &ChainSpec, validators: ValidatorSnapshot) -> Result<Self> {
         let hash = spec.genesis.hash()?;
+        let hybrid_registry = if let Some(registry) = crate::auth::genesis_registry(spec)? {
+            Some(
+                String::from_utf8(registry.to_json()?)
+                    .map_err(|_| invalid("registry JSON encoding failed"))?,
+            )
+        } else {
+            None
+        };
         Ok(Self {
+            hybrid_registry,
             format: FORMAT.into(),
-            version: VERSION,
+            version: if spec.hybrid.is_some() { 4 } else { VERSION },
             chain_id: spec.chain_id,
             genesis_hash: hash,
             rules_hash: rules_hash(spec)?,
@@ -79,19 +94,23 @@ impl Metadata {
         })
     }
     fn validate(&self, spec: &ChainSpec) -> Result<()> {
-        if self.format != FORMAT || !matches!(self.version, 1..=3) {
+        if self.format != FORMAT
+            || !matches!(self.version, 1..=5)
+            || ((self.version >= 4) != spec.hybrid.is_some())
+        {
             return Err(invalid(
                 "unknown QTSOS database format/version; no automatic migration",
             ));
         }
         match (&self.state_history, self.version) {
-            (None, 1 | 2) => {}
-            (Some(policy), 3)
+            (None, 1 | 2 | 4) => {}
+            (Some(policy), 3 | 5)
                 if (2..=crate::MAX_HISTORY_WINDOW).contains(&policy.window)
                     && policy.earliest <= self.head_number
                     && policy.earliest >= self.head_number.saturating_sub(policy.window - 1) => {}
             _ => return Err(invalid("invalid state history metadata/version")),
         }
+        crate::auth::checkpoint(spec, &self.hybrid_registry)?;
         if self.chain_id != spec.chain_id
             || self.genesis_hash != spec.genesis.hash()?
             || self.rules_hash != rules_hash(spec)?

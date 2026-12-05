@@ -54,7 +54,17 @@ impl Chain {
         }
         self.store.validate_root(self.head.state_root)?;
         let mut meta = self.metadata.clone();
-        meta.version = if window == 1 { 2 } else { 3 };
+        meta.version = if self.spec().hybrid.is_some() {
+            if window == 1 {
+                4
+            } else {
+                5
+            }
+        } else if window == 1 {
+            2
+        } else {
+            3
+        };
         meta.state_history = (window > 1).then_some(HistoryPolicy {
             window,
             earliest: current

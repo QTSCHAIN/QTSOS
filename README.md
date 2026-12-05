@@ -42,7 +42,7 @@ Command naming and existing-chain compatibility are documented in the [ShieldBFT
 | Polling filters | Log, block and pending-transaction filters; incremental polling, full log queries, cancellation, idle expiry and bounded admission history |
 | Live subscriptions | `newHeads`, `logs`, `newPendingTransactions`, cancellation, and slow-connection limits |
 | Signing and operations | Encrypted keystores, offline transaction signing, an independent signer, double-sign protection, controlled handover, health checks, and Prometheus metrics |
-| Experimental hybrid authentication | Offline ML-DSA-65 witnesses preserving classical authorization; encrypted independent PQ keys, authenticated address binding, prior-key-approved rotation and caller-pinned local registry history |
+| Experimental hybrid authentication | ML-DSA-65 witnesses preserving classical authorization; encrypted PQ keys and key rotation; opt-in loopback chain profile with header-committed registry, mandatory transaction admission and persistent witnesses |
 
 High throughput and fast confirmation are engineering goals. Public TPS, latency, and capacity benchmarks have not yet been established; results depend on workload, hardware, network topology, and configuration.
 
@@ -59,9 +59,9 @@ The roadmap includes:
 3. **Asset protection:** account-to-key binding, hybrid transaction authorization, wallet integration, and explicit migration rules.
 4. **Network activation:** deterministic version and height-based activation, compatibility testing, performance measurement, and independent security review.
 
-**Current status:** [QTS Hybrid Authentication v1](docs/hybrid-authentication.md) implements concrete ML-DSA-65 signing/verification, encrypted independent keys, authenticated binding and rotation, and detached witnesses for existing transactions and consensus signing preimages. The `auth` commands exercise these rules offline against a caller-pinned local registry. Original transaction bytes and hashes remain unchanged.
+**Current status:** [QTS Hybrid Authentication v1](docs/hybrid-authentication.md) implements ML-DSA-65 signing/verification, encrypted independent keys and authenticated binding/rotation. [QTS Hybrid Transactions v1](docs/hybrid-chain.md) adds a distinct, opt-in local genesis profile: header-committed key history and transaction witnesses, paid enrollment/rotation, mandatory pool/import verification, crash-safe witness persistence and native P2P block re-execution. Original raw transaction bytes and hashes remain unchanged. The default legacy profile retains its existing rules and database compatibility.
 
-Consensus-anchored key registration, committed witnesses, P2P sidecars, transaction/block admission, independent-signer PQ integration and coordinated network activation are not implemented. Existing compatible chain rules remain active, and unsupported mandatory chain policies are rejected. `capabilities` reports the offline implementation separately; `post_quantum_implemented` remains false for network-wide enforcement. This development protocol has not received independent production security review; no whole-network or AI attack-resistance claim is made.
+Hybrid consensus signing, independent-signer PQ integration, pending-witness gossip, contract-level wallet/permit migration and existing-chain activation remain incomplete. Submit local-profile envelopes directly to a validator; read-only RPC nodes do not forward them. This profile is restricted to loopback and finite laboratory resource limits. `capabilities` reports each scope separately; `post_quantum_implemented` remains false for whole-system protection. No independent production security review or whole-network or AI attack-resistance claim is made.
 
 ## Getting Started
 
@@ -144,6 +144,7 @@ English operational references:
 - [Polling filter lifecycle, limits and recovery](docs/rpc-filters.md)
 - [Access list generation, gas and simulation limits](docs/rpc-access-list.md)
 - [Hybrid authentication protocol, keys, rotation and activation limits](docs/hybrid-authentication.md)
+- [Local hybrid transaction chain, registry, admission and transport limits](docs/hybrid-chain.md)
 - [ShieldBFT compatibility](docs/shieldbft-compatibility.md)
 
 Additional detailed guides are available in Chinese:

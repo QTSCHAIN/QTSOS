@@ -32,6 +32,9 @@ impl Default for PoolConfig {
 }
 #[derive(Clone, Debug)]
 pub struct PoolTransaction {
+    pub hybrid: Option<qtsos_protocol::auth::HybridEnvelope>,
+    extra_bytes: usize,
+    admitted_ms: u64,
     pub raw: Vec<u8>,
     pub transaction: SignedTransaction,
     inserted: Instant,
@@ -109,7 +112,7 @@ impl TransactionPool {
                 .checked_sub(age)
                 .ok_or_else(|| error("pool recovery clock overflow"))?;
             if pool
-                .insert_at(entry.raw, chain, entry.timestamp_ms, inserted)
+                .insert_at(entry.raw, chain, entry.timestamp_ms, inserted, entry.hybrid)
                 .is_err()
             {
                 discarded.push(entry.hash);
@@ -135,7 +138,20 @@ impl TransactionPool {
         self.entries.values()
     }
     pub fn insert(&mut self, raw: Vec<u8>, chain: &Chain) -> Result<(B256, bool)> {
-        self.insert_at(raw, chain, timestamp_ms()?, Instant::now())
+        self.insert_at(raw, chain, timestamp_ms()?, Instant::now(), None)
+    }
+    pub fn insert_hybrid(
+        &mut self,
+        envelope: qtsos_protocol::auth::HybridEnvelope,
+        chain: &Chain,
+    ) -> Result<(B256, bool)> {
+        self.insert_at(
+            envelope.payload.clone(),
+            chain,
+            timestamp_ms()?,
+            Instant::now(),
+            Some(envelope),
+        )
     }
     fn insert_at(
         &mut self,
@@ -143,6 +159,7 @@ impl TransactionPool {
         chain: &Chain,
         timestamp: u64,
         inserted: Instant,
+        hybrid: Option<qtsos_protocol::auth::HybridEnvelope>,
     ) -> Result<(B256, bool)> {
         self.ensure_healthy()?;
         if raw.len() > self.config.max_transaction_bytes {
@@ -153,10 +170,32 @@ impl TransactionPool {
             return Err(error("zero fee cap rejected by local pool policy"));
         }
         let hash = transaction.hash;
-        if self.entries.contains_key(&hash) {
+        chain.validate_pool_transaction(&transaction)?;
+        chain.validate_pool_auth(&raw, hybrid.as_ref())?;
+        let encoded = hybrid.as_ref().map(|e| e.encode()).transpose()?;
+        let extra_bytes = encoded.as_ref().map(Vec::len).unwrap_or(0);
+        if let Some(previous) = self.entries.get(&hash) {
+            if hybrid.is_some()
+                && previous.hybrid.as_ref().map(|e| e.encode()).transpose()? != encoded
+            {
+                let next = self.bytes - previous.extra_bytes + extra_bytes;
+                if next > self.config.max_bytes {
+                    return Err(error("pool witness refresh exceeds byte limit"));
+                }
+                if let Some(j) = &mut self.journal {
+                    j.update(
+                        &[],
+                        Some((hash, previous.admitted_ms, &raw, hybrid.as_ref())),
+                    )?;
+                }
+                if let Some(e) = self.entries.get_mut(&hash) {
+                    e.hybrid = hybrid;
+                    e.extra_bytes = extra_bytes;
+                }
+                self.bytes = next;
+            }
             return Ok((hash, false));
         }
-        chain.validate_pool_transaction(&transaction)?;
         let state_nonce = chain
             .account_info(transaction.signer)?
             .map(|account| account.nonce)
@@ -183,12 +222,12 @@ impl TransactionPool {
         }
         let old_bytes = replacement
             .and_then(|id| self.entries.get(&id))
-            .map(|entry| entry.raw.len())
+            .map(|entry| entry.raw.len() + entry.extra_bytes)
             .unwrap_or(0);
         let next_bytes = self
             .bytes
             .checked_sub(old_bytes)
-            .and_then(|size| size.checked_add(raw.len()))
+            .and_then(|size| size.checked_add(raw.len() + extra_bytes))
             .ok_or_else(|| error("pool byte accounting overflow"))?;
         if next_bytes > self.config.max_bytes
             || (replacement.is_none() && self.entries.len() >= self.config.max_transactions)
@@ -217,7 +256,7 @@ impl TransactionPool {
         if let Some(journal) = &mut self.journal {
             journal.update(
                 &replacement.into_iter().collect::<Vec<_>>(),
-                Some((hash, timestamp, &raw)),
+                Some((hash, timestamp, &raw, hybrid.as_ref())),
             )?;
         }
         if let Some(old) = replacement {
@@ -231,6 +270,9 @@ impl TransactionPool {
         self.entries.insert(
             hash,
             PoolTransaction {
+                hybrid,
+                extra_bytes,
+                admitted_ms: timestamp,
                 raw,
                 transaction,
                 inserted,
@@ -240,7 +282,7 @@ impl TransactionPool {
     }
     fn remove_memory(&mut self, hash: B256) {
         if let Some(entry) = self.entries.remove(&hash) {
-            self.bytes -= entry.raw.len();
+            self.bytes -= entry.raw.len() + entry.extra_bytes;
             if let Some(account) = self.by_sender.get_mut(&entry.transaction.signer) {
                 account.remove(&entry.transaction.nonce);
                 if account.is_empty() {
@@ -262,6 +304,9 @@ impl TransactionPool {
                 if let Some(entry) = self.entries.get(hash) {
                     if entry.inserted.elapsed() > self.config.lifetime
                         || chain.validate_pool_transaction(&entry.transaction).is_err()
+                        || chain
+                            .validate_pool_auth(&entry.raw, entry.hybrid.as_ref())
+                            .is_err()
                     {
                         remove.insert(*hash);
                         continue;

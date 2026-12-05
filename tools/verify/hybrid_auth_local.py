@@ -43,8 +43,8 @@ class HybridCheck(Check):
         self.report["binarySha256"] = hashlib.sha256(current.read_bytes()).hexdigest()
         assert caps["post_quantum"]["algorithm_implemented"] is True
         assert caps["post_quantum"]["hybrid_verification"] is True
-        for name in ["network_activation", "consensus_enforcement", "transaction_enforcement",
-                     "p2p_sidecars", "chain_registry_anchored", "independent_signer_integration"]:
+        for name in ["network_activation", "consensus_enforcement",
+                     "p2p_sidecars", "independent_signer_integration"]:
             assert caps["post_quantum"][name] is False
         assert caps["post_quantum_implemented"] is False
         assert caps["storage"]["bonsai_import_tools"] is False

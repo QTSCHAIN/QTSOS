@@ -695,6 +695,20 @@
       "notes": "Canonical commit certificate signers."
     },
     {
+      "method": "qtsos_getHybridState",
+      "status": "conditional",
+      "minParams": 0,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "signer?"
+      ],
+      "notes": "Experimental hybrid profile only. Returns the head-bound registry root and policy, optionally the key effective at the next height. This is a registry summary, not an EVM trie membership proof; no historical selector."
+    },
+    {
       "method": "qtsos_health",
       "status": "supported",
       "minParams": 0,
@@ -731,6 +745,20 @@
       ],
       "parameters": [],
       "notes": "QTSOS extension; state history policy is read-only through RPC."
+    },
+    {
+      "method": "qtsos_sendHybridTransaction",
+      "status": "conditional",
+      "minParams": 1,
+      "maxParams": 1,
+      "transports": [
+        "http",
+        "websocket"
+      ],
+      "parameters": [
+        "canonical QTSHA001 hex envelope"
+      ],
+      "notes": "Experimental loopback-only hybrid genesis profile. Verifies original transaction and PQ witness at the next block, persists both in the pool, returns the unchanged Ethereum transaction hash. Raw witness gossip is not implemented; committed header witnesses synchronize with blocks. Pool admission is not finalization."
     },
     {
       "method": "qtsos_stateHistory",

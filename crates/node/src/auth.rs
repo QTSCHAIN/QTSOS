@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 pub fn capabilities() -> Value {
-    json!({"protocol":"QTS Hybrid Authentication v1","scope":"experimental offline witnesses and authenticated local key history","algorithm":"ML-DSA-65","suite":ML_DSA_65_SUITE,"algorithm_implemented":true,"hybrid_verification":true,"encrypted_key_generation":true,"key_binding_and_rotation":true,"registry_digest":"SHA3-384","transaction_types":[0,1,2],"consensus_purposes":["proposal","prepare","commit","round_change"],"max_payload_bytes":MAX_PAYLOAD_BYTES,"max_registry_bytes":MAX_REGISTRY_BYTES,"chain_registry_anchored":false,"consensus_enforcement":false,"transaction_enforcement":false,"p2p_sidecars":false,"independent_signer_integration":false,"network_activation":false})
+    json!({"protocol":"QTS Hybrid Authentication v1","scope":"offline witnesses and opt-in loopback QTS Hybrid Transactions v1","algorithm":"ML-DSA-65","suite":ML_DSA_65_SUITE,"algorithm_implemented":true,"hybrid_verification":true,"encrypted_key_generation":true,"key_binding_and_rotation":true,"registry_digest":"SHA3-384","transaction_types":[0,1,2],"consensus_purposes":["proposal","prepare","commit","round_change"],"max_payload_bytes":MAX_PAYLOAD_BYTES,"max_registry_bytes":MAX_REGISTRY_BYTES,"chain_registry_anchored":true,"consensus_enforcement":false,"transaction_enforcement":true,"p2p_sidecars":false,"block_header_witness_transport":true,"transaction_witness_gossip":false,"independent_signer_integration":false,"network_activation":false,"default_profile":"legacy","local_profile":{"name":"QTS Hybrid Transactions v1","activation_supported":true,"loopback_only":true,"database_versions":[4,5],"max_block_witnesses":qtsos_protocol::auth::MAX_BLOCK_WITNESSES,"max_block_auth_bytes":qtsos_protocol::auth::MAX_BLOCK_AUTH_BYTES,"max_registrations_per_block":qtsos_protocol::auth::MAX_REGISTRATIONS_PER_BLOCK,"max_transactions_per_block":qtsos_protocol::auth::MAX_HYBRID_TRANSACTIONS}})
 }
 
 #[derive(Args)]
@@ -118,6 +118,31 @@ pub struct VerifyArgs {
 }
 #[derive(Subcommand)]
 pub enum Command {
+    /// Create a distinct loopback-only experimental genesis with committed bootstrap PQ keys.
+    LocalGenesis {
+        #[arg(long)]
+        genesis: PathBuf,
+        #[arg(long)]
+        genesis_keys: PathBuf,
+        #[arg(long)]
+        activation_height: u64,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Export the chain-committed registry from a stopped local database.
+    ExportRegistry {
+        #[arg(long)]
+        genesis: PathBuf,
+        #[arg(long)]
+        chain_dir: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Encode a paid registry transaction's canonical calldata; still needs transaction signing and a PQ witness.
+    RegistrationData {
+        #[arg(long)]
+        binding: PathBuf,
+    },
     /// Create an encrypted independent ML-DSA-65 seed; never prints secret material.
     Keygen {
         #[command(flatten)]
@@ -187,6 +212,67 @@ fn read_envelope(path: &Path) -> Result<HybridEnvelope> {
 }
 pub fn run(command: Command) -> Result<Value> {
     match command {
+        Command::LocalGenesis {
+            genesis,
+            genesis_keys,
+            activation_height,
+            out,
+        } => {
+            let mut value: Value =
+                serde_json::from_slice(&crate::read_bounded(&genesis, 16 * 1024 * 1024)?)?;
+            let mut keys: Vec<qtsos_protocol::auth::GenesisKey> =
+                serde_json::from_slice(&crate::read_bounded(&genesis_keys, 128 * 1024)?)?;
+            keys.sort_by_key(|k| k.signer);
+            let profile = qtsos_protocol::auth::HybridConfig {
+                version: 1,
+                suite: 1,
+                activation_height,
+                genesis_keys: keys,
+            };
+            let extra = value["extraData"]
+                .as_str()
+                .ok_or_else(|| error("genesis extraData missing"))?;
+            let mut extra = qtsos_protocol::shieldbft::ExtraData::decode(
+                &qtsos_protocol::decode_hex(extra, 1024 * 1024)?,
+            )?;
+            extra.hybrid = Some(profile.genesis_extension()?);
+            value["extraData"] = json!(format!("0x{}", hex::encode(extra.encode())));
+            value["config"]["qtsHybrid"] = serde_json::to_value(profile)?;
+            let bytes = serde_json::to_vec_pretty(&value)?;
+            let spec = ChainSpec::from_json(&bytes)?;
+            wallet::write_private(&out, &bytes)?;
+            Ok(
+                json!({"genesis":out,"chainId":spec.chain_id,"genesisHash":spec.genesis.hash()?,"profile":"QTS Hybrid Transactions v1","loopbackOnly":true,"activationHeight":activation_height,"existingChainModified":false}),
+            )
+        }
+        Command::ExportRegistry {
+            genesis,
+            chain_dir,
+            out,
+        } => {
+            if !chain_dir.join("chain.db/CURRENT").is_file() {
+                return Err(error("chain database missing"));
+            }
+            let spec = ChainSpec::from_json(&crate::read_bounded(&genesis, 16 * 1024 * 1024)?)?;
+            let chain = qtsos_chain::Chain::open(&chain_dir, spec)?;
+            let mut output = output_registry(
+                chain
+                    .hybrid_registry()
+                    .ok_or_else(|| error("hybrid chain profile is not configured"))?,
+                &out,
+            )?;
+            output["chainAnchored"] = json!(true);
+            output["blockNumber"] = json!(chain.head().number);
+            output["blockHash"] = json!(chain.head().hash()?);
+            Ok(output)
+        }
+        Command::RegistrationData { binding } => {
+            let binding: KeyBinding =
+                serde_json::from_slice(&crate::read_bounded(&binding, 32 * 1024)?)?;
+            Ok(
+                json!({"to":qtsos_protocol::auth::REGISTRY_ADDRESS,"value":"0x0","input":format!("0x{}",hex::encode(qtsos_protocol::auth::registration_input(&binding)?)),"requiresFullTransactionWitness":true,"broadcast":false}),
+            )
+        }
         Command::Keygen { key } => {
             keystore::create(&key.pq_keystore, &wallet::password(&key.pq_password_file)?)
         }
@@ -273,7 +359,13 @@ pub fn run(command: Command) -> Result<Value> {
                     qtsos_protocol::decode_hex(std::str::from_utf8(&bytes)?.trim(), 65)?;
                 (recover_address(keccak256(&payload), &signature)?, signature)
             };
-            let (epoch, public) = registry.key_at(signer, args.from_height)?;
+            let (epoch, public) = if purpose == Purpose::Transaction {
+                qtsos_protocol::auth::transaction_key(&registry, &payload, args.from_height)?
+            } else {
+                registry
+                    .key_at(signer, args.from_height)
+                    .map(|(e, p)| (e, p.to_vec()))?
+            };
             let secret = keystore::load(
                 &args.key.pq_keystore,
                 &wallet::password(&args.key.pq_password_file)?,
@@ -300,16 +392,24 @@ pub fn run(command: Command) -> Result<Value> {
                 classical,
                 &secret,
             )?;
-            let verified = envelope.verify_at(
-                &registry,
-                HybridPolicy {
-                    activation_height: 0,
-                    suite_id: ML_DSA_65_SUITE,
-                },
-                args.from_height,
-                purpose,
-                args.round,
-            )?;
+            let verified = if purpose == Purpose::Transaction {
+                qtsos_protocol::auth::verify_transaction_witness(
+                    &registry,
+                    &envelope,
+                    args.from_height,
+                )?
+            } else {
+                envelope.verify_at(
+                    &registry,
+                    HybridPolicy {
+                        activation_height: 0,
+                        suite_id: ML_DSA_65_SUITE,
+                    },
+                    args.from_height,
+                    purpose,
+                    args.round,
+                )?
+            };
             let bytes = envelope.encode()?;
             wallet::write_private(&args.out, &bytes)?;
             Ok(
@@ -319,16 +419,29 @@ pub fn run(command: Command) -> Result<Value> {
         Command::Verify { args } => {
             let registry = load_registry(&args.registry)?;
             let envelope = read_envelope(&args.envelope)?;
-            let authorization = envelope.verify_at(
-                &registry,
-                HybridPolicy {
-                    activation_height: args.activation_height,
-                    suite_id: ML_DSA_65_SUITE,
-                },
-                args.at_height,
-                args.purpose.into(),
-                args.round,
-            )?;
+            let purpose: Purpose = args.purpose.into();
+            let authorization =
+                if purpose == Purpose::Transaction && !registry.genesis_keys().is_empty() {
+                    if args.round != 0 || args.at_height < args.activation_height {
+                        return Err(error("transaction policy round or activation mismatch"));
+                    }
+                    qtsos_protocol::auth::verify_transaction_witness(
+                        &registry,
+                        &envelope,
+                        args.at_height,
+                    )?
+                } else {
+                    envelope.verify_at(
+                        &registry,
+                        HybridPolicy {
+                            activation_height: args.activation_height,
+                            suite_id: ML_DSA_65_SUITE,
+                        },
+                        args.at_height,
+                        purpose,
+                        args.round,
+                    )?
+                };
             Ok(
                 json!({"verified":true,"authorization":authorization,"registryHash":format!("0x{}",hex::encode(registry.digest()?)),"chainEnforced":false,"transactionStateValidated":false,"validatorMembershipValidated":false}),
             )

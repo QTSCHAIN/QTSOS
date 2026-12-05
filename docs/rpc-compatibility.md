@@ -4,7 +4,7 @@ Generated from `crates/node/src/rpc-compatibility.json` by `tools/verify/rpc_mat
 The runtime serves this catalog through `qtsos_rpcCapabilities`. Both transports enforce its parameter counts.
 
 This is a method and parameter compatibility inventory, not a claim of complete Ethereum RPC support.
-`supported` describes the documented scope; `partial` has the restrictions shown below; `conditional` requires explicit validator configuration.
+`supported` describes the documented scope; `partial` has the restrictions shown below; `conditional` requires the documented validator configuration or experimental protocol profile.
 
 ## State selectors
 
@@ -72,9 +72,11 @@ Selectors and error conventions follow [EIP-1898](https://eips.ethereum.org/EIPS
 | `qbft_getValidatorsByBlockNumber` | supported | http, websocket | 1..1 | block number/tag or hash | Compatibility method names; pending number queries next-block validators. |
 | `qbft_proposeValidatorVote` | conditional | http, websocket | 2..2 | validator address, add bool | Requires configured active validator and opt-in loopback vote administration. |
 | `qtsos_getBlockSigners` | supported | http, websocket | 1..1 | block number/tag | Canonical commit certificate signers. |
+| `qtsos_getHybridState` | conditional | http, websocket | 0..1 | signer? | Experimental hybrid profile only. Returns the head-bound registry root and policy, optionally the key effective at the next height. This is a registry summary, not an EVM trie membership proof; no historical selector. |
 | `qtsos_health` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
 | `qtsos_preflight` | supported | http, websocket | 1..1 | preflight request object | QTSOS takeover checks; see operations guide. |
 | `qtsos_rpcCapabilities` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
+| `qtsos_sendHybridTransaction` | conditional | http, websocket | 1..1 | canonical QTSHA001 hex envelope | Experimental loopback-only hybrid genesis profile. Verifies original transaction and PQ witness at the next block, persists both in the pool, returns the unchanged Ethereum transaction hash. Raw witness gossip is not implemented; committed header witnesses synchronize with blocks. Pool admission is not finalization. |
 | `qtsos_stateHistory` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
 | `qtsos_status` | supported | http, websocket | 0..0 | — | QTSOS extension; state history policy is read-only through RPC. |
 | `rpc_modules` | supported | http, websocket | 0..0 | — | Supported RPC namespace versions, including legacy consensus namespace names for compatibility. |

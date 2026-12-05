@@ -86,6 +86,18 @@ impl RunningNode {
         self.node.validator_signing()
     }
     pub async fn start(mut config: RuntimeConfig, spec: ChainSpec) -> Result<Self> {
+        if spec.hybrid.is_some()
+            && (!config.p2p_listen.ip().is_loopback()
+                || !config.http_listen.ip().is_loopback()
+                || config.peers.iter().any(|p| {
+                    p.host
+                        .parse::<std::net::IpAddr>()
+                        .map(|a| !a.is_loopback())
+                        .unwrap_or(true)
+                }))
+        {
+            return Err(error("experimental hybrid profile permits loopback listeners and literal loopback peers only"));
+        }
         config.resources.validate()?;
         config.pool.max_transaction_bytes = config
             .pool

@@ -81,6 +81,7 @@ impl Session {
             Ok(state
                 .pool
                 .transactions()
+                .filter(|_| state.chain.spec().hybrid.is_none())
                 .map(|entry| {
                     (
                         entry.transaction.kind,

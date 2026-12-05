@@ -21,6 +21,7 @@ pub struct ExtraData {
     pub vote: Option<Vote>,
     pub round: u64,
     pub seals: Vec<Vec<u8>>,
+    pub hybrid: Option<Vec<u8>>,
 }
 impl ExtraData {
     pub fn decode(raw: &[u8]) -> Result<Self> {
@@ -29,7 +30,7 @@ impl ExtraData {
         }
         let root = r::decode(raw)?;
         let v = root.list()?;
-        if v.len() != 5 {
+        if !matches!(v.len(), 5 | 6) {
             return Err(invalid("ShieldBFT extraData requires 5 fields"));
         }
         let validators = v[1].list()?;
@@ -81,6 +82,11 @@ impl ExtraData {
             vote,
             round,
             seals,
+            hybrid: if v.len() == 6 {
+                Some(v[5].bytes()?.to_vec())
+            } else {
+                None
+            },
         })
     }
     pub fn encode(&self) -> Vec<u8> {
@@ -99,13 +105,17 @@ impl ExtraData {
             None => r::list(&[]),
         };
         let seals = r::list(&self.seals.iter().map(|v| r::bytes(v)).collect::<Vec<_>>());
-        r::list(&[
+        let mut fields = vec![
             r::bytes(&self.vanity),
             vals,
             vote,
             r::number(self.round),
             seals,
-        ])
+        ];
+        if let Some(bytes) = &self.hybrid {
+            fields.push(r::bytes(bytes));
+        }
+        r::list(&fields)
     }
 }
 
@@ -217,6 +227,12 @@ pub struct QbftVerifier {
 }
 impl QbftVerifier {
     pub fn new(spec: ChainSpec) -> Result<Self> {
+        let extension = ExtraData::decode(&spec.genesis.extra_data)?.hybrid;
+        match (&spec.hybrid, extension) {
+            (None, None) => {}
+            (Some(profile), Some(bytes)) if bytes == profile.genesis_extension()? => {}
+            _ => return Err(invalid("genesis authentication profile mismatch")),
+        }
         let snapshot = ValidatorSnapshot::genesis(&spec.genesis)?;
         Ok(Self {
             spec,
@@ -293,6 +309,17 @@ impl QbftVerifier {
         }
         let extra = ExtraData::decode(&header.extra_data)?;
         let expected: Vec<_> = self.snapshot.validators.iter().copied().collect();
+        match (&self.spec.hybrid, &extra.hybrid) {
+            (None, None) => {}
+            (Some(_), Some(bytes)) => {
+                crate::auth::BlockAuthentication::decode(bytes)?;
+            }
+            _ => {
+                return Err(invalid(
+                    "block authentication extension does not match genesis profile",
+                ))
+            }
+        }
         if extra.vanity.len() != 32 || header.nonce != [0; 8] {
             return Err(invalid(
                 "ShieldBFT requires 32-byte vanity and zero header nonce",
@@ -311,7 +338,11 @@ impl QbftVerifier {
 }
 impl ConsensusVerifier for QbftVerifier {
     fn engine_id(&self) -> &'static str {
-        "besu-26.2-qbft-london-v1"
+        if self.spec.hybrid.is_some() {
+            "qtsos-shieldbft-hybrid-transactions-v1"
+        } else {
+            "besu-26.2-qbft-london-v1"
+        }
     }
     fn verify_next(&mut self, parent: &Header, block: &Block) -> Result<ValidationReport> {
         block.verify_body()?;

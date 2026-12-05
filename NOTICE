@@ -35,7 +35,7 @@ checked against independent triehash and Ethereum execution vectors.
 
 ML-DSA-65 uses the pinned fips204 0.5.0 crate by IntegrityChain,
 https://github.com/integritychain/fips204, under MIT OR Apache-2.0.
-QTSOS implements its own hybrid framing, key-binding and local-registry policy;
+QTSOS implements its own hybrid framing, key-binding, registry and local chain policy;
 it does not implement lattice arithmetic. The dependency and checksum are
 recorded in Cargo.lock.
 

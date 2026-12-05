@@ -19,6 +19,13 @@ pub struct ChainIdentity {
     pub genesis_hash: B256,
     pub chain_id: u64,
 }
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct GenesisKey {
+    pub signer: Address,
+    #[serde(with = "super::hex_bytes")]
+    pub public_key: Vec<u8>,
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct KeyBinding {
@@ -151,16 +158,21 @@ struct Snapshot {
     version: u16,
     chain: ChainIdentity,
     entries: Vec<Entry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    genesis_keys: Vec<GenesisKey>,
 }
+#[derive(Clone)]
 struct RegisteredKey {
     epoch: u64,
     effective: u64,
     public: Vec<u8>,
 }
+#[derive(Clone)]
 pub struct KeyRegistry {
     chain: ChainIdentity,
     entries: Vec<Entry>,
     keys: BTreeMap<Address, Vec<RegisteredKey>>,
+    genesis_keys: Vec<GenesisKey>,
 }
 impl KeyRegistry {
     pub fn new(chain: ChainIdentity) -> Result<Self> {
@@ -173,7 +185,34 @@ impl KeyRegistry {
             chain,
             entries: vec![],
             keys: BTreeMap::new(),
+            genesis_keys: Vec::new(),
         })
+    }
+    /// The caller must authenticate these keys against the immutable genesis profile.
+    pub fn from_genesis(chain: ChainIdentity, keys: Vec<GenesisKey>) -> Result<Self> {
+        let mut out = Self::new(chain)?;
+        if keys.is_empty() || keys.len() > 16 || keys.windows(2).any(|p| p[0].signer >= p[1].signer)
+        {
+            return Err(invalid(
+                "genesis PQ keys must contain 1..16 sorted unique signers",
+            ));
+        }
+        for key in &keys {
+            Mldsa65Verifier::from_bytes(&key.public_key)?;
+            out.keys.insert(
+                key.signer,
+                vec![RegisteredKey {
+                    epoch: 1,
+                    effective: 0,
+                    public: key.public_key.clone(),
+                }],
+            );
+        }
+        out.genesis_keys = keys;
+        Ok(out)
+    }
+    pub fn genesis_keys(&self) -> &[GenesisKey] {
+        &self.genesis_keys
     }
     pub fn identity(&self) -> &ChainIdentity {
         &self.chain
@@ -242,10 +281,18 @@ impl KeyRegistry {
         }
         let snapshot: Snapshot =
             serde_json::from_slice(bytes).map_err(|_| invalid("invalid registry snapshot JSON"))?;
-        if snapshot.version != 1 || snapshot.entries.len() > MAX_BINDINGS {
+        if !matches!(snapshot.version, 1 | 2)
+            || (snapshot.version == 1 && !snapshot.genesis_keys.is_empty())
+            || (snapshot.version == 2 && snapshot.genesis_keys.is_empty())
+            || snapshot.entries.len() > MAX_BINDINGS
+        {
             return Err(invalid("unsupported registry version or entry budget"));
         }
-        let mut registry = Self::new(snapshot.chain)?;
+        let mut registry = if snapshot.genesis_keys.is_empty() {
+            Self::new(snapshot.chain)?
+        } else {
+            Self::from_genesis(snapshot.chain, snapshot.genesis_keys)?
+        };
         for entry in snapshot.entries {
             registry.apply(entry.binding, entry.registered_at)?;
         }
@@ -253,18 +300,30 @@ impl KeyRegistry {
     }
     pub fn to_json(&self) -> Result<Vec<u8>> {
         serde_json::to_vec_pretty(&Snapshot {
-            version: 1,
+            version: if self.genesis_keys.is_empty() { 1 } else { 2 },
             chain: self.chain.clone(),
             entries: self.entries.clone(),
+            genesis_keys: self.genesis_keys.clone(),
         })
         .map_err(|e| invalid(e.to_string()))
     }
     /// Caller-pinned SHA3-384 digest, independent of JSON whitespace or key ordering.
     pub fn digest(&self) -> Result<[u8; 48]> {
         let mut hash = Sha3_384::new();
-        hash.update(b"QTSOS.KEY.REGISTRY.V1\0");
+        hash.update(if self.genesis_keys.is_empty() {
+            b"QTSOS.KEY.REGISTRY.V1\0"
+        } else {
+            b"QTSOS.KEY.REGISTRY.V2\0"
+        });
         hash.update(self.chain.genesis_hash.as_slice());
         hash.update(self.chain.chain_id.to_be_bytes());
+        if !self.genesis_keys.is_empty() {
+            hash.update((self.genesis_keys.len() as u32).to_be_bytes());
+            for key in &self.genesis_keys {
+                hash.update(key.signer.as_slice());
+                hash.update(&key.public_key);
+            }
+        }
         hash.update((self.entries.len() as u32).to_be_bytes());
         for e in &self.entries {
             hash.update(e.registered_at.to_be_bytes());

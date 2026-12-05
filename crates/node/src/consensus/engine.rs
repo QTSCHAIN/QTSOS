@@ -593,6 +593,11 @@ impl Engine {
     }
     fn transactions(&self, chain: &Chain, pool: &TransactionPool) -> Result<Vec<Vec<u8>>> {
         let fee = chain.head().next_base_fee()?;
+        let next_height = chain
+            .head()
+            .number
+            .checked_add(1)
+            .ok_or_else(|| error("height overflow"))?;
         let mut groups = BTreeMap::<Address, BTreeMap<u64, _>>::new();
         for entry in pool.transactions() {
             groups
@@ -603,6 +608,9 @@ impl Engine {
         let mut remaining = chain.head().gas_limit;
         let mut bytes = 0;
         let mut out = Vec::new();
+        let mut registry = chain.hybrid_registry().cloned();
+        let mut witness_count = 0;
+        let mut registration_count = 0;
         for (address, transactions) in groups {
             let mut nonce = chain.account_info(address)?.map(|a| a.nonce).unwrap_or(0);
             for (number, tx) in transactions {
@@ -613,6 +621,30 @@ impl Engine {
                         > self.limits.proposal_target_bytes.saturating_sub(65536)
                 {
                     break;
+                }
+                if let Some(current) = &mut registry {
+                    if out.len() >= qtsos_protocol::auth::MAX_HYBRID_TRANSACTIONS {
+                        return Ok(out);
+                    }
+                    if tx.hybrid.is_some() {
+                        if witness_count >= qtsos_protocol::auth::MAX_BLOCK_WITNESSES {
+                            break;
+                        }
+                        witness_count += 1;
+                    }
+                    if let Some(binding) =
+                        qtsos_protocol::auth::registration_binding(&tx.transaction)?
+                    {
+                        if registration_count >= qtsos_protocol::auth::MAX_REGISTRATIONS_PER_BLOCK {
+                            break;
+                        }
+                        let mut candidate = current.clone();
+                        if candidate.apply(binding, next_height).is_err() {
+                            break;
+                        }
+                        *current = candidate;
+                        registration_count += 1;
+                    }
                 }
                 remaining -= tx.transaction.gas_limit;
                 bytes += tx.raw.len();
@@ -747,13 +779,22 @@ impl Engine {
                                 add: *add,
                             })
                     };
+                    let transactions = self.transactions(chain, pool)?;
+                    let witnesses = transactions
+                        .iter()
+                        .filter_map(|raw| {
+                            pool.get(qtsos_protocol::keccak256(raw))
+                                .and_then(|e| e.hybrid.clone())
+                        })
+                        .collect();
                     (
-                        chain.build_proposal(
+                        chain.build_proposal_authenticated(
                             self.journal.address(),
                             u64::from(round),
                             now,
                             vote,
-                            self.transactions(chain, pool)?,
+                            transactions,
+                            witnesses,
                         )?,
                         Vec::new(),
                     )

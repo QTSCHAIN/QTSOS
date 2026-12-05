@@ -4,6 +4,7 @@ pub use access_list::{
     AccessListResult, MAX_ACCESS_LIST_ACCOUNTS, MAX_ACCESS_LIST_GAS, MAX_ACCESS_LIST_INPUT_BYTES,
     MAX_ACCESS_LIST_ITERATIONS, MAX_ACCESS_LIST_STORAGE_KEYS,
 };
+mod auth;
 mod execution;
 mod history;
 pub use history::{StateAt, StateHistoryInfo, MAX_HISTORY_WINDOW};
@@ -83,6 +84,7 @@ pub struct ImportReport {
 
 /// All block-import callers cross this interface; consensus and execution cannot be bypassed.
 pub struct Chain {
+    hybrid_registry: Option<qtsos_protocol::auth::KeyRegistry>,
     store: Store,
     verifier: QbftVerifier,
     metadata: Metadata,
@@ -148,8 +150,31 @@ impl Chain {
             return Err(invalid("invalid persisted validator checkpoint"));
         }
         store.validate_root(metadata.state_root)?;
+        let hybrid_registry = auth::checkpoint(&spec, &metadata.hybrid_registry)?;
+        if let Some(registry) = &hybrid_registry {
+            let expected = if metadata.head_number == 0 {
+                auth::genesis_registry(&spec)?
+                    .ok_or_else(|| invalid("missing genesis registry"))?
+                    .digest()?
+            } else {
+                let extra = qtsos_protocol::shieldbft::ExtraData::decode(&parent.extra_data)?;
+                qtsos_protocol::auth::BlockAuthentication::decode(
+                    extra
+                        .hybrid
+                        .as_deref()
+                        .ok_or_else(|| invalid("head registry commitment missing"))?,
+                )?
+                .registry_root
+            };
+            if registry.digest()? != expected {
+                return Err(invalid(
+                    "registry checkpoint root differs from committed head",
+                ));
+            }
+        }
         store.ensure_indexes(metadata.head_number)?;
         Ok(Self {
+            hybrid_registry,
             store,
             verifier,
             metadata,
@@ -321,8 +346,14 @@ impl Chain {
             ));
         }
         verifier.verify_next(&self.head, block)?;
+        let hybrid_registry = self
+            .hybrid_registry
+            .as_ref()
+            .map(|r| auth::verify_block(&verifier.spec, r, block))
+            .transpose()?;
         let mut view = StateView::new(&self.store, self.head.state_root);
         let executed = execution::execute(&mut view, &verifier.spec, block)?;
+        auth::check_reserved_code(&mut view, &verifier.spec)?;
         let changes = view.finish()?;
         if executed.gas_used != block.header.gas_used {
             return Err(invalid("executed gasUsed differs from header"));
@@ -338,6 +369,12 @@ impl Chain {
         }
         let hash = block.header.hash()?;
         let mut meta = self.metadata.clone();
+        if let Some(registry) = &hybrid_registry {
+            meta.hybrid_registry = Some(
+                String::from_utf8(registry.to_json()?)
+                    .map_err(|_| invalid("registry JSON encoding failed"))?,
+            );
+        }
         meta.head_number = block.header.number;
         meta.head_hash = hash;
         meta.state_root = changes.root;
@@ -359,6 +396,7 @@ impl Chain {
             return Err(error);
         }
         self.verifier = verifier;
+        self.hybrid_registry = hybrid_registry;
         self.metadata = meta;
         self.head = block.header.clone();
         Ok(ImportReport {
@@ -381,10 +419,14 @@ fn verify_history(store: &Store, spec: &ChainSpec, meta: &Metadata) -> Result<()
         return Err(invalid("stored genesis differs from chain specification"));
     }
     let mut verifier = QbftVerifier::new(spec.clone())?;
+    let mut registry = auth::genesis_registry(spec)?;
     let mut parent = genesis.header;
     for height in 1..=meta.head_number {
         let block = store.block(height)?;
         verifier.verify_next(&parent, &block)?;
+        if let Some(current) = &registry {
+            registry = Some(auth::verify_block(spec, current, &block)?);
+        }
         if qtsos_protocol::block::ordered_root(&store.receipts(height)?)
             != block.header.receipts_root
         {
@@ -398,6 +440,14 @@ fn verify_history(store: &Store, spec: &ChainSpec, meta: &Metadata) -> Result<()
     {
         return Err(invalid(
             "QTSOS head or validator metadata does not match stored chain",
+        ));
+    }
+    let checkpoint = auth::checkpoint(spec, &meta.hybrid_registry)?;
+    if registry.as_ref().map(|r| r.digest()).transpose()?
+        != checkpoint.as_ref().map(|r| r.digest()).transpose()?
+    {
+        return Err(invalid(
+            "audited registry differs from persisted checkpoint",
         ));
     }
     Ok(())

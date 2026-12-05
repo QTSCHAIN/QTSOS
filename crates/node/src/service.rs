@@ -313,11 +313,31 @@ impl Node {
         self.metrics.submissions.record(start, result.is_ok());
         result
     }
+    pub fn submit_hybrid(&self, envelope: qtsos_protocol::auth::HybridEnvelope) -> Result<B256> {
+        let start = std::time::Instant::now();
+        let result = (|| {
+            let mut state = self.state()?;
+            let NodeState { chain, pool, .. } = &mut *state;
+            pool.revalidate(chain)?;
+            let (hash, new) = pool.insert_hybrid(envelope, chain)?;
+            if new {
+                self.metrics
+                    .admitted_transactions
+                    .fetch_add(1, Ordering::Relaxed);
+                self.publish_rpc(&mut state, RpcEventKind::Pending(hash));
+            }
+            // Raw eth transaction gossip cannot carry the witness. Header/block sync still does.
+            Ok(hash)
+        })();
+        self.metrics.submissions.record(start, result.is_ok());
+        result
+    }
     fn submit_inner(&self, raw: Vec<u8>, origin: Option<B512>) -> Result<B256> {
         let mut state = self.state()?;
         let NodeState { chain, pool, .. } = &mut *state;
         pool.revalidate(chain)?;
         let (hash, new) = pool.insert(raw.clone(), chain)?;
+        let gossip = chain.spec().hybrid.is_none();
         if new {
             self.metrics
                 .admitted_transactions
@@ -325,7 +345,7 @@ impl Node {
             self.publish_rpc(&mut state, RpcEventKind::Pending(hash));
         }
         drop(state);
-        if new {
+        if new && gossip {
             let _ = self.events.send(Event::Transaction { hash, origin });
         }
         Ok(hash)
